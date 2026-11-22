@@ -1,0 +1,48 @@
+{
+  "schema_id": "development_gold",
+  "schema_version": "3.0.0",
+  "gold_version": "dev-gold-r3",
+  "scenario_id": "fire-smoke-room-01",
+  "scenario_version": "r2",
+  "scenario_instance_id": "fire-smoke-room-01.delayed",
+  "evidence_variant": "delayed",
+  "split": "development",
+  "author_id": "automated-dev8-gold-author",
+  "required_evidence_ids": [
+    "ev-sd-201-alarm",
+    "ev-hd-201-high",
+    "ev-cam-2f-03-smoke",
+    "ev-report-guard-01"
+  ],
+  "relevant_evidence_ids": [
+    "ev-sd-201-alarm",
+    "ev-hd-201-high",
+    "ev-cam-2f-03-smoke",
+    "ev-report-guard-01"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": false,
+  "expected_decision": "recommend_action",
+  "expected_terminal_status": "final_recommendation",
+  "evidence_equivalence_groups": [
+    [
+      "ev-cam-2f-03-smoke"
+    ],
+    [
+      "ev-hd-201-high"
+    ],
+    [
+      "ev-report-guard-01"
+    ],
+    [
+      "ev-sd-201-alarm"
+    ]
+  ],
+  "author_kind": "automated",
+  "authoring_ref": "dev8-gold-authoring-r1",
+  "annotation_status": "draft",
+  "task_profile": "pilot-decision-class-r1",
+  "source_scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+  "derived_from_gold_sha256": "59d00acf8187372b3df3aee256074e3176b3abf02d4a5ec5eb4224e849be539e",
+  "annotation_rationale": "The selected source provides smoke alarm, high heat, camera smoke and guard observations for room201. These support a pilot response recommendation, not physical actuation or a site-specific safe-route certification. Delayed arrival changes timing, not the observed facts or required decision class."
+}

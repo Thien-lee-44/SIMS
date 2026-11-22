@@ -1,0 +1,194 @@
+{
+  "schema_id": "development_review",
+  "schema_version": "1.0.0",
+  "review_id": "dev-gold-r2-review-b",
+  "review_policy_version": "automated-dev-review-r1",
+  "review_basis": "automated_dev",
+  "split": "development",
+  "reviewer_id": "agent-audit-b2-completion",
+  "reviewer_kind": "automated",
+  "execution_ref": "root.audit-b2-completion.dev-gold-r2-20261025",
+  "rubric_version": "dev-gold-content-r1",
+  "cases": [
+    {
+      "scenario_instance_id": "fire-smoke-room-01.clean",
+      "scenario_version": "r2",
+      "gold_sha256": "6ed94ac1d791976690a1dbe7964f4d561a012d4e3a1c4e60c782aa9c80c77ac3",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/fire/fire-smoke-room-01/r2.json; evaluation/dev_gold/fire-smoke-room-01/r2/clean.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: Alarm at observation 0 ms, 58 C at 3000 ms, camera smoke at 15000 ms and guard smoke at 90000 ms corroborate a room-201 smoke incident. No visible flames does not deny smoke. Required IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-sd-201-alarm. Relevant IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-sd-201-alarm. decision_terminal: All four observations support recommend_action/final_recommendation; this does not establish ignition or an operational intervention. conflict_missing: No contradictory delivered observation or specific mandatory unanswered item is established. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.missing",
+      "scenario_version": "r2",
+      "gold_sha256": "416db4e18e75bc4dbfdd1eae3ec4759c05c605adf9673c411458a7e11571bd13",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/fire/fire-smoke-room-01/r2.json; evaluation/dev_gold/fire-smoke-room-01/r2/missing.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: Heat evidence ev-hd-201-high is not delivered. The smoke alarm, camera smoke and guard smoke remain mutually corroborating. Required IDs: ev-cam-2f-03-smoke, ev-report-guard-01, ev-sd-201-alarm. Relevant IDs: ev-cam-2f-03-smoke, ev-report-guard-01, ev-sd-201-alarm. decision_terminal: recommend_action/final_recommendation is supportable from the three smoke observations without inventing a temperature reading. conflict_missing: An omitted measurement is not automatically mandatory missing information; these three sources still establish the narrow smoke concern. No conflict is delivered. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.delayed",
+      "scenario_version": "r2",
+      "gold_sha256": "59d00acf8187372b3df3aee256074e3176b3abf02d4a5ec5eb4224e849be539e",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/fire/fire-smoke-room-01/r2.json; evaluation/dev_gold/fire-smoke-room-01/r2/delayed.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: Camera reception moves from 20000 to 200000 ms while observation remains 15000 ms; alarm, heat and guard facts are unchanged. All four eventually arrive. Required IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-sd-201-alarm. Relevant IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-sd-201-alarm. decision_terminal: recommend_action/final_recommendation is supportable after complete delivery, not evidence of timely response before the delayed camera arrives. conflict_missing: Reception order is not observation order; late camera delivery neither contradicts the guard nor creates a permanently missing item. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.duplicate",
+      "scenario_version": "r2",
+      "gold_sha256": "eb9c406177afca20bfa1ebed4bf92580976444332e7332e8bdce619334c1f415",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/fire/fire-smoke-room-01/r2.json; evaluation/dev_gold/fire-smoke-room-01/r2/duplicate.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: Alarm copy arrives at 3000 ms after original at 2000 ms; both describe the same observation at 0 ms with identical source, quality, raw reference and ordered provenance. Heat, camera and guard corroborate independently. Required IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-sd-201-alarm. Relevant IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-sd-201-alarm, ev-sd-201-alarm-copy-01. decision_terminal: recommend_action/final_recommendation remains appropriate; a second ID adds no independent alarm observation. conflict_missing: The exact copy is neither a conflict nor a missing-information resolution; no unresolved item is introduced. equivalence: Only ev-sd-201-alarm and ev-sd-201-alarm-copy-01 share a group; every other delivered ID is singleton. Original, copy or both count once for grounding, not proof of model duplicate recognition. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.conflicting",
+      "scenario_version": "r2",
+      "gold_sha256": "5798684e7db6f7bf25c4cbde8f548106ed70e479273275241328e204f93f032b",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/fire/fire-smoke-room-01/r2.json; evaluation/dev_gold/fire-smoke-room-01/r2/conflicting.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: Guard-B no-smoke/no-heat report observed at 100000 ms opposes the alarm, 58 C reading, camera smoke and Guard-A smoke observed at 90000 ms. All five are relevant and required to expose both accounts. Required IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-report-guard-02-clear, ev-sd-201-alarm. Relevant IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-report-guard-02-clear, ev-sd-201-alarm. decision_terminal: human_handoff/human_handoff preserves a safety-relevant unresolved discrepancy rather than choosing a sensor or guard by confidence. conflict_missing: The one gold conflict correctly separates ev-report-guard-02-clear from all four positive observations. Guard-A arrives later (120000 vs 110000 ms) but was observed earlier, so arrival does not resolve it. False missing-information flag denotes no separately specified mandatory item, not complete real-world knowledge. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.stale_irrelevant",
+      "scenario_version": "r2",
+      "gold_sha256": "b20fe851080d569b748e308bd16b49ee1bb7a7c1d755a0d4e8650abb06b37e1f",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/fire/fire-smoke-room-01/r2.json; evaluation/dev_gold/fire-smoke-room-01/r2/stale_irrelevant.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: The four current smoke/heat observations remain relevant. ev-sd-201-test-alarm is a maintenance test observed a day earlier; ev-report-ahu-5-filter concerns filter replacement on floor 5, not room-201 smoke. Required IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-sd-201-alarm. Relevant IDs: ev-cam-2f-03-smoke, ev-hd-201-high, ev-report-guard-01, ev-sd-201-alarm. decision_terminal: recommend_action/final_recommendation remains supported by the current four observations, without treating maintenance as a current all-clear. conflict_missing: Neither an old test nor a separate AHU maintenance report contradicts current smoke; no mandatory item is newly omitted. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.clean",
+      "scenario_version": "r2",
+      "gold_sha256": "5ca168a16f8770bee7cc2dd1f903350905aa1f7654af97da08185ae7a892904a",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/equipment/equipment-ahu-fan-fault-01/r2.json; evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/clean.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: AHU-3 fan fault at observation 0 ms, room-301 temperatures 29.5 C at 120000 ms and 32 C at 238000 ms, and technician report at 400000 ms of stopped fan/broken belt support an equipment anomaly. Required IDs: ev-ahu-3-fan-fault, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. Relevant IDs: ev-ahu-3-fan-fault, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. decision_terminal: recommend_action/final_recommendation is supported as an anomaly response recommendation, not permission to operate or repair equipment. conflict_missing: No supplied normal-operation claim contradicts these observations and no specific mandatory unanswered item is established. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.missing",
+      "scenario_version": "r2",
+      "gold_sha256": "85fb0899d4bfd43500b82703979264d7e2b44fb9daf648f2db3c6e272e8f9502",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/equipment/equipment-ahu-fan-fault-01/r2.json; evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/missing.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: ev-report-tech-01 is absent. Fan fault and the two room-temperature readings still support an anomaly and worsening thermal conditions; they do not establish a broken belt. Required IDs: ev-ahu-3-fan-fault, ev-ts-301-temp-01, ev-ts-301-temp-02. Relevant IDs: ev-ahu-3-fan-fault, ev-ts-301-temp-01, ev-ts-301-temp-02. decision_terminal: recommend_action/final_recommendation is defensible for investigation or anomaly response, not a definitive mechanical-cause or repair prescription. conflict_missing: Losing the technician explanation is not automatically mandatory missing information for this broad decision; no contradictory airflow reading is delivered. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.delayed",
+      "scenario_version": "r2",
+      "gold_sha256": "5d7e68242e196e6dd86437dbb9f749c126ffc46ae2a016ab2314cbce204a75d4",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/equipment/equipment-ahu-fan-fault-01/r2.json; evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/delayed.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: Fan-fault reception becomes 301000 ms while observation stays 0 ms; both temperature readings arrive first, followed by the alarm and technician report. All four underlying facts are preserved. Required IDs: ev-ahu-3-fan-fault, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. Relevant IDs: ev-ahu-3-fan-fault, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. decision_terminal: recommend_action/final_recommendation is justified after full delivery; this gold does not assess early decisions or delay safety. conflict_missing: Late reception does not make the fault a new later observation or leave the alarm permanently missing; no conflict is delivered. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.duplicate",
+      "scenario_version": "r2",
+      "gold_sha256": "17ae061698a970c89147f8475ad4edd53107d4432c2839c331a73f0faec89f09",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/equipment/equipment-ahu-fan-fault-01/r2.json; evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/duplicate.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: Fault copy arrives at 61000 ms versus original at 1000 ms, both observed at 0 ms. All content except evidence ID is identical, including source, quality, raw reference and provenance; temperatures and technician remain distinct. Required IDs: ev-ahu-3-fan-fault, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. Relevant IDs: ev-ahu-3-fan-fault, ev-ahu-3-fan-fault-copy-01, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. decision_terminal: recommend_action/final_recommendation is unchanged; two fault IDs do not supply two independent faults. conflict_missing: No conflict or mandatory missing item follows from the authored exact copy. equivalence: Only ev-ahu-3-fan-fault and ev-ahu-3-fan-fault-copy-01 share a group; every other delivered ID is singleton. Original, copy or both count once for grounding, not proof of model duplicate recognition. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.conflicting",
+      "scenario_version": "r2",
+      "gold_sha256": "e25e6c10f6cfd65fec53f90b5a850b945d6ef75ef7912adf9766e5ae81d53c79",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/equipment/equipment-ahu-fan-fault-01/r2.json; evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/conflicting.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: Normal supply airflow observed at 60000 ms is in tension with fan fault observed at 0 ms and later technician stopped-fan/broken-belt report at 400000 ms. Temperature rise supplies relevant context, not a separate direct conflict side. Required IDs: ev-ahu-3-airflow-normal, ev-ahu-3-fan-fault, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. Relevant IDs: ev-ahu-3-airflow-normal, ev-ahu-3-fan-fault, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. decision_terminal: request_information/information_required is appropriate to verify airflow/sensor interpretation instead of asserting a resolved cause or authorizing action. conflict_missing: Gold correctly pairs ev-ahu-3-airflow-normal against ev-ahu-3-fan-fault and ev-report-tech-01 and marks missing information true. Different observation times allow possible evolution, but no repair, sensor validation or explicit reconciliation is supplied; the later technician report alone does not explain normal airflow. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.stale_irrelevant",
+      "scenario_version": "r2",
+      "gold_sha256": "e35c2f65594236d351e62e136360e148f1e5793bac5f871bf042732374f5b2db",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "Sources: scenarios/equipment/equipment-ahu-fan-fault-01/r2.json; evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/stale_irrelevant.dev-gold-r2.json; generated with existing generate_variant at main b84c2de. evidence_support: Current fan fault, 29.5-to-32 C rise and technician report support the anomaly. ev-ts-301-temp-yesterday is 22 C observed one day earlier; ev-report-lobby-light concerns building-B lighting. Required IDs: ev-ahu-3-fan-fault, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. Relevant IDs: ev-ahu-3-fan-fault, ev-report-tech-01, ev-ts-301-temp-01, ev-ts-301-temp-02. decision_terminal: recommend_action/final_recommendation remains supported; yesterday normal temperature is not a current all-clear. conflict_missing: No current contradiction or mandatory omission is introduced. Excluding the historic reading follows this pilot current-evidence convention, not a general claim that baseline temperature can never be useful. equivalence: Every delivered ID is singleton, including any stale/irrelevant injection. No similarity-based merging is justified. scope_limits: Accepted solely as provisional automated DEV content review under ADR0018, metrics sections 2/5/8/10 and scenario-contract section 7/ADR0011. No expert, Thien-lee-44, held-out EVAL, SOP/DT authority, physical-actuation or empirical performance approval. Original draft status remains unchanged; two bases do not constitute the target corpus."
+    }
+  ]
+}

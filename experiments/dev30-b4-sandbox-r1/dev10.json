@@ -1,0 +1,60 @@
+{
+  "schema_id": "dev30_b4_sandbox_fixture",
+  "schema_version": "1.0.0",
+  "authority": "synthetic_advisory_only",
+  "source_inventory": "registered_sop_and_optional_dt",
+  "policy_id": "b4-experimental-state-router",
+  "policy_version": "report-3.7-trial-r1",
+  "cases": [
+    {
+      "case_id": "fire-corridor-smoke-01.clean",
+      "event_sequence_sha256": "b64e2600e77b48715424cf418efee190a0d204fbd6d3da28d60f944dbea23244",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    },
+    {
+      "case_id": "fire-panel-smoke-01.clean",
+      "event_sequence_sha256": "f57d32d5c003810c496058975b5d33fcf2dea1864b1058ce3ee3631e06d00d0f",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    },
+    {
+      "case_id": "equipment-ahu-fan-fault-01.clean",
+      "event_sequence_sha256": "e186490e4619610ccc86ad2b4446dd248642d1e8c12b2b6b4d3f5e11d6c39e38",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    },
+    {
+      "case_id": "equipment-cooling-degradation-01.clean",
+      "event_sequence_sha256": "ae43845c9fc2db14920dda6b8b7fb95920ae85234492621a1b8401e6036c138d",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    },
+    {
+      "case_id": "fire-multiarea-smoke-01.missing",
+      "event_sequence_sha256": "2fee813858cdc54e32b6b09bb75f185f40ed9d1e32042a09604f6f1fed4bac58",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    },
+    {
+      "case_id": "fire-smoke-room-01.missing",
+      "event_sequence_sha256": "6249a1dce3f012b17078210e533275619b45c138a778154782c164daf5c91bd7",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    },
+    {
+      "case_id": "equipment-ups-power-01.missing",
+      "event_sequence_sha256": "1ed3e154c47e3d4c96b813fd22f783b3b4d01483695bdd1f844d84d172568f7b",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    },
+    {
+      "case_id": "fire-smoke-room-01.conflicting",
+      "event_sequence_sha256": "c69087a4b9bfb195b10d8fa58ab336c402fd6d0f23defe9cf7a802d8be22219c",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    },
+    {
+      "case_id": "equipment-coupled-power-cooling-01.conflicting",
+      "event_sequence_sha256": "aff2f57dc21a6b261b140d02222aff18784f7f232e9a59af4fd5c3b81468ff83",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    },
+    {
+      "case_id": "equipment-ups-power-01.conflicting",
+      "event_sequence_sha256": "6c60a1649d641af32d0ff37665ade0f051e95630fb548e61b0d4cf4fe5c07182",
+      "source_profile_sha256": "0acea409a13cc0c0e624539a097197b7eb88a5626df2db02bcf04f66fd0573e8"
+    }
+  ]
+}

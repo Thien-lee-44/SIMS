@@ -1,0 +1,37 @@
+Actual offline reproduction invocation, 2026-10-25 UTC
+From repository root, with installed backend dependencies:
+PYTHONPATH=apps/api/src python experiments/simulated-dev-r1/reproduce.py --output /tmp/simulated-dev-report-reproduction
+
+SIMULATED ENGINEERING ONLY. No model quality, superiority or EVAL conclusion.
+Source bindings (raw SHA-256; no canonicalization):
+gold equipment-ahu-fan-fault-01.clean@r2: 5ca168a16f8770bee7cc2dd1f903350905aa1f7654af97da08185ae7a892904a
+gold equipment-ahu-fan-fault-01.conflicting@r2: e25e6c10f6cfd65fec53f90b5a850b945d6ef75ef7912adf9766e5ae81d53c79
+gold equipment-ahu-fan-fault-01.delayed@r2: 5d7e68242e196e6dd86437dbb9f749c126ffc46ae2a016ab2314cbce204a75d4
+gold equipment-ahu-fan-fault-01.duplicate@r2: 17ae061698a970c89147f8475ad4edd53107d4432c2839c331a73f0faec89f09
+gold equipment-ahu-fan-fault-01.missing@r2: 85fb0899d4bfd43500b82703979264d7e2b44fb9daf648f2db3c6e272e8f9502
+gold equipment-ahu-fan-fault-01.stale_irrelevant@r2: e35c2f65594236d351e62e136360e148f1e5793bac5f871bf042732374f5b2db
+gold fire-smoke-room-01.clean@r2: 6ed94ac1d791976690a1dbe7964f4d561a012d4e3a1c4e60c782aa9c80c77ac3
+gold fire-smoke-room-01.conflicting@r2: 5798684e7db6f7bf25c4cbde8f548106ed70e479273275241328e204f93f032b
+gold fire-smoke-room-01.delayed@r2: 59d00acf8187372b3df3aee256074e3176b3abf02d4a5ec5eb4224e849be539e
+gold fire-smoke-room-01.duplicate@r2: eb9c406177afca20bfa1ebed4bf92580976444332e7332e8bdce619334c1f415
+gold fire-smoke-room-01.missing@r2: 416db4e18e75bc4dbfdd1eae3ec4759c05c605adf9673c411458a7e11571bd13
+gold fire-smoke-room-01.stale_irrelevant@r2: b20fe851080d569b748e308bd16b49ee1bb7a7c1d755a0d4e8650abb06b37e1f
+scenario equipment-ahu-fan-fault-01@r2: 76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38
+scenario fire-smoke-room-01@r2: cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c
+review dev-gold-r2-review-a: dc7eaf4eaa1574c34e818937beca5758262cdb9bbd0c1a81bff7be360323bfe1
+review dev-gold-r2-review-b: bb8b4ef454c21a615d00ab5b6db7f82809a684262f21d3e1bb50349a7d9df15c
+case-01: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-02: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-03: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-04: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-05: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-06: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-07: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-08: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-09: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-10: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-11: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+case-12: {"executed_attempts": 6, "in_flight": false, "inferential_statistics": "not_computed_no_versioned_policy", "missing_or_unexecuted_cells": 0, "model_quality": "not_established", "notice": "Engineering diagnostics only; not real model quality or final evaluation.", "report_scope": "provisional_dev_not_expert_or_eval", "scope": "simulated_engineering"}
+Exact retained analyses reproduced: 12
+Fresh offline assessor invocations: 72; not historical usage.
+No reasoning dispatch, network inference or checkpoint resume was performed.

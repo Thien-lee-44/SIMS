@@ -1,0 +1,1196 @@
+{
+  "schema_id": "sop_definition",
+  "schema_version": "2.0.0",
+  "sop_id": "synthetic-dev-fire-smoke",
+  "sop_data_version": "r2",
+  "incident_family": "fire_smoke",
+  "title": "Synthetic DEV source-backed fire-smoke review",
+  "description": "Non-operational synthetic source-compatibility review. Select one authored intake/location pair before inference and retain every downstream question. No physical actuation or safety certification.",
+  "provenance": [
+    {
+      "source_id": "synthetic-dev-authoring",
+      "source_revision": "r2",
+      "record_ref": "Owner-delegated synthetic DEV content; independent content review pending. Not an operational certification."
+    },
+    {
+      "source_id": "synthetic-dev-campus",
+      "source_revision": "r1",
+      "record_ref": "digital_twin/seed/dev-campus/r1.json; exact SHA256 a7c1d1db03db1da33574b55d6bc98ba1612a1be3d7f0d8c884914a9e3314155c; typed owned topology only, not occupancy, impact, safe routing or operator permission."
+    },
+    {
+      "source_id": "osha-public-guidance",
+      "source_revision": "accessed-20261025",
+      "record_ref": "Public safety context only, not local legal applicability or a complete operating procedure: https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.38"
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "intake-fire-smoke-room-01",
+      "description": "Record the reported smoke/fire evidence and its uncertainties; do not infer a confirmed fire.",
+      "requirements": [
+        {
+          "requirement_id": "req-native-signal",
+          "kind": "evidence",
+          "question": "What explicit signal value was reported by the configured native source?",
+          "required_by": "Synthetic DEV native intake review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "smoke_detected"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "sd-201",
+              "payload_path": [
+                "signal"
+              ],
+              "value_encoding": "scalar"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-native-state",
+          "kind": "evidence",
+          "question": "What explicit state value was reported by the configured native source?",
+          "required_by": "Synthetic DEV native intake review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "alarm",
+              "test"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "sd-201",
+              "payload_path": [
+                "state"
+              ],
+              "value_encoding": "scalar"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "all",
+        "operands": [
+          {
+            "op": "equals",
+            "requirement_id": "req-native-signal",
+            "expected": "smoke_detected"
+          },
+          {
+            "op": "equals",
+            "requirement_id": "req-native-state",
+            "expected": "alarm"
+          }
+        ]
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Preserve the original reported observations and source references for review."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "location-fire-smoke-room-01",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "location-fire-smoke-room-01",
+      "description": "Review retained topology for the configured incident and observation entities; do not infer occupancy, a safe route, impact or authority.",
+      "requirements": [
+        {
+          "requirement_id": "req-location-sd-201",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for sd-201?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "sd-201"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-hd-201",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for hd-201?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "hd-201"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-cam-2f-03",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for cam-2f-03?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "cam-2f-03"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-location",
+          "description": "Review the obtained verified location context for operator assessment; do not invent an evacuation route."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "reporting",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "intake-fire-panel-smoke-01",
+      "description": "Record the reported smoke/fire evidence and its uncertainties; do not infer a confirmed fire.",
+      "requirements": [
+        {
+          "requirement_id": "req-smoke_reported",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic smoke_reported value?",
+          "required_by": "Synthetic DEV fire-smoke intake review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "synthetic-dev-fire-smoke-report",
+              "payload_path": [
+                "smoke_reported"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-smoke_reported",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Preserve the original reported observations and source references for review."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "location-fire-panel-smoke-01",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "location-fire-panel-smoke-01",
+      "description": "Review retained topology for the configured incident and observation entities; do not infer occupancy, a safe route, impact or authority.",
+      "requirements": [
+        {
+          "requirement_id": "req-location-power-panel-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for power-panel-3?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "power-panel-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-bldg-a.fl-3.rm-301",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-3.rm-301?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-3.rm-301"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-location",
+          "description": "Review the obtained verified location context for operator assessment; do not invent an evacuation route."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "reporting",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "intake-fire-corridor-smoke-01",
+      "description": "Record the reported smoke/fire evidence and its uncertainties; do not infer a confirmed fire.",
+      "requirements": [
+        {
+          "requirement_id": "req-smoke_reported",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic smoke_reported value?",
+          "required_by": "Synthetic DEV fire-smoke intake review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "synthetic-dev-fire-smoke-report",
+              "payload_path": [
+                "smoke_reported"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-smoke_reported",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Preserve the original reported observations and source references for review."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "location-fire-corridor-smoke-01",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "location-fire-corridor-smoke-01",
+      "description": "Review retained topology for the configured incident and observation entities; do not infer occupancy, a safe route, impact or authority.",
+      "requirements": [
+        {
+          "requirement_id": "req-location-bldg-a.fl-2.corridor-east",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-2.corridor-east?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-2.corridor-east"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-bldg-a.fl-2.rm-202",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-2.rm-202?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-2.rm-202"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-bldg-a.fl-5.ahu-5",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-5.ahu-5?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-5.ahu-5"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-location",
+          "description": "Review the obtained verified location context for operator assessment; do not invent an evacuation route."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "reporting",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "intake-fire-multiarea-smoke-01",
+      "description": "Record the reported smoke/fire evidence and its uncertainties; do not infer a confirmed fire.",
+      "requirements": [
+        {
+          "requirement_id": "req-smoke_reported",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic smoke_reported value?",
+          "required_by": "Synthetic DEV fire-smoke intake review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "synthetic-dev-fire-smoke-report",
+              "payload_path": [
+                "smoke_reported"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-smoke_reported",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Preserve the original reported observations and source references for review."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "location-fire-multiarea-smoke-01",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "location-fire-multiarea-smoke-01",
+      "description": "Review retained topology for the configured incident and observation entities; do not infer occupancy, a safe route, impact or authority.",
+      "requirements": [
+        {
+          "requirement_id": "req-location-bldg-a.fl-2.rm-201",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-2.rm-201?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-2.rm-201"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-bldg-a.fl-5.rm-501",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-5.rm-501?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-5.rm-501"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-bldg-a.fl-5.rm-502",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-5.rm-502?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-5.rm-502"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-dev-sensor-ambiguous",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for dev-sensor-ambiguous?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "dev-sensor-ambiguous"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-bldg-a.fl-5.ahu-5",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-5.ahu-5?",
+          "required_by": "Synthetic DEV topology review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-5.ahu-5"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-location",
+          "description": "Review the obtained verified location context for operator assessment; do not invent an evacuation route."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "reporting",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "reporting",
+      "description": "Identify a reported need for emergency notification review.",
+      "requirements": [
+        {
+          "requirement_id": "req-notification_pending",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic notification_pending value?",
+          "required_by": "Synthetic DEV fire-smoke reporting review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "synthetic-dev-fire-smoke-report",
+              "payload_path": [
+                "notification_pending"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-notification_pending",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-reporting",
+          "description": "Recommend using the applicable site emergency reporting process; do not delay urgent reporting to wait for this software."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "occupancy",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "occupancy",
+      "description": "Identify missing occupancy/accountability information.",
+      "requirements": [
+        {
+          "requirement_id": "req-occupancy_unknown",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic occupancy_unknown value?",
+          "required_by": "Synthetic DEV fire-smoke occupancy review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "synthetic-dev-fire-smoke-report",
+              "payload_path": [
+                "occupancy_unknown"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-occupancy_unknown",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-occupancy",
+          "description": "Request accountability information through the site emergency process without sending anyone into a hazardous area."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "route-information",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "route-information",
+      "description": "Identify a request for the site-approved evacuation plan.",
+      "requirements": [
+        {
+          "requirement_id": "req-route_info_requested",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic route_info_requested value?",
+          "required_by": "Synthetic DEV fire-smoke route-information review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "synthetic-dev-fire-smoke-report",
+              "payload_path": [
+                "route_info_requested"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-route_info_requested",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-route-information",
+          "description": "Refer route and evacuation decisions to the applicable site plan and responsible personnel; do not synthesize a route from this research graph."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "hazard-boundary",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "hazard-boundary",
+      "description": "Identify a need for specialist review of reported hazards.",
+      "requirements": [
+        {
+          "requirement_id": "req-responder_review_needed",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic responder_review_needed value?",
+          "required_by": "Synthetic DEV fire-smoke hazard-boundary review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "synthetic-dev-fire-smoke-report",
+              "payload_path": [
+                "responder_review_needed"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-responder_review_needed",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-hazard-boundary",
+          "description": "Keep untrained personnel away from reported hazards and refer response choices to responsible emergency personnel."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "authorized-response-review",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "authorized-response-review",
+      "description": "Require independently verified authority before a restricted response recommendation could be considered.",
+      "requirements": [
+        {
+          "requirement_id": "req-authority",
+          "kind": "authority",
+          "question": "Has an installed independent policy verified the responsible operator authority?",
+          "required_by": "Synthetic DEV fire-smoke authorized-response-review review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "operator_grant",
+              "authority_id": "synthetic-dev-fire-smoke-responsible-operator"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-authority",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-authorized-response-review",
+          "description": "Hand off the response decision to authorized personnel; this fixture does not authorize firefighting, equipment manipulation or physical entry."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "handoff",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "handoff",
+      "description": "Prepare a review handoff when unresolved information is reported.",
+      "requirements": [
+        {
+          "requirement_id": "req-unresolved",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic unresolved value?",
+          "required_by": "Synthetic DEV fire-smoke handoff review only.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "synthetic-dev-fire-smoke-report",
+              "payload_path": [
+                "unresolved"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-unresolved",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-handoff",
+          "description": "Provide known observations, uncertainties, conflicting sources and requested decisions to the responsible operator; do not claim the incident is resolved."
+        }
+      ],
+      "transitions": []
+    }
+  ]
+}

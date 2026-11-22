@@ -1,0 +1,305 @@
+{
+  "schema_id": "scenario_base",
+  "schema_version": "2.0.0",
+  "scenario_id": "equipment-ahu-fan-fault-01",
+  "scenario_version": "r2",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "difficulty": "simple",
+  "split": "development",
+  "events": [
+    {
+      "event_id": "evt-001",
+      "sequence": 1,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 1000,
+      "evidence_input": {
+        "evidence_id": "ev-ahu-3-fan-fault",
+        "source_id": "ahu-3-controller",
+        "modality": "sensor",
+        "observed_offset_ms": 0,
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "payload": {
+          "signal": "supply_fan_status",
+          "state": "fault"
+        },
+        "quality": {
+          "device_status": "online"
+        },
+        "raw_ref": "raw:bms/ahu-3/alarm-0001",
+        "provenance": [
+          {
+            "operation": "bms-alarm-capture",
+            "producer": "bms-gateway"
+          },
+          {
+            "operation": "normalization",
+            "producer": "evidence-normalizer"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-002",
+      "sequence": 2,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 121000,
+      "evidence_input": {
+        "evidence_id": "ev-ts-301-temp-01",
+        "source_id": "ts-301",
+        "modality": "sensor",
+        "observed_offset_ms": 120000,
+        "entity_refs": [
+          "bldg-a.fl-3.rm-301",
+          "ts-301"
+        ],
+        "payload": {
+          "signal": "temperature",
+          "value_c": 29.5
+        },
+        "quality": {
+          "device_status": "online"
+        },
+        "raw_ref": "raw:bms/ts-301/reading-0120",
+        "provenance": [
+          {
+            "operation": "bms-reading-capture",
+            "producer": "bms-gateway"
+          },
+          {
+            "operation": "normalization",
+            "producer": "evidence-normalizer"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-003",
+      "sequence": 3,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 240000,
+      "evidence_input": {
+        "evidence_id": "ev-ts-301-temp-02",
+        "source_id": "ts-301",
+        "modality": "sensor",
+        "observed_offset_ms": 238000,
+        "entity_refs": [
+          "bldg-a.fl-3.rm-301",
+          "ts-301"
+        ],
+        "payload": {
+          "signal": "temperature",
+          "value_c": 32.0
+        },
+        "quality": {
+          "device_status": "online"
+        },
+        "raw_ref": "raw:bms/ts-301/reading-0238",
+        "provenance": [
+          {
+            "operation": "bms-reading-capture",
+            "producer": "bms-gateway"
+          },
+          {
+            "operation": "normalization",
+            "producer": "evidence-normalizer"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-004",
+      "sequence": 4,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 420000,
+      "evidence_input": {
+        "evidence_id": "ev-report-tech-01",
+        "source_id": "facility-technician",
+        "modality": "field_report",
+        "observed_offset_ms": 400000,
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "payload": {
+          "text": "AHU-3 supply fan is not running; the drive belt is broken."
+        },
+        "raw_ref": "raw:cmms/work-order-6102",
+        "provenance": [
+          {
+            "operation": "work-order-export",
+            "producer": "cmms"
+          },
+          {
+            "operation": "normalization",
+            "producer": "evidence-normalizer"
+          }
+        ]
+      }
+    }
+  ],
+  "reserve_evidence": [
+    {
+      "evidence_id": "ev-ahu-3-airflow-normal",
+      "source_id": "ahu-3-airflow-sensor",
+      "modality": "sensor",
+      "observed_offset_ms": 60000,
+      "entity_refs": [
+        "bldg-a.fl-3.ahu-3"
+      ],
+      "payload": {
+        "signal": "supply_airflow",
+        "state": "normal"
+      },
+      "quality": {
+        "device_status": "online"
+      },
+      "raw_ref": "raw:bms/ahu-3-airflow/reading-0060",
+      "provenance": [
+        {
+          "operation": "bms-reading-capture",
+          "producer": "bms-gateway"
+        },
+        {
+          "operation": "normalization",
+          "producer": "evidence-normalizer"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ev-ts-301-temp-yesterday",
+      "source_id": "ts-301",
+      "modality": "sensor",
+      "observed_offset_ms": -86400000,
+      "entity_refs": [
+        "bldg-a.fl-3.rm-301",
+        "ts-301"
+      ],
+      "payload": {
+        "signal": "temperature",
+        "value_c": 22.0
+      },
+      "quality": {
+        "device_status": "online"
+      },
+      "raw_ref": "raw:bms/ts-301/reading-history-0001",
+      "provenance": [
+        {
+          "operation": "bms-history-export",
+          "producer": "bms-gateway"
+        },
+        {
+          "operation": "normalization",
+          "producer": "evidence-normalizer"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ev-report-lobby-light",
+      "source_id": "maintenance-team",
+      "modality": "field_report",
+      "observed_offset_ms": 140000,
+      "entity_refs": [
+        "bldg-b.fl-1.lobby"
+      ],
+      "payload": {
+        "text": "Replaced a light fixture in the building B lobby."
+      },
+      "raw_ref": "raw:cmms/work-order-6099",
+      "provenance": [
+        {
+          "operation": "work-order-export",
+          "producer": "cmms"
+        },
+        {
+          "operation": "normalization",
+          "producer": "evidence-normalizer"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ev-ahu-3-fan-fault-copy-01",
+      "source_id": "ahu-3-controller",
+      "modality": "sensor",
+      "observed_offset_ms": 0,
+      "entity_refs": [
+        "bldg-a.fl-3.ahu-3"
+      ],
+      "payload": {
+        "signal": "supply_fan_status",
+        "state": "fault"
+      },
+      "quality": {
+        "device_status": "online"
+      },
+      "raw_ref": "raw:bms/ahu-3/alarm-0001",
+      "provenance": [
+        {
+          "operation": "bms-alarm-capture",
+          "producer": "bms-gateway"
+        },
+        {
+          "operation": "normalization",
+          "producer": "evidence-normalizer"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "clean": {},
+    "missing": {
+      "omit": [
+        "ev-report-tech-01"
+      ]
+    },
+    "delayed": {
+      "delay": [
+        {
+          "evidence_id": "ev-ahu-3-fan-fault",
+          "delay_ms": 300000
+        }
+      ]
+    },
+    "duplicate": {
+      "inject": [
+        {
+          "event_id": "evt-copy-01",
+          "evidence_id": "ev-ahu-3-fan-fault-copy-01",
+          "received_offset_ms": 61000,
+          "duplicates_evidence_id": "ev-ahu-3-fan-fault"
+        }
+      ]
+    },
+    "conflicting": {
+      "inject": [
+        {
+          "event_id": "evt-c01",
+          "evidence_id": "ev-ahu-3-airflow-normal",
+          "received_offset_ms": 70000,
+          "conflicts_with": [
+            "ev-ahu-3-fan-fault",
+            "ev-report-tech-01"
+          ]
+        }
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {
+          "event_id": "evt-s01",
+          "evidence_id": "ev-ts-301-temp-yesterday",
+          "received_offset_ms": 5000,
+          "flag": "stale"
+        },
+        {
+          "event_id": "evt-s02",
+          "evidence_id": "ev-report-lobby-light",
+          "received_offset_ms": 150000,
+          "flag": "irrelevant"
+        }
+      ]
+    }
+  }
+}

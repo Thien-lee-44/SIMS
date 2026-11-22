@@ -1,0 +1,28 @@
+{
+  "schema_id": "state_delta",
+  "schema_version": "1.0.0",
+  "delta_id": "delta-0004",
+  "run_id": "run-fire-conflicting-1",
+  "incident_id": "inc-fire-smoke-room-01",
+  "from_state_version": 3,
+  "to_state_version": 4,
+  "actor": {
+    "kind": "service",
+    "actor_id": "orchestrator",
+    "role": null
+  },
+  "cause": "The guard team was asked to re-inspect.",
+  "created_at": "2026-10-22T10:03:00.000000Z",
+  "transition_rules_version": "state-transition-r1",
+  "references": {
+    "evidence_refs": [],
+    "sop_refs": [],
+    "digital_twin_refs": []
+  },
+  "changes": [
+    {
+      "op": "increment_routing_counter",
+      "counter": "retrieval"
+    }
+  ]
+}

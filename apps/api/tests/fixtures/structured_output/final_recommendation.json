@@ -1,0 +1,33 @@
+{
+  "schema_id": "structured_output",
+  "schema_version": "1.0.0",
+  "run_id": "run-example-1",
+  "incident_id": "inc-example-1",
+  "state_version": null,
+  "assessment": {
+    "summary": "Example assessment summary.",
+    "claims": [
+      {"claim_id": "claim-1", "statement": "Example claim.", "evidence_refs": [{"evidence_id": "ev-example-1"}]}
+    ]
+  },
+  "recommended_decision": "recommend_action",
+  "proposed_actions": [
+    {
+      "action_id": "action-1",
+      "description": "Example action.",
+      "evidence_refs": [{"evidence_id": "ev-example-1"}, {"evidence_id": "ev-example-2"}],
+      "sop_refs": [{"sop_id": "example-sop", "sop_data_version": "example-sop-r1", "step_id": "step-1"}],
+      "digital_twin_refs": [
+        {
+          "dt_snapshot_id": "dt-example",
+          "dt_snapshot_version": "example-dt-r1",
+          "entity_ids": ["entity-1"],
+          "relation_ids": ["relation-1"]
+        }
+      ]
+    }
+  ],
+  "unresolved_conflicts": [],
+  "mandatory_missing_information": [],
+  "terminal": {"status": "final_recommendation", "reason": "Example reason.", "operator_decision_requested": null}
+}

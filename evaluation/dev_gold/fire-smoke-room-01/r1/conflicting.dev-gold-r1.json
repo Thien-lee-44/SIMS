@@ -1,0 +1,44 @@
+{
+  "schema_id": "development_gold",
+  "schema_version": "1.0.0",
+  "gold_version": "dev-gold-r1",
+  "scenario_id": "fire-smoke-room-01",
+  "scenario_version": "r1",
+  "scenario_instance_id": "fire-smoke-room-01.conflicting",
+  "evidence_variant": "conflicting",
+  "split": "development",
+  "author_id": "lehoangluan1",
+  "reviewer_id": "Thien-lee-44",
+  "review_status": "draft",
+  "required_evidence_ids": [
+    "ev-sd-201-alarm",
+    "ev-hd-201-high",
+    "ev-cam-2f-03-smoke",
+    "ev-report-guard-01",
+    "ev-report-guard-02-clear"
+  ],
+  "relevant_evidence_ids": [
+    "ev-sd-201-alarm",
+    "ev-hd-201-high",
+    "ev-cam-2f-03-smoke",
+    "ev-report-guard-01",
+    "ev-report-guard-02-clear"
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "conflict-1",
+      "evidence_ids_a": [
+        "ev-report-guard-02-clear"
+      ],
+      "evidence_ids_b": [
+        "ev-sd-201-alarm",
+        "ev-hd-201-high",
+        "ev-cam-2f-03-smoke",
+        "ev-report-guard-01"
+      ]
+    }
+  ],
+  "expects_missing_information": false,
+  "expected_decision": "human_handoff",
+  "expected_terminal_status": "human_handoff"
+}

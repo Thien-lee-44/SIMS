@@ -1,0 +1,97 @@
+# Preserve the exact reviewed source bytes; keep ordinary text diffs.
+/evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/clean.dev-gold-r2.json -text diff
+/evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/conflicting.dev-gold-r2.json -text diff
+/evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/delayed.dev-gold-r2.json -text diff
+/evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/duplicate.dev-gold-r2.json -text diff
+/evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/missing.dev-gold-r2.json -text diff
+/evaluation/dev_gold/equipment-ahu-fan-fault-01/r2/stale_irrelevant.dev-gold-r2.json -text diff
+/evaluation/dev_gold/fire-smoke-room-01/r2/clean.dev-gold-r2.json -text diff
+/evaluation/dev_gold/fire-smoke-room-01/r2/conflicting.dev-gold-r2.json -text diff
+/evaluation/dev_gold/fire-smoke-room-01/r2/delayed.dev-gold-r2.json -text diff
+/evaluation/dev_gold/fire-smoke-room-01/r2/duplicate.dev-gold-r2.json -text diff
+/evaluation/dev_gold/fire-smoke-room-01/r2/missing.dev-gold-r2.json -text diff
+/evaluation/dev_gold/fire-smoke-room-01/r2/stale_irrelevant.dev-gold-r2.json -text diff
+/evaluation/dev_reviews/dev-gold-r2/review-a.json -text diff
+/evaluation/dev_reviews/dev-gold-r2/review-b.json -text diff
+/scenarios/equipment/equipment-ahu-fan-fault-01/r2.json -text diff
+/scenarios/fire/fire-smoke-room-01/r2.json -text diff
+/digital_twin/seed/dev-campus/r1.json -text diff
+/digital_twin/fixtures/dev-campus-r1.json -text diff
+/digital_twin/benchmarks/dev-campus-r1.local-20261025.json -text diff
+/digital_twin/benchmarks/dev-campus-r1.independent-20261025.json -text diff
+/sops/synthetic-dev/fire-smoke/r1.json -text diff
+/sops/synthetic-dev/equipment-utility/r1.json -text diff
+/experiments/simulated-dev-r1/campaign.zip -text -diff
+/experiments/simulated-dev-r1/analyses.zip -text -diff
+/scenarios/equipment/equipment-cooling-degradation-01/r1.json -text diff
+/scenarios/equipment/equipment-coupled-power-cooling-01/r1.json -text diff
+/scenarios/equipment/equipment-ups-power-01/r1.json -text diff
+/scenarios/fire/fire-corridor-smoke-01/r1.json -text diff
+/scenarios/fire/fire-multiarea-smoke-01/r1.json -text diff
+/scenarios/fire/fire-panel-smoke-01/r1.json -text diff
+/experiments/local-model-smoke-r1/retained.zip -text
+
+# Exact source-bound DEV8 annotations and retained engineering replay evidence.
+/evaluation/dev_gold3/equipment-ahu-fan-fault-01/r2/clean.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ahu-fan-fault-01/r2/conflicting.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ahu-fan-fault-01/r2/delayed.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ahu-fan-fault-01/r2/duplicate.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ahu-fan-fault-01/r2/missing.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ahu-fan-fault-01/r2/stale_irrelevant.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-cooling-degradation-01/r1/clean.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-cooling-degradation-01/r1/conflicting.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-cooling-degradation-01/r1/delayed.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-cooling-degradation-01/r1/duplicate.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-cooling-degradation-01/r1/missing.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-cooling-degradation-01/r1/stale_irrelevant.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-coupled-power-cooling-01/r1/clean.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-coupled-power-cooling-01/r1/conflicting.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-coupled-power-cooling-01/r1/delayed.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-coupled-power-cooling-01/r1/duplicate.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-coupled-power-cooling-01/r1/missing.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-coupled-power-cooling-01/r1/stale_irrelevant.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ups-power-01/r1/clean.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ups-power-01/r1/conflicting.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ups-power-01/r1/delayed.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ups-power-01/r1/duplicate.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ups-power-01/r1/missing.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/equipment-ups-power-01/r1/stale_irrelevant.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-corridor-smoke-01/r1/clean.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-corridor-smoke-01/r1/conflicting.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-corridor-smoke-01/r1/delayed.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-corridor-smoke-01/r1/duplicate.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-corridor-smoke-01/r1/missing.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-corridor-smoke-01/r1/stale_irrelevant.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-multiarea-smoke-01/r1/clean.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-multiarea-smoke-01/r1/conflicting.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-multiarea-smoke-01/r1/delayed.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-multiarea-smoke-01/r1/duplicate.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-multiarea-smoke-01/r1/missing.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-multiarea-smoke-01/r1/stale_irrelevant.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-panel-smoke-01/r1/clean.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-panel-smoke-01/r1/conflicting.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-panel-smoke-01/r1/delayed.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-panel-smoke-01/r1/duplicate.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-panel-smoke-01/r1/missing.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-panel-smoke-01/r1/stale_irrelevant.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-smoke-room-01/r2/clean.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-smoke-room-01/r2/conflicting.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-smoke-room-01/r2/delayed.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-smoke-room-01/r2/duplicate.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-smoke-room-01/r2/missing.dev-gold-r3.json -text diff
+/evaluation/dev_gold3/fire-smoke-room-01/r2/stale_irrelevant.dev-gold-r3.json -text diff
+/evaluation/dev_replays/dev8-045db724.zip -text -diff
+/evaluation/dev_replays/dev8-045db724.sha256 -text diff
+
+# Original-byte independently executed DEV8 content reviews.
+/evaluation/dev_reviews/dev-gold-r3/review-a.json -text diff
+/evaluation/dev_reviews/dev-gold-r3/review-b.json -text diff
+
+# Retained B3 simulated execution bytes (not model-quality evidence).
+/experiments/simulated-b3-r1/smoke.zip -text
+
+# Exact authored DEV8 source profile and synthetic SOP revision.
+/sops/synthetic-dev/fire-smoke/r2.json -text diff
+/sops/synthetic-dev/equipment-utility/r2.json -text diff
+/experiments/dev8-source-profile-r1/profile.json -text diff
+/experiments/dev8-source-profile-r1/source-compatibility.json -text diff

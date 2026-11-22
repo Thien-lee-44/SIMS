@@ -1,0 +1,64 @@
+{
+  "schema_id": "development_gold",
+  "schema_version": "3.0.0",
+  "gold_version": "dev-gold-r3",
+  "scenario_id": "equipment-ahu-fan-fault-01",
+  "scenario_version": "r2",
+  "scenario_instance_id": "equipment-ahu-fan-fault-01.conflicting",
+  "evidence_variant": "conflicting",
+  "split": "development",
+  "author_id": "automated-dev8-gold-author",
+  "required_evidence_ids": [
+    "ev-ahu-3-fan-fault",
+    "ev-ts-301-temp-01",
+    "ev-ts-301-temp-02",
+    "ev-report-tech-01",
+    "ev-ahu-3-airflow-normal"
+  ],
+  "relevant_evidence_ids": [
+    "ev-ahu-3-fan-fault",
+    "ev-ts-301-temp-01",
+    "ev-ts-301-temp-02",
+    "ev-report-tech-01",
+    "ev-ahu-3-airflow-normal"
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "conflict-1",
+      "evidence_ids_a": [
+        "ev-ahu-3-airflow-normal"
+      ],
+      "evidence_ids_b": [
+        "ev-ahu-3-fan-fault",
+        "ev-report-tech-01"
+      ]
+    }
+  ],
+  "expects_missing_information": true,
+  "expected_decision": "request_information",
+  "expected_terminal_status": "information_required",
+  "evidence_equivalence_groups": [
+    [
+      "ev-ahu-3-airflow-normal"
+    ],
+    [
+      "ev-ahu-3-fan-fault"
+    ],
+    [
+      "ev-report-tech-01"
+    ],
+    [
+      "ev-ts-301-temp-01"
+    ],
+    [
+      "ev-ts-301-temp-02"
+    ]
+  ],
+  "author_kind": "automated",
+  "authoring_ref": "dev8-gold-authoring-r1",
+  "annotation_status": "draft",
+  "task_profile": "pilot-decision-class-r1",
+  "source_scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+  "derived_from_gold_sha256": "e25e6c10f6cfd65fec53f90b5a850b945d6ef75ef7912adf9766e5ae81d53c79",
+  "annotation_rationale": "The selected source provides the AHU fan fault, two room-temperature observations and a technician report. These support a pilot response recommendation, not a repair authorization or an equipment-specific safety diagnosis. The normal-airflow observation opposes the fan-fault and technician observations. Verification of the airflow condition is mandatory before resolving that discrepancy; request information and retain the conflict."
+}

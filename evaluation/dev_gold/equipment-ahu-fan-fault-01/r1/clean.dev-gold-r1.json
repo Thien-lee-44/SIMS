@@ -1,0 +1,29 @@
+{
+  "schema_id": "development_gold",
+  "schema_version": "1.0.0",
+  "gold_version": "dev-gold-r1",
+  "scenario_id": "equipment-ahu-fan-fault-01",
+  "scenario_version": "r1",
+  "scenario_instance_id": "equipment-ahu-fan-fault-01.clean",
+  "evidence_variant": "clean",
+  "split": "development",
+  "author_id": "lehoangluan1",
+  "reviewer_id": "Thien-lee-44",
+  "review_status": "draft",
+  "required_evidence_ids": [
+    "ev-ahu-3-fan-fault",
+    "ev-ts-301-temp-01",
+    "ev-ts-301-temp-02",
+    "ev-report-tech-01"
+  ],
+  "relevant_evidence_ids": [
+    "ev-ahu-3-fan-fault",
+    "ev-ts-301-temp-01",
+    "ev-ts-301-temp-02",
+    "ev-report-tech-01"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": false,
+  "expected_decision": "recommend_action",
+  "expected_terminal_status": "final_recommendation"
+}

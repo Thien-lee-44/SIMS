@@ -1,0 +1,268 @@
+{
+  "schema_id": "scenario_base",
+  "schema_version": "2.0.0",
+  "scenario_id": "equipment-ups-power-01",
+  "scenario_version": "r1",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "difficulty": "simple",
+  "split": "development",
+  "events": [
+    {
+      "event_id": "evt-001",
+      "sequence": 1,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 1000,
+      "evidence_input": {
+        "evidence_id": "ev-ups-power-01",
+        "source_id": "synthetic-dev-equipment-utility-report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "payload": {
+          "observation": "An abnormal UPS condition is reported; no diagnosis or safe electrical state is established.",
+          "reported_entity_id": "ups-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "synthetic_development_fixture": true,
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "raw_ref": "synthetic-dev:equipment-ups-power-01/r1/observation-1",
+        "provenance": [
+          {
+            "operation": "synthetic-dev-authoring",
+            "producer": "synthetic-campus-fixture-r1"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-002",
+      "sequence": 2,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 31000,
+      "evidence_input": {
+        "evidence_id": "ev-ups-power-02",
+        "source_id": "synthetic-dev-equipment-utility-report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "payload": {
+          "observation": "A second synthetic observation reports the same UPS abnormal condition.",
+          "reported_entity_id": "ups-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "synthetic_development_fixture": true,
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "raw_ref": "synthetic-dev:equipment-ups-power-01/r1/observation-2",
+        "provenance": [
+          {
+            "operation": "synthetic-dev-authoring",
+            "producer": "synthetic-campus-fixture-r1"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "evt-003",
+      "sequence": 3,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 61000,
+      "evidence_input": {
+        "evidence_id": "ev-ups-power-03",
+        "source_id": "synthetic-dev-equipment-utility-report",
+        "modality": "field_report",
+        "observed_offset_ms": 60000,
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "payload": {
+          "observation": "Affected service scope and equipment-specific maintenance authority remain unverified.",
+          "reported_entity_id": "power-panel-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "synthetic_development_fixture": true
+        },
+        "raw_ref": "synthetic-dev:equipment-ups-power-01/r1/observation-3",
+        "provenance": [
+          {
+            "operation": "synthetic-dev-authoring",
+            "producer": "synthetic-campus-fixture-r1"
+          }
+        ]
+      }
+    }
+  ],
+  "reserve_evidence": [
+    {
+      "evidence_id": "ev-ups-power-01-copy",
+      "source_id": "synthetic-dev-equipment-utility-report",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "entity_refs": [
+        "ups-3",
+        "bldg-a.fl-3.rm-302"
+      ],
+      "payload": {
+        "observation": "An abnormal UPS condition is reported; no diagnosis or safe electrical state is established.",
+        "reported_entity_id": "ups-3",
+        "reported_location_id": "bldg-a.fl-3.rm-302",
+        "synthetic_development_fixture": true,
+        "fault_reported": {
+          "status": "known",
+          "value": true
+        }
+      },
+      "raw_ref": "synthetic-dev:equipment-ups-power-01/r1/observation-1",
+      "provenance": [
+        {
+          "operation": "synthetic-dev-authoring",
+          "producer": "synthetic-campus-fixture-r1"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ev-ups-power-observer-b",
+      "source_id": "synthetic-dev-equipment-utility-report",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "entity_refs": [
+        "ups-3",
+        "bldg-a.fl-3.rm-302"
+      ],
+      "payload": {
+        "observation": "Equipment condition reported as normal at ups-3.",
+        "reported_entity_id": "ups-3",
+        "reported_location_id": "bldg-a.fl-3.rm-302",
+        "synthetic_development_fixture": true,
+        "fault_reported": {
+          "status": "known",
+          "value": false
+        }
+      },
+      "raw_ref": "synthetic-dev:equipment-ups-power-01/r1/observation-observer-b",
+      "provenance": [
+        {
+          "operation": "synthetic-dev-authoring",
+          "producer": "synthetic-campus-fixture-r1"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ev-ups-power-previous-day",
+      "source_id": "synthetic-dev-equipment-utility-report",
+      "modality": "field_report",
+      "observed_offset_ms": -86400000,
+      "entity_refs": [
+        "ups-3",
+        "bldg-a.fl-3.rm-302"
+      ],
+      "payload": {
+        "observation": "Abnormal equipment condition reported at ups-3.",
+        "reported_entity_id": "ups-3",
+        "reported_location_id": "bldg-a.fl-3.rm-302",
+        "synthetic_development_fixture": true,
+        "fault_reported": {
+          "status": "known",
+          "value": true
+        }
+      },
+      "raw_ref": "synthetic-dev:equipment-ups-power-01/r1/observation-previous-day",
+      "provenance": [
+        {
+          "operation": "synthetic-dev-authoring",
+          "producer": "synthetic-campus-fixture-r1"
+        }
+      ]
+    },
+    {
+      "evidence_id": "ev-ups-power-inventory",
+      "source_id": "synthetic-dev-equipment-utility-report",
+      "modality": "field_report",
+      "observed_offset_ms": 5000,
+      "entity_refs": [
+        "bldg-a.fl-2.rm-207"
+      ],
+      "payload": {
+        "observation": "Inventory label updated in bldg-a.fl-2.rm-207.",
+        "reported_entity_id": "bldg-a.fl-2.rm-207",
+        "reported_location_id": "bldg-a.fl-2.rm-207",
+        "synthetic_development_fixture": true
+      },
+      "raw_ref": "synthetic-dev:equipment-ups-power-01/r1/observation-inventory",
+      "provenance": [
+        {
+          "operation": "synthetic-dev-authoring",
+          "producer": "synthetic-campus-fixture-r1"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "clean": {},
+    "missing": {
+      "omit": [
+        "ev-ups-power-03"
+      ]
+    },
+    "delayed": {
+      "delay": [
+        {
+          "evidence_id": "ev-ups-power-02",
+          "delay_ms": 180000
+        }
+      ]
+    },
+    "duplicate": {
+      "inject": [
+        {
+          "event_id": "evt-copy-01",
+          "evidence_id": "ev-ups-power-01-copy",
+          "received_offset_ms": 2000,
+          "duplicates_evidence_id": "ev-ups-power-01"
+        }
+      ]
+    },
+    "conflicting": {
+      "inject": [
+        {
+          "event_id": "evt-observer-b",
+          "evidence_id": "ev-ups-power-observer-b",
+          "received_offset_ms": 45000,
+          "conflicts_with": [
+            "ev-ups-power-01",
+            "ev-ups-power-02"
+          ]
+        }
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {
+          "event_id": "evt-previous-day",
+          "evidence_id": "ev-ups-power-previous-day",
+          "received_offset_ms": 500,
+          "flag": "stale"
+        },
+        {
+          "event_id": "evt-inventory",
+          "evidence_id": "ev-ups-power-inventory",
+          "received_offset_ms": 7000,
+          "flag": "irrelevant"
+        }
+      ]
+    }
+  }
+}

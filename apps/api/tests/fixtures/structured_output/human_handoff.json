@@ -1,0 +1,28 @@
+{
+  "schema_id": "structured_output",
+  "schema_version": "1.0.0",
+  "run_id": "run-example-1",
+  "incident_id": "inc-example-1",
+  "state_version": null,
+  "assessment": {
+    "summary": "Example assessment summary.",
+    "claims": [
+      {"claim_id": "claim-1", "statement": "Example claim.", "evidence_refs": [{"evidence_id": "ev-example-1"}]}
+    ]
+  },
+  "recommended_decision": "human_handoff",
+  "proposed_actions": [],
+  "unresolved_conflicts": [
+    {
+      "conflict_id": "conflict-1",
+      "propositions": ["Example proposition A.", "Example proposition B."],
+      "evidence_refs": [{"evidence_id": "ev-example-1"}, {"evidence_id": "ev-example-2"}]
+    }
+  ],
+  "mandatory_missing_information": [],
+  "terminal": {
+    "status": "human_handoff",
+    "reason": "Example reason.",
+    "operator_decision_requested": "Example operator decision?"
+  }
+}

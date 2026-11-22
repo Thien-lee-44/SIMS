@@ -1,0 +1,58 @@
+"""Provider-neutral inference port and adapters (ADR 0004 §1, issue #76)."""
+
+from incident_platform.inference.fake import FakeInferenceAdapter, FakeReply
+from incident_platform.inference.model import (
+    STATUS_ERROR_CODES,
+    AdapterResponse,
+    CallError,
+    EffectiveSetting,
+    GenerationSettings,
+    InferenceLimits,
+    InferenceRequest,
+    InferenceResult,
+    Measurement,
+    Message,
+    ModelIdentity,
+    PromptReference,
+    RunContext,
+    ToolDeclaration,
+    ToolRequest,
+    Usage,
+)
+from incident_platform.inference.port import (
+    CallRecorder,
+    InferenceAdapter,
+    InferencePort,
+    InferenceRequestError,
+    InMemoryCallRecorder,
+    ProviderError,
+    safe_exception_type_name,
+)
+
+__all__ = [
+    "STATUS_ERROR_CODES",
+    "AdapterResponse",
+    "CallError",
+    "CallRecorder",
+    "EffectiveSetting",
+    "FakeInferenceAdapter",
+    "FakeReply",
+    "GenerationSettings",
+    "InMemoryCallRecorder",
+    "InferenceAdapter",
+    "InferenceLimits",
+    "InferencePort",
+    "InferenceRequest",
+    "InferenceRequestError",
+    "InferenceResult",
+    "Measurement",
+    "Message",
+    "ModelIdentity",
+    "PromptReference",
+    "ProviderError",
+    "RunContext",
+    "ToolDeclaration",
+    "ToolRequest",
+    "Usage",
+    "safe_exception_type_name",
+]

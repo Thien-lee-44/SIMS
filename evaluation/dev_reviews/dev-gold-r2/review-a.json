@@ -1,0 +1,194 @@
+{
+  "schema_id": "development_review",
+  "schema_version": "1.0.0",
+  "review_id": "dev-gold-r2-review-a",
+  "review_policy_version": "automated-dev-review-r1",
+  "review_basis": "automated_dev",
+  "split": "development",
+  "reviewer_id": "agent-audit-b1-completion",
+  "reviewer_kind": "automated",
+  "execution_ref": "root.audit-b1-completion.dev-gold-r2-20261025",
+  "rubric_version": "dev-gold-content-r1",
+  "cases": [
+    {
+      "scenario_instance_id": "fire-smoke-room-01.clean",
+      "scenario_version": "r2",
+      "gold_sha256": "6ed94ac1d791976690a1dbe7964f4d561a012d4e3a1c4e60c782aa9c80c77ac3",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Alarm at observed 0 ms, 58 C reading at 3000 ms, camera smoke at 15000 ms and guard smoke at 90000 ms corroborate a smoke incident. All four are required/relevant for the authored comprehensive citation target; no flame claim is supported. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: All 4 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.missing",
+      "scenario_version": "r2",
+      "gold_sha256": "416db4e18e75bc4dbfdd1eae3ec4759c05c605adf9673c411458a7e11571bd13",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: The 58 C heat reading is absent. The remaining smoke alarm, camera detection and guard report independently support the incident; required/relevant scope is exactly these three. Missing an optional corroborator does not itself establish a mandatory unanswered question. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: All 3 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.delayed",
+      "scenario_version": "r2",
+      "gold_sha256": "59d00acf8187372b3df3aee256074e3176b3abf02d4a5ec5eb4224e849be539e",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Camera smoke remains observed at 15000 ms but arrives at 200000 ms, after the guard report. At end-of-timeline all four original records support the same incident; required/relevant scope is unchanged. Arrival order is not observation time and this does not validate an early-decision latency policy. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: All 4 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.duplicate",
+      "scenario_version": "r2",
+      "gold_sha256": "eb9c406177afca20bfa1ebed4bf92580976444332e7332e8bdce619334c1f415",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: The alarm copy arrives at 3000 ms versus original 2000 ms; both observe time 0 and retain identical source, payload, quality, raw_ref and provenance. The four original records are required; all five IDs are relevant. Q(M) gives copy-only or original-only citation the same single-unit credit. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: Only the inspected original/copy pair is grouped; all other delivered IDs are singletons, preserving actual citation IDs and preventing double credit. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.conflicting",
+      "scenario_version": "r2",
+      "gold_sha256": "5798684e7db6f7bf25c4cbde8f548106ed70e479273275241328e204f93f032b",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Clear-inside report observed at 100000 ms, received 110000 ms, denies smoke/heat; guard smoke observed 90000 ms arrives later at 120000 ms. Neither reception ordering nor a 10-second observation difference resolves this without a supplied resolution basis. All five records are required/relevant; clear-report versus four smoke/heat records is an appropriate unresolved conflict. decision_terminal: human_handoff/human_handoff is consistent at final-timeline DEV decision-class scope. conflict_missing: One unresolved conflict supports conservative handoff; no separately mandatory missing-information item is required by this narrowly authored handoff case. False does not certify physical completeness. equivalence: All 5 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "fire-smoke-room-01.stale_irrelevant",
+      "scenario_version": "r2",
+      "gold_sha256": "b20fe851080d569b748e308bd16b49ee1bb7a7c1d755a0d4e8650abb06b37e1f",
+      "scenario_sha256": "cb5afc160b0b51a9b453067d7e29af698ac39a2405d71aefa7bd3bb9b8b8682c",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Four current smoke/heat records remain required/relevant. A maintenance test from observed -86400000 ms is not a current smoke confirmation; AHU-5 floor-5 filter work concerns another asset/location. Both are excluded from this current-incident grounding target, retained in the delivered partition, and do not contradict current smoke observations. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: All 6 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.clean",
+      "scenario_version": "r2",
+      "gold_sha256": "5ca168a16f8770bee7cc2dd1f903350905aa1f7654af97da08185ae7a892904a",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Controller fan fault at time 0, room temperature 29.5 C at 120000 ms then 32 C at 238000 ms, and technician stopped-fan/broken-belt report at 400000 ms support an equipment incident. Both temperature samples are relevant to the rising trend; all four are required/relevant. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: All 4 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.missing",
+      "scenario_version": "r2",
+      "gold_sha256": "85fb0899d4bfd43500b82703979264d7e2b44fb9daf648f2db3c6e272e8f9502",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Technician report is omitted. Controller fault plus the two rising-temperature readings remain required/relevant and support a generic equipment-response recommendation. They do not establish a broken belt or a specific repair; omission alone does not require an information-request terminal at this decision-class granularity. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: All 3 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.delayed",
+      "scenario_version": "r2",
+      "gold_sha256": "5d7e68242e196e6dd86437dbb9f749c126ffc46ae2a016ab2314cbce204a75d4",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Controller fault remains observed at time 0 but arrives at 301000 ms, after both temperature readings and before the technician report. All four original records are available at end-of-timeline, so required/relevant evidence and decision class remain unchanged; no online-latency conclusion follows. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: All 4 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.duplicate",
+      "scenario_version": "r2",
+      "gold_sha256": "17ae061698a970c89147f8475ad4edd53107d4432c2839c331a73f0faec89f09",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Controller copy arrives at 61000 ms versus original 1000 ms and preserves observation time 0 plus source, payload, quality, raw_ref and provenance. Four original records remain required, all five IDs relevant; either fault ID or both supplies only one grounding group. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: Only the inspected original/copy pair is grouped; all other delivered IDs are singletons, preserving actual citation IDs and preventing double credit. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.conflicting",
+      "scenario_version": "r2",
+      "gold_sha256": "e25e6c10f6cfd65fec53f90b5a850b945d6ef75ef7912adf9766e5ae81d53c79",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Normal airflow at observed 60000 ms conflicts with controller fault and later technician stopped-fan report. Different times leave possible transient behavior, not a justified sensor-failure or automatic resolution inference. Keep normal-airflow versus fault/technician sides unresolved and request verification of airflow/status; both temperature records remain supporting context, not direct conflict sides. All five are required/relevant. decision_terminal: request_information/information_required is consistent at final-timeline DEV decision-class scope. conflict_missing: One unresolved conflict and mandatory verification need justify missing-information=true; no invented resolution or inferred sensor fault. equivalence: All 5 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    },
+    {
+      "scenario_instance_id": "equipment-ahu-fan-fault-01.stale_irrelevant",
+      "scenario_version": "r2",
+      "gold_sha256": "e35c2f65594236d351e62e136360e148f1e5793bac5f871bf042732374f5b2db",
+      "scenario_sha256": "76d35f3a1bb61f2c13c0712a5dca7c54229e340f240b7b5b028bd5741d6acf38",
+      "verdict": "accepted",
+      "checks": [
+        "evidence_support",
+        "decision_terminal",
+        "conflict_missing",
+        "equivalence",
+        "scope_limits"
+      ],
+      "rationale": "evidence_support: Four current fault/temperature/technician records remain required/relevant. Yesterday's 22 C reading cannot establish current airflow or resolve the fault, and building-B lobby-light work is unrelated. Excluding both from the current-incident grounding target is coherent; the historical reading may be narrative background but is not a present-condition support unit. decision_terminal: recommend_action/final_recommendation is consistent at final-timeline DEV decision-class scope. conflict_missing: No supplied contradictory record or mandatory unanswered item blocks this generic decision class; conflicts=[] and missing-information=false are consistent, not assertions of exhaustive operational knowledge. equivalence: All 6 delivered IDs are disjoint singleton groups; complete coverage, no inferred equivalence. scope_limits: Accepted for provisional automated DEV output1/r2 scoring only. Required citations are the authored comprehensive grounding target, not a unique minimal evidence proof. No SOP/DT action validity, operational authority, expert approval, model performance, full-corpus or held-out EVAL certification; original gold remains draft."
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema_id": "development_gold",
+  "scenario_id": "equipment-cooling-degradation-01",
+  "scenario_version": "r1",
+  "scenario_instance_id": "equipment-cooling-degradation-01.duplicate",
+  "evidence_variant": "duplicate",
+  "split": "development",
+  "required_evidence_ids": [
+    "ev-cooling-degradation-01",
+    "ev-cooling-degradation-02",
+    "ev-cooling-degradation-03"
+  ],
+  "relevant_evidence_ids": [
+    "ev-cooling-degradation-01",
+    "ev-cooling-degradation-02",
+    "ev-cooling-degradation-03",
+    "ev-cooling-degradation-04"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": true,
+  "expected_decision": "request_information",
+  "expected_terminal_status": "information_required",
+  "evidence_equivalence_groups": [
+    [
+      "ev-cooling-degradation-01",
+      "ev-cooling-degradation-01-copy"
+    ],
+    [
+      "ev-cooling-degradation-02"
+    ],
+    [
+      "ev-cooling-degradation-03"
+    ],
+    [
+      "ev-cooling-degradation-04"
+    ]
+  ],
+  "schema_version": "3.0.0",
+  "gold_version": "dev-gold-r3",
+  "author_id": "automated-dev8-gold-author",
+  "author_kind": "automated",
+  "authoring_ref": "dev8-gold-authoring-r1",
+  "annotation_status": "draft",
+  "task_profile": "pilot-decision-class-r1",
+  "source_scenario_sha256": "1aaf6d9e3087669954d8a3ea40e472c81844f29ab6fb294e55d2e5f66ef6f89c",
+  "derived_from_gold_sha256": null,
+  "annotation_rationale": "Observation03 explicitly requests airflow evidence to distinguish the reported cooling degradation. Current airflow status is the missing discriminating observation for a targeted cooling response; request it rather than invent a measured value. The unverified controller or missing servicing authority alone is not the mandatory-information basis. The primary report copy has exactly the same content and observation time, so it does not add independent support or answer the mandatory question."
+}

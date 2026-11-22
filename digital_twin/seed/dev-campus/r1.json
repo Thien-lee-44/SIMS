@@ -1,0 +1,2129 @@
+{
+  "schema_id": "dt_snapshot",
+  "schema_version": "1.0.0",
+  "dt_snapshot_id": "synthetic-dev-campus",
+  "dt_snapshot_version": "r1",
+  "data_as_of": "2026-10-25T00:00:00.000000Z",
+  "provenance": [
+    {
+      "source_id": "synthetic-dev-campus",
+      "source_revision": "r1",
+      "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "bldg-a",
+      "kind": "building",
+      "label": "bldg-a",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-2",
+      "kind": "area",
+      "label": "bldg-a.fl-2",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-2.rm-201",
+      "kind": "room",
+      "label": "bldg-a.fl-2.rm-201",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-2.rm-202",
+      "kind": "room",
+      "label": "bldg-a.fl-2.rm-202",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-2.rm-203",
+      "kind": "room",
+      "label": "bldg-a.fl-2.rm-203",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-2.rm-204",
+      "kind": "room",
+      "label": "bldg-a.fl-2.rm-204",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-2.rm-205",
+      "kind": "room",
+      "label": "bldg-a.fl-2.rm-205",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-2.rm-206",
+      "kind": "room",
+      "label": "bldg-a.fl-2.rm-206",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-2.rm-207",
+      "kind": "room",
+      "label": "bldg-a.fl-2.rm-207",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-3",
+      "kind": "area",
+      "label": "bldg-a.fl-3",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-3.rm-301",
+      "kind": "room",
+      "label": "bldg-a.fl-3.rm-301",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-3.rm-302",
+      "kind": "room",
+      "label": "bldg-a.fl-3.rm-302",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-3.rm-303",
+      "kind": "room",
+      "label": "bldg-a.fl-3.rm-303",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-3.rm-304",
+      "kind": "room",
+      "label": "bldg-a.fl-3.rm-304",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-3.rm-305",
+      "kind": "room",
+      "label": "bldg-a.fl-3.rm-305",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-3.rm-306",
+      "kind": "room",
+      "label": "bldg-a.fl-3.rm-306",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-3.rm-307",
+      "kind": "room",
+      "label": "bldg-a.fl-3.rm-307",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-5",
+      "kind": "area",
+      "label": "bldg-a.fl-5",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-5.rm-501",
+      "kind": "room",
+      "label": "bldg-a.fl-5.rm-501",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-5.rm-502",
+      "kind": "room",
+      "label": "bldg-a.fl-5.rm-502",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-5.rm-503",
+      "kind": "room",
+      "label": "bldg-a.fl-5.rm-503",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-5.rm-504",
+      "kind": "room",
+      "label": "bldg-a.fl-5.rm-504",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-5.rm-505",
+      "kind": "room",
+      "label": "bldg-a.fl-5.rm-505",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-2.corridor-east",
+      "kind": "room",
+      "label": "bldg-a.fl-2.corridor-east",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "sd-201",
+      "kind": "sensor",
+      "label": "sd-201",
+      "attributes": {
+        "maintenance_state": {
+          "status": "unknown",
+          "reason": "No maintenance observation supplied in this synthetic DEV source."
+        }
+      },
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "hd-201",
+      "kind": "sensor",
+      "label": "hd-201",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "cam-2f-03",
+      "kind": "device",
+      "label": "cam-2f-03",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-3.ahu-3",
+      "kind": "asset",
+      "label": "bldg-a.fl-3.ahu-3",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "ts-301",
+      "kind": "sensor",
+      "label": "ts-301",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "ahu-3-controller",
+      "kind": "device",
+      "label": "ahu-3-controller",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "ahu-3-airflow-sensor",
+      "kind": "sensor",
+      "label": "ahu-3-airflow-sensor",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "bldg-a.fl-5.ahu-5",
+      "kind": "asset",
+      "label": "bldg-a.fl-5.ahu-5",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "power-panel-3",
+      "kind": "asset",
+      "label": "power-panel-3",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "ups-3",
+      "kind": "asset",
+      "label": "ups-3",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-01",
+      "kind": "asset",
+      "label": "dev-asset-01",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-02",
+      "kind": "asset",
+      "label": "dev-asset-02",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-03",
+      "kind": "asset",
+      "label": "dev-asset-03",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-04",
+      "kind": "asset",
+      "label": "dev-asset-04",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-05",
+      "kind": "asset",
+      "label": "dev-asset-05",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-06",
+      "kind": "asset",
+      "label": "dev-asset-06",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-07",
+      "kind": "asset",
+      "label": "dev-asset-07",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-08",
+      "kind": "asset",
+      "label": "dev-asset-08",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-09",
+      "kind": "asset",
+      "label": "dev-asset-09",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-10",
+      "kind": "asset",
+      "label": "dev-asset-10",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-11",
+      "kind": "asset",
+      "label": "dev-asset-11",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-12",
+      "kind": "asset",
+      "label": "dev-asset-12",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-13",
+      "kind": "asset",
+      "label": "dev-asset-13",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-14",
+      "kind": "asset",
+      "label": "dev-asset-14",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-15",
+      "kind": "asset",
+      "label": "dev-asset-15",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-16",
+      "kind": "asset",
+      "label": "dev-asset-16",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-17",
+      "kind": "asset",
+      "label": "dev-asset-17",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-18",
+      "kind": "asset",
+      "label": "dev-asset-18",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-19",
+      "kind": "asset",
+      "label": "dev-asset-19",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-20",
+      "kind": "asset",
+      "label": "dev-asset-20",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-21",
+      "kind": "asset",
+      "label": "dev-asset-21",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-22",
+      "kind": "asset",
+      "label": "dev-asset-22",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-23",
+      "kind": "asset",
+      "label": "dev-asset-23",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-24",
+      "kind": "asset",
+      "label": "dev-asset-24",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-25",
+      "kind": "asset",
+      "label": "dev-asset-25",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-asset-26",
+      "kind": "asset",
+      "label": "dev-asset-26",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-01",
+      "kind": "sensor",
+      "label": "dev-sensor-01",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-02",
+      "kind": "sensor",
+      "label": "dev-sensor-02",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-03",
+      "kind": "sensor",
+      "label": "dev-sensor-03",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-04",
+      "kind": "sensor",
+      "label": "dev-sensor-04",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-05",
+      "kind": "sensor",
+      "label": "dev-sensor-05",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-06",
+      "kind": "sensor",
+      "label": "dev-sensor-06",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-07",
+      "kind": "sensor",
+      "label": "dev-sensor-07",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-08",
+      "kind": "sensor",
+      "label": "dev-sensor-08",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-09",
+      "kind": "sensor",
+      "label": "dev-sensor-09",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-10",
+      "kind": "sensor",
+      "label": "dev-sensor-10",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-11",
+      "kind": "sensor",
+      "label": "dev-sensor-11",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-12",
+      "kind": "sensor",
+      "label": "dev-sensor-12",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-13",
+      "kind": "sensor",
+      "label": "dev-sensor-13",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-14",
+      "kind": "sensor",
+      "label": "dev-sensor-14",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-15",
+      "kind": "sensor",
+      "label": "dev-sensor-15",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-16",
+      "kind": "sensor",
+      "label": "dev-sensor-16",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-17",
+      "kind": "sensor",
+      "label": "dev-sensor-17",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-18",
+      "kind": "sensor",
+      "label": "dev-sensor-18",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-ambiguous",
+      "kind": "sensor",
+      "label": "dev-sensor-ambiguous",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "entity_id": "dev-sensor-unlocated",
+      "kind": "sensor",
+      "label": "dev-sensor-unlocated",
+      "attributes": {},
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "relation_id": "contains-floor-2",
+      "kind": "contains",
+      "from_entity_id": "bldg-a",
+      "to_entity_id": "bldg-a.fl-2",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-201",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-2",
+      "to_entity_id": "bldg-a.fl-2.rm-201",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-202",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-2",
+      "to_entity_id": "bldg-a.fl-2.rm-202",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-203",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-2",
+      "to_entity_id": "bldg-a.fl-2.rm-203",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-204",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-2",
+      "to_entity_id": "bldg-a.fl-2.rm-204",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-205",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-2",
+      "to_entity_id": "bldg-a.fl-2.rm-205",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-206",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-2",
+      "to_entity_id": "bldg-a.fl-2.rm-206",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-207",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-2",
+      "to_entity_id": "bldg-a.fl-2.rm-207",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-floor-3",
+      "kind": "contains",
+      "from_entity_id": "bldg-a",
+      "to_entity_id": "bldg-a.fl-3",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-301",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-3",
+      "to_entity_id": "bldg-a.fl-3.rm-301",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-302",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-3",
+      "to_entity_id": "bldg-a.fl-3.rm-302",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-303",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-3",
+      "to_entity_id": "bldg-a.fl-3.rm-303",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-304",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-3",
+      "to_entity_id": "bldg-a.fl-3.rm-304",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-305",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-3",
+      "to_entity_id": "bldg-a.fl-3.rm-305",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-306",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-3",
+      "to_entity_id": "bldg-a.fl-3.rm-306",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-307",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-3",
+      "to_entity_id": "bldg-a.fl-3.rm-307",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-floor-5",
+      "kind": "contains",
+      "from_entity_id": "bldg-a",
+      "to_entity_id": "bldg-a.fl-5",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-501",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-5",
+      "to_entity_id": "bldg-a.fl-5.rm-501",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-502",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-5",
+      "to_entity_id": "bldg-a.fl-5.rm-502",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-503",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-5",
+      "to_entity_id": "bldg-a.fl-5.rm-503",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-504",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-5",
+      "to_entity_id": "bldg-a.fl-5.rm-504",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-room-505",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-5",
+      "to_entity_id": "bldg-a.fl-5.rm-505",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "contains-corridor-east",
+      "kind": "contains",
+      "from_entity_id": "bldg-a.fl-2",
+      "to_entity_id": "bldg-a.fl-2.corridor-east",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-sd-201",
+      "kind": "located_in",
+      "from_entity_id": "sd-201",
+      "to_entity_id": "bldg-a.fl-2.rm-201",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-hd-201",
+      "kind": "located_in",
+      "from_entity_id": "hd-201",
+      "to_entity_id": "bldg-a.fl-2.rm-201",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-cam-2f-03",
+      "kind": "located_in",
+      "from_entity_id": "cam-2f-03",
+      "to_entity_id": "bldg-a.fl-2.corridor-east",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-bldg-a.fl-3.ahu-3",
+      "kind": "located_in",
+      "from_entity_id": "bldg-a.fl-3.ahu-3",
+      "to_entity_id": "bldg-a.fl-3.rm-301",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-ts-301",
+      "kind": "located_in",
+      "from_entity_id": "ts-301",
+      "to_entity_id": "bldg-a.fl-3.rm-301",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-ahu-3-controller",
+      "kind": "located_in",
+      "from_entity_id": "ahu-3-controller",
+      "to_entity_id": "bldg-a.fl-3.rm-301",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-ahu-3-airflow-sensor",
+      "kind": "located_in",
+      "from_entity_id": "ahu-3-airflow-sensor",
+      "to_entity_id": "bldg-a.fl-3.rm-301",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-bldg-a.fl-5.ahu-5",
+      "kind": "located_in",
+      "from_entity_id": "bldg-a.fl-5.ahu-5",
+      "to_entity_id": "bldg-a.fl-5.rm-501",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-power-panel-3",
+      "kind": "located_in",
+      "from_entity_id": "power-panel-3",
+      "to_entity_id": "bldg-a.fl-3.rm-302",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-ups-3",
+      "kind": "located_in",
+      "from_entity_id": "ups-3",
+      "to_entity_id": "bldg-a.fl-3.rm-302",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-01",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-01",
+      "to_entity_id": "bldg-a.fl-2.rm-201",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-02",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-02",
+      "to_entity_id": "bldg-a.fl-2.rm-202",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-03",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-03",
+      "to_entity_id": "bldg-a.fl-2.rm-203",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-04",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-04",
+      "to_entity_id": "bldg-a.fl-2.rm-204",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-05",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-05",
+      "to_entity_id": "bldg-a.fl-2.rm-205",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-06",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-06",
+      "to_entity_id": "bldg-a.fl-2.rm-206",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-07",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-07",
+      "to_entity_id": "bldg-a.fl-2.rm-207",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-08",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-08",
+      "to_entity_id": "bldg-a.fl-3.rm-301",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-09",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-09",
+      "to_entity_id": "bldg-a.fl-3.rm-302",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-10",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-10",
+      "to_entity_id": "bldg-a.fl-3.rm-303",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-11",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-11",
+      "to_entity_id": "bldg-a.fl-3.rm-304",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-12",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-12",
+      "to_entity_id": "bldg-a.fl-3.rm-305",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-13",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-13",
+      "to_entity_id": "bldg-a.fl-3.rm-306",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-14",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-14",
+      "to_entity_id": "bldg-a.fl-3.rm-307",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-15",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-15",
+      "to_entity_id": "bldg-a.fl-5.rm-501",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-16",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-16",
+      "to_entity_id": "bldg-a.fl-5.rm-502",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-17",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-17",
+      "to_entity_id": "bldg-a.fl-5.rm-503",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-18",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-18",
+      "to_entity_id": "bldg-a.fl-5.rm-504",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-19",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-19",
+      "to_entity_id": "bldg-a.fl-5.rm-505",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-20",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-20",
+      "to_entity_id": "bldg-a.fl-2.rm-201",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-21",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-21",
+      "to_entity_id": "bldg-a.fl-2.rm-202",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-22",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-22",
+      "to_entity_id": "bldg-a.fl-2.rm-203",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-23",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-23",
+      "to_entity_id": "bldg-a.fl-2.rm-204",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-24",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-24",
+      "to_entity_id": "bldg-a.fl-2.rm-205",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-25",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-25",
+      "to_entity_id": "bldg-a.fl-2.rm-206",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-asset-26",
+      "kind": "located_in",
+      "from_entity_id": "dev-asset-26",
+      "to_entity_id": "bldg-a.fl-2.rm-207",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-01",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-01",
+      "to_entity_id": "bldg-a.fl-2.rm-201",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-02",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-02",
+      "to_entity_id": "bldg-a.fl-2.rm-202",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-03",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-03",
+      "to_entity_id": "bldg-a.fl-2.rm-203",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-04",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-04",
+      "to_entity_id": "bldg-a.fl-2.rm-204",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-05",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-05",
+      "to_entity_id": "bldg-a.fl-2.rm-205",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-06",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-06",
+      "to_entity_id": "bldg-a.fl-2.rm-206",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-07",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-07",
+      "to_entity_id": "bldg-a.fl-2.rm-207",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-08",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-08",
+      "to_entity_id": "bldg-a.fl-3.rm-301",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-09",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-09",
+      "to_entity_id": "bldg-a.fl-3.rm-302",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-10",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-10",
+      "to_entity_id": "bldg-a.fl-3.rm-303",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-11",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-11",
+      "to_entity_id": "bldg-a.fl-3.rm-304",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-12",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-12",
+      "to_entity_id": "bldg-a.fl-3.rm-305",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-13",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-13",
+      "to_entity_id": "bldg-a.fl-3.rm-306",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-14",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-14",
+      "to_entity_id": "bldg-a.fl-3.rm-307",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-15",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-15",
+      "to_entity_id": "bldg-a.fl-5.rm-501",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-16",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-16",
+      "to_entity_id": "bldg-a.fl-5.rm-502",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-17",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-17",
+      "to_entity_id": "bldg-a.fl-5.rm-503",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-18",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-18",
+      "to_entity_id": "bldg-a.fl-5.rm-504",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-dev-sensor-ambiguous",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-ambiguous",
+      "to_entity_id": "bldg-a.fl-2.rm-201",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "located-ambiguous-second",
+      "kind": "located_in",
+      "from_entity_id": "dev-sensor-ambiguous",
+      "to_entity_id": "bldg-a.fl-3.rm-301",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "depends-ahu-power",
+      "kind": "depends_on",
+      "from_entity_id": "bldg-a.fl-3.ahu-3",
+      "to_entity_id": "power-panel-3",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "depends-power-ups",
+      "kind": "depends_on",
+      "from_entity_id": "power-panel-3",
+      "to_entity_id": "ups-3",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    },
+    {
+      "relation_id": "connected-controller-sensor",
+      "kind": "connected_to",
+      "from_entity_id": "ahu-3-airflow-sensor",
+      "to_entity_id": "ahu-3-controller",
+      "provenance": [
+        {
+          "source_id": "synthetic-dev-campus",
+          "source_revision": "r1",
+          "record_ref": "Synthetic DEV fixture authored for reproducible research; not a surveyed facility or operational authority."
+        }
+      ]
+    }
+  ]
+}

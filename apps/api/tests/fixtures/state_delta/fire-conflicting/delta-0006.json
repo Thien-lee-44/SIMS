@@ -1,0 +1,67 @@
+{
+  "schema_id": "state_delta",
+  "schema_version": "1.0.0",
+  "delta_id": "delta-0006",
+  "run_id": "run-fire-conflicting-1",
+  "incident_id": "inc-fire-smoke-room-01",
+  "from_state_version": 5,
+  "to_state_version": 6,
+  "actor": {
+    "kind": "agent",
+    "actor_id": "b2-agent",
+    "role": "planning"
+  },
+  "cause": "A plan and a recommendation were proposed.",
+  "created_at": "2026-10-22T10:05:00.000000Z",
+  "transition_rules_version": "state-transition-r1",
+  "references": {
+    "evidence_refs": [],
+    "sop_refs": [],
+    "digital_twin_refs": []
+  },
+  "changes": [
+    {
+      "op": "replace_current_plan",
+      "current_plan": [
+        {
+          "plan_step_id": "step-evacuate",
+          "description": "Evacuate floor 2.",
+          "evidence_refs": [
+            {
+              "run_id": "run-fire-conflicting-1",
+              "evidence_id": "ev-sd-201-alarm"
+            },
+            {
+              "run_id": "run-fire-conflicting-1",
+              "evidence_id": "ev-cam-2f-03-smoke"
+            }
+          ],
+          "sop_refs": [],
+          "digital_twin_refs": []
+        }
+      ]
+    },
+    {
+      "op": "set_recommendation",
+      "recommendation_verification": {
+        "recommendation_id": "rec-1",
+        "summary": "Evacuate floor 2 and dispatch the fire team.",
+        "verification_status": "supported",
+        "evidence_refs": [
+          {
+            "run_id": "run-fire-conflicting-1",
+            "evidence_id": "ev-sd-201-alarm"
+          },
+          {
+            "run_id": "run-fire-conflicting-1",
+            "evidence_id": "ev-cam-2f-03-smoke"
+          },
+          {
+            "run_id": "run-fire-conflicting-1",
+            "evidence_id": "ev-report-guard-01"
+          }
+        ]
+      }
+    }
+  ]
+}

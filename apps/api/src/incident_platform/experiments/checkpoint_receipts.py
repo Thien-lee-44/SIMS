@@ -1,0 +1,135 @@
+"""Shared application-owned append-only receipt I/O; versioned adapters verify contents."""
+
+import hashlib
+import os
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict
+
+from incident_platform.contracts.strict_json import strict_json_loads
+from incident_platform.experiments.export import MANIFEST_PATH, _export_files, _json_bytes
+from incident_platform.experiments.paired_checkpoint import (
+    CheckpointConflictError,
+    exclusive_checkpoint_directory,
+)
+from incident_platform.experiments.records import Sha256Hex
+from incident_platform.inference.model import NonNegativeInt
+
+
+@dataclass(frozen=True)
+class OwnedCheckpoint[ExportT]:
+    directory: Path
+    manifest_sha256: str
+    sequence: int
+    verified: ExportT
+
+
+@dataclass(frozen=True)
+class CheckpointBytes:
+    sequence: int
+    parent: str | None
+    content: dict[str, bytes]
+
+
+class _Receipt(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
+    sequence: NonNegativeInt
+    directory: str
+    manifest_sha256: Sha256Hex
+    parent_manifest_sha256: Sha256Hex | None
+    plan_sha256: Sha256Hex
+
+
+def checkpoint_identity(value: OwnedCheckpoint[object] | None) -> tuple[int, str] | None:
+    return (value.sequence, value.manifest_sha256) if value is not None else None
+
+
+class OwnedCheckpointStore[PlanT, ExportT]:
+    """Only this installed directory grants continuation, not imported manifests."""
+
+    def __init__(self, authority_directory: Path, *,
+        plan_bytes: Callable[[PlanT], bytes], verify: Callable[[Path, PlanT], Awaitable[ExportT]],
+        metadata: Callable[[ExportT], CheckpointBytes],
+        progress: Callable[[OwnedCheckpoint[ExportT] | None, ExportT], None],
+    ) -> None:
+        self._root = authority_directory.absolute()
+        self._root.mkdir(parents=True, exist_ok=True)
+        self._plan_bytes, self._verify, self._metadata, self._progress = plan_bytes, verify, metadata, progress
+
+    def _separate(self, directory: Path) -> None:
+        authority, bundle = self._root.resolve(), directory.resolve()
+        if authority.is_relative_to(bundle) or bundle.is_relative_to(authority):
+            raise CheckpointConflictError("checkpoint authority must remain outside imported bundles")
+
+    async def latest(self, plan: PlanT) -> OwnedCheckpoint[ExportT] | None:
+        with exclusive_checkpoint_directory(self._root):
+            return await self._read(plan)
+
+    async def _read(self, plan: PlanT) -> OwnedCheckpoint[ExportT] | None:
+        files = _export_files(self._root) - {".coordinator.lock"}
+        if files != {f"{i:08d}.commit" for i in range(len(files))}:
+            raise CheckpointConflictError("checkpoint receipts have a gap/partial/unknown record")
+        previous: OwnedCheckpoint[ExportT] | None = None
+        digest = hashlib.sha256(self._plan_bytes(plan)).hexdigest()
+        for index in range(len(files)):
+            row = _Receipt.model_validate(strict_json_loads((self._root / f"{index:08d}.commit").read_bytes()))
+            if (row.sequence != index or row.plan_sha256 != digest or row.parent_manifest_sha256
+                != (previous.manifest_sha256 if previous is not None else None)):
+                raise CheckpointConflictError("checkpoint receipt differs from exact plan/chain")
+            directory = Path(row.directory)
+            if not directory.is_absolute():
+                raise CheckpointConflictError("checkpoint receipt requires installed absolute storage")
+            self._separate(directory)
+            verified = await self._verify(directory, plan)
+            if hashlib.sha256(self._metadata(verified).content[MANIFEST_PATH]).hexdigest() != row.manifest_sha256:
+                raise CheckpointConflictError("archive differs from independent committed receipt")
+            self._progress(previous, verified)
+            previous = OwnedCheckpoint(directory, row.manifest_sha256, index, verified)
+        return previous
+
+    async def commit(self, directory: Path, *, plan: PlanT,
+                     parent: OwnedCheckpoint[ExportT] | None) -> OwnedCheckpoint[ExportT]:
+        return await self._commit_verified(directory, plan=plan, parent=parent)
+
+    async def _commit_verified(self, directory: Path, *, plan: PlanT,
+            parent: OwnedCheckpoint[ExportT] | None,
+            check_live_parent: Callable[[], OwnedCheckpoint[ExportT]] | None = None,
+            verify_candidate: Callable[[Path, PlanT], Awaitable[ExportT]] | None = None) -> OwnedCheckpoint[ExportT]:
+        with exclusive_checkpoint_directory(self._root):
+            current = await self._read(plan) if check_live_parent is None else check_live_parent()
+            if checkpoint_identity(current) != checkpoint_identity(parent):
+                raise CheckpointConflictError("checkpoint writer has a stale/foreign parent")
+            directory = directory.absolute()
+            self._separate(directory)
+            verifier = self._verify if verify_candidate is None else verify_candidate
+            verified = await verifier(directory, plan)
+            self._progress(current, verified)
+            if check_live_parent is not None:
+                # Owner verification may await. Never append against a changed live parent.
+                check_live_parent()
+            metadata = self._metadata(verified)
+            if check_live_parent is not None and (
+                _export_files(directory) != set(metadata.content)
+                or any((directory / path).read_bytes() != raw for path, raw in metadata.content.items())
+            ):
+                raise CheckpointConflictError("candidate bytes changed before receipt append")
+            digest = hashlib.sha256(metadata.content[MANIFEST_PATH]).hexdigest()
+            row = _Receipt(sequence=metadata.sequence, directory=str(directory), manifest_sha256=digest,
+                parent_manifest_sha256=metadata.parent,
+                plan_sha256=hashlib.sha256(self._plan_bytes(plan)).hexdigest())
+            temporary = self._root / f".{row.sequence:08d}.partial"
+            target = self._root / f"{row.sequence:08d}.commit"
+            if target.exists():
+                raise CheckpointConflictError("receipt already exists")
+            try:
+                with temporary.open("xb") as stream:
+                    stream.write(_json_bytes(row.model_dump(mode="json")))
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                temporary.rename(target)
+            except BaseException:
+                temporary.unlink(missing_ok=True)
+                raise
+            return OwnedCheckpoint(directory, digest, row.sequence, verified)
