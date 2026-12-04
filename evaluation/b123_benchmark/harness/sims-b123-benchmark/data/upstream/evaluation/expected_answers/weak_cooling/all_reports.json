@@ -1,0 +1,43 @@
+{
+  "schema_id": "case_answer_with_sources",
+  "scenario_id": "weak_cooling",
+  "scenario_input_id": "reports_with_copies",
+  "case_id": "weak-cooling-complete-evidence",
+  "evidence_variant": "clean",
+  "split": "sample",
+  "required_evidence_ids": [
+    "weak_cooling_report",
+    "warm_room_report",
+    "airflow_question"
+  ],
+  "relevant_evidence_ids": [
+    "weak_cooling_report",
+    "warm_room_report",
+    "airflow_question",
+    "controller_status_question"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": true,
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "evidence_equivalence_groups": [
+    [
+      "weak_cooling_report"
+    ],
+    [
+      "warm_room_report"
+    ],
+    [
+      "airflow_question"
+    ],
+    [
+      "controller_status_question"
+    ]
+  ],
+  "author_id": "case-answer-author",
+  "author_kind": "automated",
+  "authoring_ref": "case-answer-authoring",
+  "annotation_status": "draft",
+  "source_scenario_sha256": "65d738692dbeb1b8f8b29b10768567fc76d65fa7e771e64d5bf0999b9c2dfb31",
+  "answer_reason": "Ask for current airflow so staff can choose a response to the cooling problem. The reports still leave it unclear. The controller check and approval for service are separate questions."
+}

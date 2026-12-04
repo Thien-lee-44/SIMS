@@ -1,35 +1,42 @@
-"""Version-gated EvidenceRecord reader and JSON-ready (not JCS/hash) export."""
+"""Read evidence in a supported format and export JSON data."""
 
 from collections.abc import Mapping
 from typing import cast
 
 from pydantic import JsonValue, ValidationError
 
-from incident_platform.contracts.envelope import check_envelope
+from incident_platform.contracts.envelope import EnvelopeError, EnvelopeErrorCode
 from incident_platform.contracts.errors import (
+    NOT_AN_OBJECT,
     ArtifactRejectedError,
     ContractViolation,
     violations_from_pydantic,
 )
 from incident_platform.contracts.strict_json import strict_json_loads
 from incident_platform.evidence.model import (
-    EVIDENCE_SCHEMA_ID,
-    EVIDENCE_SCHEMA_VERSION,
-    SUPPORTED_EVIDENCE_SCHEMA_VERSIONS,
     AnyEvidenceRecord,
+    EvidenceKind,
     EvidenceRecord,
-    EvidenceRecordV2,
+    EvidenceWithSource,
 )
+
+_EVIDENCE_READERS: dict[str, type[EvidenceRecord] | type[EvidenceWithSource]] = {
+    EvidenceKind.RECORD: EvidenceRecord,
+    EvidenceKind.WITH_SOURCE: EvidenceWithSource,
+}
 
 
 class EvidenceValidationError(ArtifactRejectedError):
-    def __init__(self, violations: tuple[ContractViolation, ...]) -> None:
-        super().__init__(f"{len(violations)} evidence validation violation(s)")
+    def __init__(
+        self, violations: tuple[ContractViolation, ...], kind: EvidenceKind = EvidenceKind.RECORD
+    ) -> None:
+        super().__init__(f"{len(violations)} evidence validation error(s)")
         self.violations = violations
+        self.kind = kind
 
     def to_dict(self) -> dict[str, object]:
         return {
-            "schema_id": EVIDENCE_SCHEMA_ID,
+            "schema_id": self.kind,
             "violations": [v.to_dict() for v in self.violations],
         }
 
@@ -37,35 +44,36 @@ class EvidenceValidationError(ArtifactRejectedError):
 def parse_evidence(
     artifact: object, *, max_violations: int | None = None
 ) -> AnyEvidenceRecord:
-    """Validate the entire record; return full diagnostics unless a caller bounds them."""
+    """Check the whole record and report errors up to the requested limit."""
     if not isinstance(artifact, Mapping):
         raise EvidenceValidationError(
-            (ContractViolation("NOT_AN_OBJECT", (), "expected a JSON object"),)
+            (ContractViolation(NOT_AN_OBJECT, (), "expected a JSON object"),)
         )
-    version = check_envelope(artifact, EVIDENCE_SCHEMA_ID, SUPPORTED_EVIDENCE_SCHEMA_VERSIONS)
+    kind = artifact.get("schema_id")
+    if not isinstance(kind, str) or (reader := _EVIDENCE_READERS.get(kind)) is None:
+        raise EnvelopeError(EnvelopeErrorCode.UNKNOWN_SCHEMA_ID, schema_id=kind)
     try:
-        if version == EVIDENCE_SCHEMA_VERSION:
-            return EvidenceRecord.model_validate(artifact)
-        return EvidenceRecordV2.model_validate(artifact)
+        return reader.model_validate(artifact)
     except ValidationError as exc:
         raise EvidenceValidationError(
-            tuple(violations_from_pydantic(exc, max_violations=max_violations))
+            tuple(violations_from_pydantic(exc, max_violations=max_violations)), EvidenceKind(kind)
         ) from exc
 
 
 def load_evidence_json(raw: str | bytes) -> AnyEvidenceRecord:
-    """Use this boundary for untrusted JSON, including duplicate-key detection."""
+    """Read untrusted JSON and reject duplicate keys."""
     return parse_evidence(strict_json_loads(raw))
 
 
 def dump_evidence(record: AnyEvidenceRecord) -> dict[str, JsonValue]:
     """Revalidate before exporting; Pydantic's model_copy/construct can bypass validation."""
+    kind = EvidenceKind.RECORD if isinstance(record, EvidenceRecord) else EvidenceKind.WITH_SOURCE
     try:
         validated: AnyEvidenceRecord
         if isinstance(record, EvidenceRecord):
             validated = EvidenceRecord.model_validate(record)
         else:
-            validated = EvidenceRecordV2.model_validate(record)
+            validated = EvidenceWithSource.model_validate(record)
     except ValidationError as exc:
-        raise EvidenceValidationError(tuple(violations_from_pydantic(exc))) from exc
+        raise EvidenceValidationError(tuple(violations_from_pydantic(exc)), kind) from exc
     return cast(dict[str, JsonValue], validated.model_dump(mode="json", exclude_none=True))

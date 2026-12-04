@@ -1,0 +1,73 @@
+{
+  "allowed_action_step_ids": [
+    "equipment_fault_response::benchmark_case_steps::asset-location",
+    "equipment_fault_response::benchmark_case_steps::impact",
+    "equipment_fault_response::benchmark_case_steps::dependency-information",
+    "equipment_fault_response::benchmark_case_steps::restoration-review",
+    "equipment_fault_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Handoff the premature restoration request and retain the unresolved room-specific service impact.",
+  "answer_source": "data/rubrics/partial_cooling_recovery.json",
+  "author_kind": "automated",
+  "base_id": "partial_cooling_recovery",
+  "case_id": "partial_cooling_recovery.conflicting",
+  "condition": "conflicting",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e05"
+    ],
+    [
+      "e90"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "variant-conflict",
+      "evidence_ids_a": [
+        "e90"
+      ],
+      "evidence_ids_b": [
+        "e03"
+      ]
+    }
+  ],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "5d2ccc25737610430a0e9e8cecc4dfc93044a61e7fee1aa0020253090d931b26",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "e90"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "e90"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "418df71cf2022e6faae1173a71135630da583b54ee40ce09e4839f473439dd05",
+  "split": "holdout"
+}

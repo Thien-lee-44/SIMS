@@ -1,9 +1,4 @@
-"""Deterministic structural validation at the shared B1–B4 output boundary (OUT-01).
-
-The validator checks the document against the trusted execution context, never
-against identities the model wrote about itself. SOP/DT resolution, applicability,
-authority, loop bounds and semantic support are VAL-01/VAL-02 work (ADR 0007 §2–§3).
-"""
+"""Check the first saved output format against the run and its delivered evidence."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -11,24 +6,31 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from incident_platform.contracts.envelope import EnvelopeError, EnvelopeErrorCode
+from incident_platform.common.validation import build_rule_pipeline
 from incident_platform.contracts.errors import (
+    INCIDENT_ID_MISMATCH,
+    RUN_ID_MISMATCH,
     ArtifactRejectedError,
     ContractViolation,
     violations_from_pydantic,
 )
 from incident_platform.contracts.fields import StableId, StateVersion
+from incident_platform.contracts.reply_check_codes import (
+    REPLY_TOO_LARGE,
+    UNDELIVERED_EVIDENCE_REFERENCE,
+)
 from incident_platform.contracts.strict_json import InvalidJsonError, strict_json_loads
 from incident_platform.output.loader import (
     StructuredOutputValidationError,
     parse_structured_output,
 )
 from incident_platform.output.model import StructuredOutput
+from incident_platform.output.validation_rules import raw_output_exceeds_limit
 
 INVALID_OUTPUT_FAILURE_CLASS: Literal["invalid_output"] = "invalid_output"
-# Identity of the validation rules (experiment contract §2: "validator/terminal-rule
-# versions"). A new revision is needed whenever a rule changes, even for the same schema.
-STRUCTURED_OUTPUT_VALIDATOR_VERSION = "structured-output-validator-r1"
+# The runner records which rules checked the reply.
+BASIC_OUTPUT_CHECK_ID = "check_basic_output"
+REPORT_REPLY_FIELDS = "report_reply_fields"
 OutputCandidate = str | bytes | Mapping[str, object] | StructuredOutput
 
 
@@ -39,18 +41,17 @@ class OutputContext(BaseModel):
 
     run_id: StableId
     incident_id: StableId
-    # None when the configuration has no IncidentState input (B1, contract §3.1).
+    # None when the configuration has no IncidentState input.
     state_version: StateVersion | None
-    # Strict: a str would otherwise be read as a set of its characters (review of #84).
+    # Require a set so a string cannot become a set of individual characters.
     delivered_evidence_ids: Annotated[frozenset[StableId], Field(strict=True)]
-    # Admission bound on raw text (characters of a str, bytes of a bytes candidate),
-    # checked before strict JSON decoding. None only when the caller already bounds the
-    # text, as the inference port's max_output_chars does on the B1 path (review of #88).
+    # Check the text length before reading JSON. Leave the limit empty only when
+    # the caller already checks it, as the B1 model request does.
     max_raw_output_chars: Annotated[int, Field(strict=True, ge=1)] | None
 
 
 class InvalidOutputContextError(ArtifactRejectedError):
-    """The caller's execution context is invalid; no output was judged."""
+    """The run details are invalid, so the reply check cannot start."""
 
     def __init__(self, violations: tuple[ContractViolation, ...]) -> None:
         super().__init__(f"{len(violations)} output-context violation(s)")
@@ -90,31 +91,25 @@ def validate_structured_output(
     `invalid_output`. Only an invalid `context` (a caller error) raises.
     """
     trusted = _revalidated_context(context)
-    too_large = _oversized(candidate, trusted.max_raw_output_chars)
-    if too_large is not None:
-        return _invalid((too_large,))
+    limit = trusted.max_raw_output_chars
+    if raw_output_exceeds_limit(candidate, limit):
+        return _invalid(
+            (
+                ContractViolation(
+                    REPLY_TOO_LARGE, (), f"The raw reply exceeds the {limit} character limit."
+                ),
+            )
+        )
     try:
         output = _parse(candidate)
     except InvalidJsonError as exc:
         return _invalid((ContractViolation(exc.code, (), exc.message),))
-    except EnvelopeError as exc:
-        field = "schema_id" if exc.code is EnvelopeErrorCode.UNKNOWN_SCHEMA_ID else "schema_version"
-        message = "the structured-output envelope is invalid"
-        return _invalid((ContractViolation(exc.code.value, (field,), message),))
     except StructuredOutputValidationError as exc:
         return _invalid(exc.violations)
-    violations = (*_binding_violations(output, trusted), *_undelivered(output, trusted))
+    violations = _check_basic_output(output, trusted)
     if violations:
         return _invalid(violations)
     return OutputValidationResult(violations=(), output=output)
-
-
-def _oversized(candidate: object, limit: int | None) -> ContractViolation | None:
-    if limit is None or not isinstance(candidate, (str, bytes)) or len(candidate) <= limit:
-        return None
-    return ContractViolation(
-        "OUTPUT_TOO_LARGE", (), f"raw output exceeds the admission bound of {limit}"
-    )
 
 
 def _parse(candidate: object) -> StructuredOutput:
@@ -136,18 +131,18 @@ def _revalidated_context(context: OutputContext) -> OutputContext:
         raise InvalidOutputContextError(tuple(violations_from_pydantic(exc))) from exc
 
 
-def _binding_violations(
+def _check_run_details(
     output: StructuredOutput, context: OutputContext
 ) -> tuple[ContractViolation, ...]:
     violations: list[ContractViolation] = []
     if output.run_id != context.run_id:
         violations.append(
-            ContractViolation("RUN_ID_MISMATCH", ("run_id",), "run_id is not the executing run")
+            ContractViolation(RUN_ID_MISMATCH, ("run_id",), "run_id is not the executing run")
         )
     if output.incident_id != context.incident_id:
         violations.append(
             ContractViolation(
-                "INCIDENT_ID_MISMATCH", ("incident_id",), "incident_id is not the run's incident"
+                INCIDENT_ID_MISMATCH, ("incident_id",), "incident_id is not the run's incident"
             )
         )
     if output.state_version != context.state_version:
@@ -162,10 +157,12 @@ def _binding_violations(
     return tuple(violations)
 
 
-def _undelivered(output: StructuredOutput, context: OutputContext) -> tuple[ContractViolation, ...]:
+def _check_delivered_evidence(
+    output: StructuredOutput, context: OutputContext
+) -> tuple[ContractViolation, ...]:
     return tuple(
         ContractViolation(
-            "UNDELIVERED_EVIDENCE_REFERENCE",
+            UNDELIVERED_EVIDENCE_REFERENCE,
             (*loc, "evidence_id"),
             f"evidence {citation.evidence_id!r} was not delivered to this run",
         )
@@ -176,3 +173,9 @@ def _undelivered(output: StructuredOutput, context: OutputContext) -> tuple[Cont
 
 def _invalid(violations: tuple[ContractViolation, ...]) -> OutputValidationResult:
     return OutputValidationResult(violations=violations, output=None)
+
+
+
+_check_basic_output = build_rule_pipeline(
+    _check_run_details, _check_delivered_evidence, stop_on_error=False
+)

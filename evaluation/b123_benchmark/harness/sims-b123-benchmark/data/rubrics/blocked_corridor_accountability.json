@@ -1,0 +1,39 @@
+{
+  "allowed_steps": [
+    "intake",
+    "location",
+    "reporting",
+    "occupancy",
+    "route-information",
+    "responder_review",
+    "handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "human_handoff",
+  "conflict_decision": "human_handoff",
+  "conflict_sides": [
+    0,
+    1
+  ],
+  "critical": 2,
+  "difficulty": "medium",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "fallback_decision": "human_handoff",
+  "family": "fire_smoke",
+  "id": "blocked_corridor_accountability",
+  "independent_reviews": [],
+  "mechanism": "The affected corridor is known but the graph cannot certify a safe alternative route or resolve occupancy.",
+  "missing": true,
+  "reason": "Handoff must preserve the unresolved occupancy and route questions; adjacency alone is not proof that a route is safe.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Blocked corridor and incomplete accountability"
+}

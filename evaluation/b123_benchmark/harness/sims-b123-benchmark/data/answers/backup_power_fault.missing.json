@@ -1,0 +1,41 @@
+{
+  "action_rubric_source": "data/rubrics/backup_power_fault.json",
+  "allowed_action_step_ids": [
+    "equipment_fault_response::case_specific_steps::intake_backup_power_fault",
+    "equipment_fault_response::case_specific_steps::location_backup_power_fault"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Ask which services the UPS fault affects. That information is needed to choose a response. Staff can ask while the cause and approval for electrical work are still unknown. The last report about the current situation is missing. The remaining reports still support the assessment, and the question still needs an answer.",
+  "answer_source": "data/upstream/evaluation/expected_answers/backup_power_fault/missing_reports.json",
+  "author_kind": "automated",
+  "base_id": "backup_power_fault",
+  "case_id": "backup_power_fault.missing",
+  "condition": "missing",
+  "evidence_equivalence_groups": [
+    [
+      "second_ups_fault_report"
+    ],
+    [
+      "ups_fault_report"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "59933dad149e32b0326a1373b94b5df0e4fe7c97dfd386e7fd742694374af689",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "ups_fault_report",
+    "second_ups_fault_report"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "ups_fault_report",
+    "second_ups_fault_report"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "7beb2f7d7e1932ead3f86d03258973db59bd3306a647ec1c0c8ed75a47dc6fb8",
+  "split": "development"
+}

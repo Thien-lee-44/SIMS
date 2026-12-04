@@ -1,0 +1,59 @@
+{
+  "schema_id": "case_answer_with_sources",
+  "scenario_id": "smoke_in_corridor",
+  "scenario_input_id": "reports_with_copies",
+  "case_id": "smoke-in-corridor-conflicting-evidence",
+  "evidence_variant": "conflicting",
+  "split": "sample",
+  "required_evidence_ids": [
+    "corridor_smoke_report",
+    "second_corridor_smoke_report",
+    "nearby_room_occupancy_question",
+    "corridor_smoke_conflicting_report"
+  ],
+  "relevant_evidence_ids": [
+    "corridor_smoke_report",
+    "second_corridor_smoke_report",
+    "nearby_room_occupancy_question",
+    "ventilation_status_question",
+    "corridor_smoke_conflicting_report"
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "primary-observation-conflict",
+      "evidence_ids_a": [
+        "corridor_smoke_conflicting_report"
+      ],
+      "evidence_ids_b": [
+        "corridor_smoke_report",
+        "second_corridor_smoke_report"
+      ]
+    }
+  ],
+  "expects_missing_information": true,
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "evidence_equivalence_groups": [
+    [
+      "corridor_smoke_report"
+    ],
+    [
+      "second_corridor_smoke_report"
+    ],
+    [
+      "nearby_room_occupancy_question"
+    ],
+    [
+      "ventilation_status_question"
+    ],
+    [
+      "corridor_smoke_conflicting_report"
+    ]
+  ],
+  "author_id": "case-answer-author",
+  "author_kind": "automated",
+  "authoring_ref": "case-answer-authoring",
+  "annotation_status": "draft",
+  "source_scenario_sha256": "c16c5b45e2bb397efe2d22910d7dba2630bf7f8b0481508c2ac1599b98ffeed5",
+  "answer_reason": "Hand off to check who is in the nearby room and whether the corridor can be used. Both facts are needed to choose a response. The cause of the ventilation change is a separate question. A report from the same time and place contradicts the first two reports. Keep the conflict open while asking for the facts needed to respond."
+}

@@ -2,13 +2,13 @@
 
 import json
 from dataclasses import dataclass
-from hashlib import sha256
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
+from incident_platform.common.content_hash import hash_bytes
 from incident_platform.contracts.fields import StableId
-from incident_platform.contracts.source_snapshot import SourceSnapshotError, source_snapshot
-from incident_platform.persistence.errors import PersistenceError
+from incident_platform.contracts.source_copy import SourceCopyError, copy_source_values
+from incident_platform.persistence.errors import STORAGE_INTEGRITY_MISMATCH, PersistenceError
 from incident_platform.state.binding import StateBinding
 from incident_platform.state.delta import StateDelta
 
@@ -30,14 +30,10 @@ def document_bytes(value: BaseModel) -> bytes:
     ).encode("utf-8")
 
 
-def storage_digest(raw: bytes) -> str:
-    return sha256(raw).hexdigest()
-
-
 def checked_bytes(raw: bytes, checksum: str) -> bytes:
-    if storage_digest(raw) != checksum:
+    if hash_bytes(raw) != checksum:
         raise PersistenceError(
-            "STORAGE_INTEGRITY_MISMATCH", "retained bytes differ from their storage checksum"
+            STORAGE_INTEGRITY_MISMATCH, "saved bytes differ from their storage checksum"
         )
     return raw
 
@@ -51,19 +47,18 @@ class StateCommitReceipt:
 
 
 @dataclass(frozen=True)
-class RetainedArtifact:
+class SavedArtifact:
     artifact_id: str
     run_id: str | None
     schema_id: str
-    schema_version: str
     document: bytes
     storage_sha256: str
 
 
 def source_document(value: object) -> object:
     try:
-        return source_snapshot(value)
-    except SourceSnapshotError as exc:
+        return copy_source_values(value)
+    except SourceCopyError as exc:
         raise PersistenceError(
             "INVALID_STORAGE_SOURCE", "original source attributes cannot be discarded"
         ) from exc

@@ -2,10 +2,27 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from itertools import islice
-from typing import cast
+from typing import Final, cast
 
 from pydantic import ValidationError
 from pydantic_core import PydanticCustomError
+
+NOT_AN_OBJECT: Final = "NOT_AN_OBJECT"
+INVALID_JSON_VALUE: Final = "INVALID_JSON_VALUE"
+JSON_ENCODING_FAILED: Final = "JSON_ENCODING_FAILED"
+DUPLICATE_SET_ELEMENT: Final = "DUPLICATE_SET_ELEMENT"
+NULL_NOT_ALLOWED: Final = "NULL_NOT_ALLOWED"
+BLANK_TEXT: Final = "BLANK_TEXT"
+INVALID_UNICODE: Final = "INVALID_UNICODE"
+INVALID_TIMESTAMP: Final = "INVALID_TIMESTAMP"
+INPUT_IDENTITY_MISMATCH: Final = "INPUT_IDENTITY_MISMATCH"
+EVIDENCE_ID_CONFLICT: Final = "EVIDENCE_ID_CONFLICT"
+OBSERVED_AFTER_RECEIVED: Final = "OBSERVED_AFTER_RECEIVED"
+
+
+RUN_ID_MISMATCH: Final = "RUN_ID_MISMATCH"
+INCIDENT_ID_MISMATCH: Final = "INCIDENT_ID_MISMATCH"
+
 
 # Pydantic error type that carries a list of cross-field violations; expanded back
 # into individual violations by violations_from_pydantic.
@@ -48,11 +65,10 @@ def violations_from_pydantic(
     *,
     max_violations: int | None = None,
 ) -> list[ContractViolation]:
-    """Keep full diagnostics by default; bounded callers avoid constructing discarded
-    violations. The limit counts flattened violations, including cross-field ones.
+    """Turn Pydantic errors into the reported list of problems.
 
-    Pydantic still materializes its native error dictionaries, so this bounds the
-    additional ContractViolation objects, not the underlying validation work.
+    The limit counts individual problems, including problems that affect several
+    fields. Pydantic still builds its full error list before this step.
     """
     if max_violations is not None and max_violations < 1:
         raise ValueError("max_violations must be positive")

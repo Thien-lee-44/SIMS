@@ -1,0 +1,59 @@
+{
+  "allowed_action_step_ids": [
+    "smoke_response::benchmark_case_steps::intake",
+    "smoke_response::benchmark_case_steps::location",
+    "smoke_response::benchmark_case_steps::responder_review"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Keep the localized smoke observations separate from the clear adjacent room; recommend review without inventing spread or a safe route.",
+  "answer_source": "data/rubrics/local_smoke_clear_adjacent.json",
+  "author_kind": "automated",
+  "base_id": "local_smoke_clear_adjacent",
+  "case_id": "local_smoke_clear_adjacent.stale_irrelevant",
+  "condition": "stale_irrelevant",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e91"
+    ],
+    [
+      "e92"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "recommend_action",
+  "expected_end_status": "final_recommendation",
+  "expects_missing_information": false,
+  "independent_reviews": [],
+  "input_sha256": "40d5fb7ffbb1044a8ba35d60cee1a16a0a5ba0977704f07fbeba1292e8e74e97",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "required_action_step_ids": [
+    "smoke_response::benchmark_case_steps::intake"
+  ],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "964a6ffc7d3afb91ef46c3e3d273b7aeaa84c0467abb95483f346302c7b25d99",
+  "split": "holdout"
+}

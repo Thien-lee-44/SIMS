@@ -1,0 +1,149 @@
+{
+  "difficulty": "medium",
+  "events": [
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "AHU-3 reports stopped fan feedback despite the ON command.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ahu-3-airflow-sensor",
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "observation": "The airflow sensor reports reduced supply flow. No technician has inspected the drive or motor.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "current_interval": {
+            "dependency_review_requested": {
+              "status": "known",
+              "value": true
+            },
+            "hazard_reported": {
+              "status": "known",
+              "value": false
+            },
+            "impact_unknown": {
+              "status": "known",
+              "value": true
+            },
+            "restoration_requested": {
+              "status": "known",
+              "value": false
+            },
+            "service_impact_verified": {
+              "reason": "The same received report explicitly marks service-impact information as unknown; no verified impact assessment is supplied.",
+              "status": "unknown"
+            },
+            "unresolved": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "dependency_review_requested": {
+            "status": "known",
+            "value": true
+          },
+          "hazard_reported": {
+            "status": "known",
+            "value": false
+          },
+          "impact_unknown": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The desk requests source and impact checks; mechanical cause and servicing authority are unverified.",
+          "restoration_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 3
+    }
+  ],
+  "evidence_variant": "missing",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "scenario_id": "fan_command_feedback_mismatch",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "fan_command_feedback_mismatch.missing",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

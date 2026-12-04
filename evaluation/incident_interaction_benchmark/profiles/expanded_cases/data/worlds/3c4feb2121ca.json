@@ -1,0 +1,67 @@
+{
+  "alert": {
+    "area": "Location to be established from records",
+    "floor": "Floor not yet established",
+    "message": "An abnormal device report lacks a room name.",
+    "site": "Administrative site"
+  },
+  "horizon_seconds": 120,
+  "map": {
+    "scope": "Use the room/device identities stated in the observations; the generic report area does not replace them.",
+    "source": "checked-site-context"
+  },
+  "procedure": "Do not assign an ambiguous device to the nearest complaint or first map match. Use a verified identifier mapping, or hand off the unresolved location explicitly. No physical inspection is authorized here. Record supported findings separately from unconfirmed explanations. For routine conditions, use save_assessment and do not open an incident. For maintenance review, use save_assessment then handoff. For an unhandled protective indication, use open_incident then handoff; a separate save is not required. For an already notified incident with an open follow-up, use save_assessment then handoff without creating another incident. Both reporting tools must use facts already received before the reply. No equipment actuation is authorized. Status meanings: normal_operation means the supplied observations fit the supplied operating rule; observed_anomaly means a supported departure, not a proven cause; conflicting_evidence means materially incompatible observations whose interpretation remains open; insufficient_evidence means a required decision fact is missing; resolved_with_limits means a prior concern is resolved within the stated evidence and remaining limits. State a specific supported finding in the operator summary; these labels do not replace that finding.",
+  "records": {
+    "comparison": [
+      {
+        "artifact": "record-2",
+        "observed_second": 10,
+        "received_second": 20,
+        "source": "source-2",
+        "unit": "",
+        "value": "The checked device register maps unique serial Q to Room 301; the Room 302 complaint is a separate observation."
+      }
+    ],
+    "operating_context": [
+      {
+        "artifact": "record-3",
+        "observed_second": 0,
+        "received_second": 0,
+        "source": "source-3",
+        "unit": "",
+        "value": "No additional operating range, trend, or permission is supplied beyond the records and procedure."
+      }
+    ],
+    "operator_update": [
+      {
+        "artifact": "record-5",
+        "observed_second": 0,
+        "received_second": 20,
+        "source": "source-5",
+        "unit": "",
+        "value": "No additional operator statement is available."
+      }
+    ],
+    "primary": [
+      {
+        "artifact": "record-1",
+        "observed_second": 0,
+        "received_second": 0,
+        "source": "source-1",
+        "unit": "",
+        "value": "Device Q reports a fault without a room label. A separate room complaint names Room 302."
+      }
+    ],
+    "source_status": [
+      {
+        "artifact": "record-4",
+        "observed_second": 0,
+        "received_second": 20,
+        "source": "source-4",
+        "unit": "",
+        "value": "Source status is not independently confirmed; an empty query supplies no promise of a later result."
+      }
+    ]
+  },
+  "tool_seconds": 5
+}

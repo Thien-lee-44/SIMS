@@ -1,0 +1,104 @@
+{
+  "repository": "https://github.com/Thien-lee-44/smart-incident-management-system",
+  "benchmark_source_commit": "15396d3df2c292c861c0069bd779f76d42eb147b",
+  "verified_commit": "44475572810921c2fecb315616d799e89f971cad",
+  "source_root": "apps/api/src",
+  "files": [
+    {
+      "path": "incident_platform/common/content_hash.py",
+      "sha256": "5cc8022d813abfa4c9174f2fb69f728c51f84e14e44e87a4eae48a2541afe698",
+      "bytes": 1674
+    },
+    {
+      "path": "incident_platform/common/json_bytes.py",
+      "sha256": "90640a3413e044c7dbfd4fd94293aa5d39438a06f157e3215cd7693be805bfa2",
+      "bytes": 951
+    },
+    {
+      "path": "incident_platform/common/json_data.py",
+      "sha256": "daaa4497486ef807ecd93d3ca9fca4a6ed9115ed11025fc8c980b912423edceb",
+      "bytes": 894
+    },
+    {
+      "path": "incident_platform/contracts/artifact_references.py",
+      "sha256": "4cab2627cf937026212c845e90761b2568858e208a53716011bf387a895055e3",
+      "bytes": 2682
+    },
+    {
+      "path": "incident_platform/contracts/errors.py",
+      "sha256": "6aa658d6c3bad6144847091cbdabbb867c36baba93d51d2b6e8e97ed47ce7346",
+      "bytes": 3256
+    },
+    {
+      "path": "incident_platform/contracts/fields.py",
+      "sha256": "c684d555de3b3de22506c6d53aafaa0d9863360fbeb8a179ae794fd1e31a691a",
+      "bytes": 1058
+    },
+    {
+      "path": "incident_platform/contracts/map_check_codes.py",
+      "sha256": "d89ed304f1db082770a1da6b4a57c82e04a74f86c35b0e10ea0dad81ec732f97",
+      "bytes": 1482
+    },
+    {
+      "path": "incident_platform/contracts/reply_check_codes.py",
+      "sha256": "454384b525b8a364fb982cf0aa97321113082bbbf0a428c2d270790e27eee4f0",
+      "bytes": 2560
+    },
+    {
+      "path": "incident_platform/contracts/strict_json.py",
+      "sha256": "8003fcc39f90c32d1284b76ec70f10872b8de1f34b8b07d42c2e6b781d62cb0a",
+      "bytes": 6923
+    },
+    {
+      "path": "incident_platform/contracts/text.py",
+      "sha256": "f8d1a15f046c55aa4d2671f527f4b6fd1187a01451ece99e52b6a927860aa1df",
+      "bytes": 1076
+    },
+    {
+      "path": "incident_platform/contracts/timestamps.py",
+      "sha256": "d6363574d976f5c5c385cd5700aa26f4de809c5066c4e9066b72e39e64c52b11",
+      "bytes": 1373
+    },
+    {
+      "path": "incident_platform/digital_twin/_source_fields.py",
+      "sha256": "05c606161ab882fcdb7717188bcef28d1fa4188320fe4642a9ab7dc93d0c93e8",
+      "bytes": 1727
+    },
+    {
+      "path": "incident_platform/digital_twin/graph_search.py",
+      "sha256": "99dd83b0f305c5b02675c4ec5e5d48f32b15b11ba02f8b0a05f9be1dd95e8a8d",
+      "bytes": 5349
+    },
+    {
+      "path": "incident_platform/digital_twin/map_hash.py",
+      "sha256": "6c6c70419c2130884fa3a44707116a5d4617211591a963805633a68ea54339d1",
+      "bytes": 2113
+    },
+    {
+      "path": "incident_platform/digital_twin/map_io.py",
+      "sha256": "f6f273dfa3dd973239fcca1a6186bb0a5c70c9afcd5118974434b081fa1ae0f9",
+      "bytes": 1976
+    },
+    {
+      "path": "incident_platform/digital_twin/map_model.py",
+      "sha256": "3857ad4bf0821a9056fa0bc9d126cb1a3d562f9820c774b03d18e0a4e4e0f629",
+      "bytes": 10365
+    },
+    {
+      "path": "incident_platform/digital_twin/query.py",
+      "sha256": "921b4190b61087df14a34e545928e078877f1f500cce07c6f75a39b95615dd2f",
+      "bytes": 12272
+    },
+    {
+      "path": "incident_platform/digital_twin/query_model.py",
+      "sha256": "0c7890e966a4bfadeaf1a8e676f0ac5cef037ad308f66c4370ded90f296a5147",
+      "bytes": 6336
+    },
+    {
+      "path": "incident_platform/digital_twin/result_status.py",
+      "sha256": "036e5663f3aeec21f80607549b9f1888bb3dd1a7298e4c115cd0511f5d4d2e3a",
+      "bytes": 394
+    }
+  ],
+  "verification": "All 19 SIMS core source files match the benchmark source bytes. Empty package markers are excluded. The experiment imports the installed incident_platform package; it does not carry a second core copy."
+}

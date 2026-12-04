@@ -1,22 +1,26 @@
-"""Shared StateBinding claims and explicit retained-state identity integrity checks.
+"""Identify and check the saved state used by a request.
 
-A matching binding authenticates neither source provenance nor operator authority.
-The nested wire shape does not register another IncidentState schema or reader.
+The app must also check the source of the state and the operator's permissions.
 """
 
 from collections.abc import Mapping
 from dataclasses import asdict
-from typing import Annotated, Literal, cast
+from typing import Annotated, cast
 
 from pydantic import BaseModel, ConfigDict, JsonValue, StrictStr, StringConstraints, ValidationError
 
-from incident_platform.contracts.envelope import check_envelope
-from incident_platform.contracts.errors import ContractViolation, violations_from_pydantic
+from incident_platform.contracts.artifact_references import JsonFormat, Sha256Algorithm
+from incident_platform.contracts.errors import (
+    INPUT_IDENTITY_MISMATCH,
+    NOT_AN_OBJECT,
+    ContractViolation,
+    violations_from_pydantic,
+)
 from incident_platform.contracts.fields import StableId, StateVersion
-from incident_platform.contracts.source_snapshot import SourceSnapshotError, source_snapshot
-from incident_platform.state.canonical import hash_incident_state
+from incident_platform.contracts.source_copy import SourceCopyError, copy_source_values
+from incident_platform.state.json_bytes import hash_incident_state
 from incident_platform.state.loader import IncidentStateValidationError, parse_incident_state
-from incident_platform.state.model import IncidentState
+from incident_platform.state.model import IncidentState, IncidentStateKind
 
 Sha256Digest = Annotated[
     StrictStr, StringConstraints(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
@@ -29,13 +33,12 @@ class _BindingModel(BaseModel):
 
 class StateHashRef(_BindingModel):
     value: Sha256Digest
-    hash_algorithm: Literal["sha-256"]
-    canonicalization_id: Literal["plan04-jcs-rfc8785-v1"]
+    hash_algorithm: Sha256Algorithm
+    json_format: JsonFormat
 
 
 class StateBinding(_BindingModel):
-    schema_id: Literal["incident_state"]
-    schema_version: Literal["1.0.0"]
+    schema_id: IncidentStateKind
     run_id: StableId
     incident_id: StableId
     state_version: StateVersion
@@ -43,17 +46,16 @@ class StateBinding(_BindingModel):
 
 
 class StateBindingValidationError(IncidentStateValidationError):
-    """Rejection of a nested StateBinding claim, not a new artifact family."""
+    """The reference to the saved state failed its checks."""
 
 
 def parse_state_binding(claim: object) -> StateBinding:
-    """Inspect a strict binding shape; no retained state or provenance is inferred."""
-    document = _snapshot(claim)
+    """Check the fields that identify the source state."""
+    document = _copy_state_input(claim)
     if not isinstance(document, Mapping):
         raise StateBindingValidationError(
-            (ContractViolation("NOT_AN_OBJECT", (), "expected a StateBinding object"),)
+            (ContractViolation(NOT_AN_OBJECT, (), "expected a StateBinding object"),)
         )
-    check_envelope(document, "incident_state", frozenset({"1.0.0"}))
     try:
         return StateBinding.model_validate(document)
     except ValidationError as exc:
@@ -61,19 +63,18 @@ def parse_state_binding(claim: object) -> StateBinding:
 
 
 def dump_state_binding(claim: StateBinding) -> dict[str, JsonValue]:
-    """Reject unchecked extras before serialization of a nested binding."""
+    """Check all fields of the state reference before writing JSON."""
     if not isinstance(claim, StateBinding):
         raise TypeError("dump_state_binding needs a StateBinding")
     return cast(dict[str, JsonValue], parse_state_binding(claim).model_dump(mode="json"))
 
 
-def bind_incident_state(retained_state: object) -> StateBinding:
-    """Revalidate supplied retained state and compute its existing three-field hash."""
-    state = _read_retained_state(retained_state)
+def bind_incident_state(saved_state: object) -> StateBinding:
+    """Check the saved state and calculate the hash used in its reference."""
+    state = _read_saved_state(saved_state)
     return parse_state_binding(
         {
             "schema_id": state.schema_id,
-            "schema_version": state.schema_version,
             "run_id": state.run_id,
             "incident_id": state.incident_id,
             "state_version": state.state_version,
@@ -82,27 +83,27 @@ def bind_incident_state(retained_state: object) -> StateBinding:
     )
 
 
-def verify_state_binding(claim: object, retained_state: object) -> StateBinding:
-    """Check identity integrity against explicitly supplied state, not authenticity."""
+def verify_state_binding(claim: object, saved_state: object) -> StateBinding:
+    """Check that the reference matches the supplied state."""
     parsed = parse_state_binding(claim)
-    expected = bind_incident_state(retained_state)
+    expected = bind_incident_state(saved_state)
     if parsed != expected:
         raise StateBindingValidationError(
             (
                 ContractViolation(
-                    "INPUT_IDENTITY_MISMATCH", (), "binding does not match supplied retained state"
+                    INPUT_IDENTITY_MISMATCH, (), "binding does not match supplied saved state"
                 ),
             )
         )
     return parsed
 
 
-def _read_retained_state(retained_state: object) -> IncidentState:
-    return parse_incident_state(_snapshot(retained_state))
+def _read_saved_state(saved_state: object) -> IncidentState:
+    return parse_incident_state(_copy_state_input(saved_state))
 
 
-def _snapshot(value: object) -> object:
+def _copy_state_input(value: object) -> object:
     try:
-        return source_snapshot(value)
-    except SourceSnapshotError as exc:
+        return copy_source_values(value)
+    except SourceCopyError as exc:
         raise StateBindingValidationError(exc.violations) from exc

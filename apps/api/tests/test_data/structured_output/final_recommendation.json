@@ -1,0 +1,32 @@
+{
+  "schema_id": "report_output",
+  "run_id": "check_smoke_reports",
+  "incident_id": "smoke_in_supply_room",
+  "state_version": null,
+  "assessment": {
+    "summary": "Example assessment summary.",
+    "claims": [
+      {"claim_id": "smoke_reported", "statement": "Example claim.", "evidence_refs": [{"evidence_id": "staff_smoke_report"}]}
+    ]
+  },
+  "recommended_decision": "recommend_action",
+  "proposed_actions": [
+    {
+      "action_id": "ask_for_room_check",
+      "description": "Example action.",
+      "evidence_refs": [{"evidence_id": "staff_smoke_report"}, {"evidence_id": "heat_sensor_alert"}],
+      "sop_refs": [{"sop_id": "fire_procedure", "step_set": "sample_procedure", "step_id": "check_room"}],
+      "digital_twin_refs": [
+        {
+          "map_id": "campus_map",
+          "map_revision": "sample_building_map",
+          "entity_ids": ["supply_room"],
+          "relation_ids": ["route_to_supply_room"]
+        }
+      ]
+    }
+  ],
+  "unresolved_conflicts": [],
+  "mandatory_missing_information": [],
+  "outcome": {"status": "final_recommendation", "reason": "Example reason.", "operator_decision_requested": null}
+}

@@ -1,0 +1,67 @@
+{
+  "allowed_action_step_ids": [
+    "equipment_fault_response::benchmark_case_steps::intake",
+    "equipment_fault_response::benchmark_case_steps::asset-location",
+    "equipment_fault_response::benchmark_case_steps::impact",
+    "equipment_fault_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Request or recommend review of the local condition; neither the temperature alone nor the window report identifies a failed valve.",
+  "answer_source": "data/rubrics/warm_room_open_window.json",
+  "author_kind": "automated",
+  "base_id": "warm_room_open_window",
+  "case_id": "warm_room_open_window.conflicting",
+  "condition": "conflicting",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e90"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "variant-conflict",
+      "evidence_ids_a": [
+        "e90"
+      ],
+      "evidence_ids_b": [
+        "e02"
+      ]
+    }
+  ],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "d36f8acfc0ad17d9bb949a63e5647d0e8fe21791df012e816eb7bda43770c849",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e90"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e90"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "b8affe6421ca5d45149a73f94af8b96ce6cf6726e66b1236a41de301e2451d87",
+  "split": "holdout"
+}

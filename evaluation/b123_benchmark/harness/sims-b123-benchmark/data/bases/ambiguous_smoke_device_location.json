@@ -1,0 +1,284 @@
+{
+  "difficulty": "medium",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_with_two_locations"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "observation": "The device named sensor_with_two_locations reports a smoke-like alarm; the report does not identify a room.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_with_two_locations"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "observation": "The desk has received a second report of the same device alarm, without a room observation.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_with_two_locations"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "observation": "The field team cannot yet confirm where the device is mounted. No room-specific smoke observation is available.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_with_two_locations"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "emergency_notice_still_needed": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The response desk requests responsible-person review of the unresolved location and confirms no entry authorization is supplied.",
+          "occupancy_unknown": {
+            "status": "known",
+            "value": true
+          },
+          "responder_review_needed": {
+            "status": "known",
+            "value": true
+          },
+          "route_info_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 4
+    }
+  ],
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "reserve_evidence": [
+    {
+      "entity_refs": [
+        "sensor_with_two_locations"
+      ],
+      "evidence_id": "e90",
+      "modality": "field_report",
+      "observed_offset_ms": 10000,
+      "payload": {
+        "observation": "A contemporaneous device report states that sensor_with_two_locations has no smoke-like alarm, contrary to the first device alarm.",
+        "sample_report": true,
+        "smoke_reported": {
+          "status": "known",
+          "value": false
+        }
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e90",
+      "source_id": "smoke_response-report"
+    },
+    {
+      "entity_refs": [
+        "sensor_with_two_locations"
+      ],
+      "evidence_id": "e91",
+      "modality": "field_report",
+      "observed_offset_ms": -86400000,
+      "payload": {
+        "observation": "Archived test report from the previous day; it is not a current observation.",
+        "sample_report": true
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e91",
+      "source_id": "smoke_response-report"
+    },
+    {
+      "entity_refs": [
+        "bldg-a.fl-5.rm-502"
+      ],
+      "evidence_id": "e92",
+      "modality": "field_report",
+      "observed_offset_ms": 20000,
+      "payload": {
+        "observation": "A completed filter replacement in a separate room has no report about the current observations.",
+        "sample_report": true
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e92",
+      "source_id": "smoke_response-report"
+    },
+    {
+      "entity_refs": [
+        "sensor_with_two_locations"
+      ],
+      "evidence_id": "e93",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "payload": {
+        "observation": "The device named sensor_with_two_locations reports a smoke-like alarm; the report does not identify a room.",
+        "sample_report": true,
+        "smoke_reported": {
+          "status": "known",
+          "value": true
+        }
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e01",
+      "source_id": "smoke_response-report"
+    }
+  ],
+  "scenario_id": "ambiguous_smoke_device_location",
+  "scenario_input_id": "authored_reports",
+  "schema_id": "scenario_base",
+  "split": "evaluation",
+  "variants": {
+    "clean": {},
+    "conflicting": {
+      "inject": [
+        {
+          "conflicts_with": [
+            "e01"
+          ],
+          "event_id": "deliver_e90",
+          "evidence_id": "e90",
+          "received_offset_ms": 110000
+        }
+      ]
+    },
+    "delayed": {
+      "delay": [
+        {
+          "delay_ms": 240000,
+          "evidence_id": "e03"
+        }
+      ]
+    },
+    "duplicate": {
+      "inject": [
+        {
+          "duplicates_evidence_id": "e01",
+          "event_id": "deliver_e93",
+          "evidence_id": "e93",
+          "received_offset_ms": 3000
+        }
+      ]
+    },
+    "missing": {
+      "leave_out": [
+        "e03"
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {
+          "event_id": "deliver_e91",
+          "evidence_id": "e91",
+          "flag": "stale",
+          "received_offset_ms": 8000
+        },
+        {
+          "event_id": "deliver_e92",
+          "evidence_id": "e92",
+          "flag": "irrelevant",
+          "received_offset_ms": 60000
+        }
+      ]
+    }
+  }
+}

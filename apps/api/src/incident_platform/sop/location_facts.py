@@ -1,26 +1,37 @@
-"""Source-fact arithmetic shared by raw and State v2 assessments."""
+"""Join facts from evidence and Digital Twin context for SOP checks."""
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
 from incident_platform.contracts.artifact_references import DtContextArtifactRef
+from incident_platform.contracts.map_check_codes import (
+    AMBIGUOUS_LOCATION,
+    CONTEXT_UNUSABLE,
+    MISSING_LOCATION,
+    MISSING_TARGET,
+)
+from incident_platform.contracts.procedure_applicability import (
+    SOP_APPLICABILITY_UNKNOWN,
+    SOP_APPLIES,
+    SOP_DOES_NOT_APPLY,
+)
+from incident_platform.contracts.procedure_check_codes import (
+    FACT_TYPE_MISMATCH,
+    INVALID_SOURCE_SPEC,
+    KNOWN_VALUE,
+    SOURCE_CONFLICT,
+    SOURCE_EXPLICIT_UNKNOWN,
+    SOURCE_MISSING,
+    SOURCE_POLICY_UNAVAILABLE,
+)
 from incident_platform.contracts.raw_evidence import RawSourceError
-from incident_platform.digital_twin.model import KnownAttribute, UnknownAttribute
+from incident_platform.digital_twin.map_model import KnownAttribute, UnknownAttribute
 from incident_platform.digital_twin.query_model import GraphSelection
 from incident_platform.digital_twin.raw_context import RawDtContextRef
+from incident_platform.digital_twin.result_status import LOCATION_RESOLVED, MAP_RESOLVED
 from incident_platform.evidence.model import AnyEvidenceRecord
-from incident_platform.sop.dt_facts import _typed_value
-from incident_platform.sop.evaluation_sources import DtAttributeRef, EvidenceFieldRef, Truth
-from incident_platform.sop.evidence_facts import _ABSENT, _decode, _Known, _select
-from incident_platform.sop.location_definition import (
-    DtLocationSourceSpec,
-    LocationRequirement,
-    RequirementV2,
-    SopDefinitionV2,
-)
-from incident_platform.sop.location_models import FactFindingV2, LocationSourceRef, StepFindingV2
-from incident_platform.sop.model import (
+from incident_platform.sop.definition_model import (
     CompoundPredicate,
     DtAttributeSourceSpec,
     EqualsPredicate,
@@ -29,8 +40,30 @@ from incident_platform.sop.model import (
     Predicate,
     SopRequirement,
 )
+from incident_platform.sop.dt_facts import _typed_value
+from incident_platform.sop.evaluation_sources import (
+    SOP_TRUTH_FALSE,
+    SOP_TRUTH_TRUE,
+    SOP_TRUTH_UNKNOWN,
+    SOURCE_FACT_UNKNOWN,
+    DtAttributeRef,
+    EvidenceFieldRef,
+    Truth,
+)
+from incident_platform.sop.evidence_facts import _ABSENT, _decode, _Known, _select
+from incident_platform.sop.location_definition import (
+    CaseProcedureRequirement,
+    CaseSourceProcedure,
+    DtLocationSourceSpec,
+    LocationRequirement,
+)
+from incident_platform.sop.location_models import (
+    CaseFactFinding,
+    CaseStepFinding,
+    LocationSourceRef,
+)
 from incident_platform.sop.predicates import compound_truth, equality_truth
-from incident_platform.sop.raw_sources import RawFactSource
+from incident_platform.sop.raw_evaluation import RawFactSource
 
 Source = EvidenceFieldRef | DtAttributeRef | RawFactSource | LocationSourceRef
 
@@ -48,32 +81,32 @@ class Observation:
     value: bool | str | None
 
 
-def unknown(requirement: RequirementV2) -> FactFindingV2:
-    return FactFindingV2(
+def unknown(requirement: CaseProcedureRequirement) -> CaseFactFinding:
+    return CaseFactFinding(
         requirement_id=requirement.requirement_id,
-        status="unknown",
+        status=SOURCE_FACT_UNKNOWN,
         value=None,
         source_refs=(),
         conflict_refs=(),
-        reason_code="SOURCE_POLICY_UNAVAILABLE",
+        reason_code=SOURCE_POLICY_UNAVAILABLE,
     )
 
 
-def aggregate(requirement: RequirementV2, observations: list[Observation]) -> FactFindingV2:
-    selected = {o.reference: o for o in observations}
-    values = {o.value for o in selected.values() if o.status == "known"}
-    statuses = {o.status for o in selected.values()}
+def combine_findings(requirement: CaseProcedureRequirement, observations: list[Observation]) -> CaseFactFinding:
+    by_source = {item.reference: item for item in observations}
+    values = {item.value for item in by_source.values() if item.status == "known"}
+    statuses = {item.status for item in by_source.values()}
     if len(values) > 1:
-        status, reason, value = "conflicted", "SOURCE_CONFLICT", None
+        status, reason, value = "conflicted", SOURCE_CONFLICT, None
     elif "unusable" in statuses:
-        status, reason, value = "unknown", "CONTEXT_UNUSABLE", None
-    elif "unknown" in statuses:
-        status, reason, value = "unknown", "SOURCE_EXPLICIT_UNKNOWN", None
+        status, reason, value = SOURCE_FACT_UNKNOWN, CONTEXT_UNUSABLE, None
+    elif SOURCE_FACT_UNKNOWN in statuses:
+        status, reason, value = SOURCE_FACT_UNKNOWN, SOURCE_EXPLICIT_UNKNOWN, None
     elif values:
-        status, reason, value = "known", "KNOWN_VALUE", next(iter(values))
+        status, reason, value = "known", KNOWN_VALUE, next(iter(values))
     else:
-        status, reason, value = "missing", "SOURCE_MISSING", None
-    return FactFindingV2.model_validate(
+        status, reason, value = "missing", SOURCE_MISSING, None
+    return CaseFactFinding.model_validate(
         {
             "requirement_id": requirement.requirement_id,
             "status": status,
@@ -81,17 +114,17 @@ def aggregate(requirement: RequirementV2, observations: list[Observation]) -> Fa
             "value": value,
             "conflict_refs": (),
             "source_refs": tuple(
-                o.reference
-                for o in selected.values()
-                if status == "missing" or o.status != "missing"
+                item.reference
+                for item in by_source.values()
+                if status == "missing" or item.status != "missing"
             ),
         }
     )
 
 
 def context_fact(
-    requirement: RequirementV2, contexts: tuple[ContextObservation, ...]
-) -> FactFindingV2:
+    requirement: CaseProcedureRequirement, contexts: tuple[ContextObservation, ...]
+) -> CaseFactFinding:
     if not contexts:
         return unknown(requirement)
     observations = []
@@ -110,8 +143,8 @@ def context_fact(
                     sorted(
                         {
                             c
-                            for d in result.diagnostics
-                            if d.code == "AMBIGUOUS_LOCATION"
+                            for d in result.issues
+                            if d.code == AMBIGUOUS_LOCATION
                             for c in d.candidate_entity_ids
                         }
                     )
@@ -124,15 +157,15 @@ def context_fact(
                     proof_relation_ids=tuple(r.relation_id for r in result.relations),
                     candidate_entity_ids=candidates,
                 )
-                value = result.location.entity_id if result.location.status == "resolved" else None
+                value = result.location.entity_id if result.location.status == LOCATION_RESOLVED else None
                 if value is not None and value not in requirement.value_type.allowed_values:
-                    raise RawSourceError("FACT_TYPE_MISMATCH", "location outside declared enum")
+                    raise RawSourceError(FACT_TYPE_MISMATCH, "location outside declared enum")
                 unusable = (
                     any(
-                        d.code not in {"MISSING_TARGET", "MISSING_LOCATION"}
-                        for d in result.diagnostics
+                        d.code not in {MISSING_TARGET, MISSING_LOCATION}
+                        for d in result.issues
                     )
-                    or result.freshness.status != "fresh"
+                    or result.source_age.status != "within_age_limit"
                 )
                 observations.append(
                     Observation(
@@ -140,7 +173,7 @@ def context_fact(
                         "unusable"
                         if unusable
                         else "known"
-                        if result.resolution_status == "resolved" and value is not None
+                        if result.resolution_status == MAP_RESOLVED and value is not None
                         else "missing",
                         value,
                     )
@@ -181,24 +214,24 @@ def context_fact(
                         source_ref,
                         "missing"
                         if attribute is None
-                        else "unknown"
+                        else SOURCE_FACT_UNKNOWN
                         if isinstance(attribute, UnknownAttribute)
                         else "known"
-                        if result.resolution_status == "resolved"
+                        if result.resolution_status == MAP_RESOLVED
                         else "unusable",
                         attribute_value,
                     )
                 )
-    return aggregate(requirement, observations)
+    return combine_findings(requirement, observations)
 
 
 def raw_evidence_fact(
     requirement: SopRequirement, records: tuple[AnyEvidenceRecord, ...], run_id: str
-) -> FactFindingV2:
+) -> CaseFactFinding:
     observations = []
     for spec in requirement.source_specs:
         if not isinstance(spec, EvidenceFieldSourceSpec):
-            raise RawSourceError("INVALID_SOURCE_SPEC", "evidence requires field selectors")
+            raise RawSourceError(INVALID_SOURCE_SPEC, "evidence requires field selectors")
         for record in records:
             if record.source_id != spec.source_id:
                 continue
@@ -216,22 +249,22 @@ def raw_evidence_fact(
             observations.append(
                 Observation(
                     ref,
-                    "known" if isinstance(decoded, _Known) else "unknown",
+                    "known" if isinstance(decoded, _Known) else SOURCE_FACT_UNKNOWN,
                     decoded.value if isinstance(decoded, _Known) else None,
                 )
             )
-    return aggregate(requirement, observations)
+    return combine_findings(requirement, observations)
 
 
-def truth(predicate: Predicate, facts: Mapping[str, FactFindingV2]) -> Truth:
+def truth(predicate: Predicate, facts: Mapping[str, CaseFactFinding]) -> Truth:
     if isinstance(predicate, LiteralPredicate):
-        return "true" if predicate.value else "false"
+        return SOP_TRUTH_TRUE if predicate.value else SOP_TRUTH_FALSE
     if isinstance(predicate, EqualsPredicate):
         fact = facts[predicate.requirement_id]
         return (
             equality_truth(fact.value, predicate.expected)
             if fact.status == "known" and (fact.value is not None)
-            else "unknown"
+            else SOP_TRUTH_UNKNOWN
         )
     if isinstance(predicate, CompoundPredicate):
         return compound_truth(predicate.op, (truth(p, facts) for p in predicate.operands))
@@ -239,15 +272,15 @@ def truth(predicate: Predicate, facts: Mapping[str, FactFindingV2]) -> Truth:
 
 
 def evaluate_steps(
-    sop: SopDefinitionV2,
+    sop: CaseSourceProcedure,
     step_ids: tuple[str, ...],
-    resolve: Callable[[RequirementV2], FactFindingV2],
-) -> tuple[StepFindingV2, ...]:
+    resolve: Callable[[CaseProcedureRequirement], CaseFactFinding],
+) -> tuple[CaseStepFinding, ...]:
     steps = {s.step_id: s for s in sop.steps}
     if not set(step_ids).issubset(steps):
         raise RawSourceError("INVALID_STEP_REFERENCE", "selected SOP step does not exist")
     results = []
-    unknown_truth: Truth = "unknown"
+    unknown_truth: Truth = SOP_TRUTH_UNKNOWN
     for identity in step_ids:
         step = steps[identity]
         findings = tuple(resolve(r) for r in step.requirements)
@@ -259,7 +292,7 @@ def evaluate_steps(
         )
         predicate = truth(step.applicability, facts)
         combined: Truth = (
-            "unknown"
+            SOP_TRUTH_UNKNOWN
             if guards
             else compound_truth(
                 "all",
@@ -267,20 +300,20 @@ def evaluate_steps(
             )
         )
         results.append(
-            StepFindingV2(
+            CaseStepFinding(
                 step_id=identity,
                 requirements=findings,
                 predicate_result=predicate,
                 mandatory_unknown=guards,
-                applicability="applicable"
-                if combined == "true"
-                else "not_applicable"
-                if combined == "false"
-                else "unknown",
+                applicability=SOP_APPLIES
+                if combined == SOP_TRUTH_TRUE
+                else SOP_DOES_NOT_APPLY
+                if combined == SOP_TRUTH_FALSE
+                else SOP_APPLICABILITY_UNKNOWN,
                 transition_results=tuple(
                     (
                         t.transition_id,
-                        "unknown"
+                        SOP_TRUTH_UNKNOWN
                         if guards
                         else compound_truth("all", (combined, truth(t.condition, facts))),
                     )

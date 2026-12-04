@@ -1,8 +1,7 @@
-"""Internal graph-query values, not ContextQuery or a dt_context artifact."""
+"""Define inputs and results for a search of the building graph."""
 
 from typing import Annotated, Literal, Self
 
-import rfc8785
 from pydantic import (
     AfterValidator,
     BaseModel,
@@ -16,20 +15,23 @@ from pydantic import (
     model_validator,
 )
 
+from incident_platform.common.json_bytes import write_stable_json
+from incident_platform.contracts.artifact_references import JsonFormat, Sha256Algorithm
 from incident_platform.contracts.errors import ContractViolation, raise_violations
 from incident_platform.contracts.fields import StableId, reject_duplicates
+from incident_platform.contracts.map_check_codes import DT_RESULT_MISMATCH, INVALID_DT_QUERY
 from incident_platform.contracts.strict_json import MAX_SAFE_INTEGER
 from incident_platform.contracts.text import NonBlankText
 from incident_platform.contracts.timestamps import UtcTimestamp
-from incident_platform.digital_twin._validation import _model_fields_without_metadata
-from incident_platform.digital_twin.model import Entity, Relation, RelationKind
+from incident_platform.digital_twin._source_fields import _model_fields_without_metadata
+from incident_platform.digital_twin.map_model import Entity, Relation, RelationKind
 
 UInt = Annotated[StrictInt, Field(ge=0, le=MAX_SAFE_INTEGER)]
 PositiveInt = Annotated[StrictInt, Field(ge=1, le=MAX_SAFE_INTEGER)]
 
 
 def _ordered_set[T: str](values: tuple[T, ...]) -> tuple[T, ...]:
-    return tuple(sorted(reject_duplicates(values), key=rfc8785.dumps))
+    return tuple(sorted(reject_duplicates(values), key=write_stable_json))
 
 
 IdSet = Annotated[tuple[StableId, ...], AfterValidator(_ordered_set)]
@@ -48,24 +50,23 @@ class QueryValue(BaseModel):
         return handler(value)
 
 
-class SnapshotIdentity(QueryValue):
-    dt_snapshot_id: StableId
-    dt_snapshot_version: StableId
+class MapIdentity(QueryValue):
+    map_id: StableId
+    map_revision: StableId
     value: Annotated[StrictStr, StringConstraints(pattern="^[0-9a-f]{64}$")]
-    hash_algorithm: Literal["sha-256"]
-    canonicalization_id: Literal["plan04-jcs-rfc8785-v1"]
-    projection_id: Literal["dt-snapshot-document-r1"]
+    hash_algorithm: Sha256Algorithm
+    json_format: JsonFormat
+    hash_fields: Literal["building_map"]
 
 
-class FreshnessPolicy(QueryValue):
+class MapAgeLimit(QueryValue):
     policy_id: StableId
-    policy_version: StableId
     max_age_ms: UInt
 
 
 class GraphQuery(QueryValue):
     query_id: StableId
-    snapshot: SnapshotIdentity
+    map_ref: MapIdentity
     kind: QueryKind
     target_entity_id: StableId
     relation_types: Annotated[RelationSet, Field(min_length=1)]
@@ -73,7 +74,7 @@ class GraphQuery(QueryValue):
     max_depth: UInt
     max_nodes: PositiveInt
     as_of: UtcTimestamp
-    freshness_policy: FreshnessPolicy
+    map_age_limit: MapAgeLimit
 
     @model_validator(mode="after")
     def _query_shape(self) -> Self:
@@ -86,7 +87,7 @@ class GraphQuery(QueryValue):
         if self.kind in expected and set(self.relation_types) != expected[self.kind]:
             violations.append(
                 ContractViolation(
-                    "INVALID_DT_QUERY",
+                    INVALID_DT_QUERY,
                     ("relation_types",),
                     "relation scope does not match query kind",
                 )
@@ -94,7 +95,7 @@ class GraphQuery(QueryValue):
         if self.kind == "relations" and self.max_depth != 1:
             violations.append(
                 ContractViolation(
-                    "INVALID_DT_QUERY",
+                    INVALID_DT_QUERY,
                     ("max_depth",),
                     "relations requires exactly one edge hop",
                 )
@@ -106,7 +107,7 @@ class GraphQuery(QueryValue):
 class GraphScope(QueryValue):
     """Application-provider output; its shape is not proof of authorization."""
 
-    bound_query: GraphQuery
+    allowed_query: GraphQuery
     permitted_entity_ids: IdSet
     permitted_relation_ids: IdSet
     permitted_relation_types: RelationSet
@@ -114,8 +115,8 @@ class GraphScope(QueryValue):
     scope_complete: StrictBool
 
 
-class Freshness(QueryValue):
-    status: Literal["fresh", "stale", "future"]
+class SourceAge(QueryValue):
+    status: Literal["within_age_limit", "stale", "future"]
     age_ms: Annotated[StrictStr, StringConstraints(pattern=r"^-?(0|[1-9][0-9]*)[.][0-9]{3}$")]
 
     @model_validator(mode="after")
@@ -124,9 +125,9 @@ class Freshness(QueryValue):
             raise_violations(
                 [
                     ContractViolation(
-                        "DT_RESULT_MISMATCH",
+                        DT_RESULT_MISMATCH,
                         ("age_ms",),
-                        "exact negative zero is not canonical",
+                        "Use zero without a minus sign.",
                     )
                 ]
             )
@@ -151,43 +152,43 @@ LocationResult = Annotated[
 ]
 
 
-class EntityDiagnostic(QueryValue):
+class MissingMapEntity(QueryValue):
     code: Literal["MISSING_TARGET", "MISSING_LOCATION"]
     message: NonBlankText
     entity_id: StableId
 
 
-class AttributeDiagnostic(QueryValue):
+class MapAttributeIssue(QueryValue):
     code: Literal["MISSING_ATTRIBUTE", "UNKNOWN_ATTRIBUTE"]
     message: NonBlankText
     entity_id: StableId
     attribute_id: StableId
 
 
-class AmbiguousLocationDiagnostic(QueryValue):
+class UnclearMapLocation(QueryValue):
     code: Literal["AMBIGUOUS_LOCATION"]
     message: NonBlankText
     entity_id: StableId
     candidate_entity_ids: Annotated[IdSet, Field(min_length=2)]
 
 
-class BoundDiagnostic(QueryValue):
+class MapReadLimit(QueryValue):
     code: Literal["PARTIAL_RESULT", "DEPTH_INSUFFICIENT"]
     message: NonBlankText
     limit: Literal["max_nodes", "max_depth"]
 
 
-class SourceDiagnostic(QueryValue):
+class MapSourceIssue(QueryValue):
     code: Literal["STALE_SOURCE", "SOURCE_FROM_FUTURE", "SCOPE_INCOMPLETE"]
     message: NonBlankText
 
 
-Diagnostic = Annotated[
-    EntityDiagnostic
-    | AttributeDiagnostic
-    | AmbiguousLocationDiagnostic
-    | BoundDiagnostic
-    | SourceDiagnostic,
+MapReadIssue = Annotated[
+    MissingMapEntity
+    | MapAttributeIssue
+    | UnclearMapLocation
+    | MapReadLimit
+    | MapSourceIssue,
     Field(discriminator="code"),
 ]
 
@@ -196,11 +197,11 @@ class GraphSelection(QueryValue):
     """Computed scoped data, not authenticated SOP facts or serialized dt_context."""
 
     query: GraphQuery
-    snapshot_data_as_of: UtcTimestamp
+    map_data_as_of: UtcTimestamp
     scope_complete: StrictBool
     entities: tuple[Entity, ...]
     relations: tuple[Relation, ...]
     location: LocationResult
-    diagnostics: tuple[Diagnostic, ...]
-    freshness: Freshness
+    issues: tuple[MapReadIssue, ...]
+    source_age: SourceAge
     resolution_status: Literal["resolved", "unresolved", "ambiguous", "stale"]

@@ -1,1 +1,1 @@
-"""Smart Incident Management System backend package."""
+"""Application code for the Smart Incident Management System."""

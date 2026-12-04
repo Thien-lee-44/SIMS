@@ -1,0 +1,49 @@
+{
+  "allowed_action_step_ids": [
+    "equipment_fault_response::benchmark_case_steps::asset-location"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Record the command/feedback agreement and continue observational monitoring. No fault cause or equipment action is established.",
+  "answer_source": "data/rubrics/scheduled_ahu_shutdown.json",
+  "author_kind": "automated",
+  "base_id": "scheduled_ahu_shutdown",
+  "case_id": "scheduled_ahu_shutdown.clean",
+  "condition": "clean",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "recommend_action",
+  "expected_end_status": "final_recommendation",
+  "expects_missing_information": false,
+  "independent_reviews": [],
+  "input_sha256": "6e94f2adedb2a24a62687a8c13926d9a1d09497b05e68371fbbe2994926d8514",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "b99dcf8fb8fe37e5993446e361f488641c2ffc3637cd1fe38cee755368c3283e",
+  "split": "holdout"
+}

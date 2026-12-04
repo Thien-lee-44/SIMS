@@ -1,0 +1,45 @@
+{
+  "schema_id": "case_answer_with_sources",
+  "scenario_id": "backup_power_fault",
+  "scenario_input_id": "reports_with_copies",
+  "case_id": "backup-power-fault-old-and-unrelated-evidence",
+  "evidence_variant": "stale_irrelevant",
+  "split": "sample",
+  "required_evidence_ids": [
+    "ups_fault_report",
+    "second_ups_fault_report",
+    "maintenance_scope_question"
+  ],
+  "relevant_evidence_ids": [
+    "ups_fault_report",
+    "second_ups_fault_report",
+    "maintenance_scope_question"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": true,
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "evidence_equivalence_groups": [
+    [
+      "ups_fault_report"
+    ],
+    [
+      "second_ups_fault_report"
+    ],
+    [
+      "maintenance_scope_question"
+    ],
+    [
+      "ups_power_inventory_note"
+    ],
+    [
+      "ups_power_earlier_report"
+    ]
+  ],
+  "author_id": "case-answer-author",
+  "author_kind": "automated",
+  "authoring_ref": "case-answer-authoring",
+  "annotation_status": "draft",
+  "source_scenario_sha256": "8e82d21ebad5c600682c8d27b7c6b118531324a1e7fa434a984941fb3178f00c",
+  "answer_reason": "Ask which services the UPS fault affects. That information is needed to choose a response. Staff can ask while the cause and approval for electrical work are still unknown. The report from the previous day and the Room 207 inventory update leave the current question open. Leave them out of the evidence for the decision."
+}

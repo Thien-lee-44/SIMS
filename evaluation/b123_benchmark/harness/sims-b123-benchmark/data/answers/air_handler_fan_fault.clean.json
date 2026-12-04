@@ -1,0 +1,43 @@
+{
+  "action_rubric_source": "data/rubrics/air_handler_fan_fault.json",
+  "allowed_action_step_ids": [
+    "equipment_fault_response::case_specific_steps::intake_air_handler_fan_fault",
+    "equipment_fault_response::case_specific_steps::location_air_handler_fan_fault"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "The fan fault and rising room temperatures support a response recommendation. The technician report adds support when available. Repair approval and equipment safety need separate checks.",
+  "answer_source": "data/upstream/evaluation/expected_answers/air_handler_fan_fault/all_reports.json",
+  "author_kind": "automated",
+  "base_id": "air_handler_fan_fault",
+  "case_id": "air_handler_fan_fault.clean",
+  "condition": "clean",
+  "evidence_equivalence_groups": [
+    [
+      "ev-ahu-3-fan-fault"
+    ],
+    [
+      "room_temperature_reading"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "recommend_action",
+  "expected_end_status": "final_recommendation",
+  "expects_missing_information": false,
+  "independent_reviews": [],
+  "input_sha256": "cbc8db19e3fd0dd0431e518a4ca864e7110d9904812290495c09b3305eaa6191",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "ev-ahu-3-fan-fault",
+    "room_temperature_reading"
+  ],
+  "required_action_step_ids": [
+    "equipment_fault_response::case_specific_steps::intake_air_handler_fan_fault"
+  ],
+  "required_evidence_ids": [
+    "ev-ahu-3-fan-fault",
+    "room_temperature_reading"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "83d1c46c7f255292b934357f2af830526d7b8690bb15618472c3f8a2c82ad8d8",
+  "split": "development"
+}

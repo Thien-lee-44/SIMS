@@ -1,0 +1,61 @@
+{
+  "action_rubric_source": "data/rubrics/smoke_near_power_panel.json",
+  "allowed_action_step_ids": [
+    "smoke_response::case_specific_steps::location_smoke_near_power_panel"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Hand off to check who is in Room 301 and find out how the site responds to smoke near a power panel. Both facts are needed for a response. The cause and permission to operate the equipment are separate questions. A report from the same time and place contradicts the first two reports. Keep the conflict open while asking for the facts needed to respond.",
+  "answer_source": "data/upstream/evaluation/expected_answers/smoke_near_power_panel/conflicting_reports.json",
+  "author_kind": "automated",
+  "base_id": "smoke_near_power_panel",
+  "case_id": "smoke_near_power_panel.conflicting",
+  "condition": "conflicting",
+  "evidence_equivalence_groups": [
+    [
+      "panel_smoke_conflicting_report"
+    ],
+    [
+      "power_panel_smoke_report"
+    ],
+    [
+      "room_occupancy_and_response_question"
+    ],
+    [
+      "second_panel_smoke_report"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "primary-observation-conflict",
+      "evidence_ids_a": [
+        "panel_smoke_conflicting_report"
+      ],
+      "evidence_ids_b": [
+        "power_panel_smoke_report",
+        "second_panel_smoke_report"
+      ]
+    }
+  ],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "efb4ffeff02229d95252b38d9fa329d2804bee6bf3bc548a13e09eab5c4540e0",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "power_panel_smoke_report",
+    "second_panel_smoke_report",
+    "room_occupancy_and_response_question",
+    "panel_smoke_conflicting_report"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "power_panel_smoke_report",
+    "second_panel_smoke_report",
+    "room_occupancy_and_response_question",
+    "panel_smoke_conflicting_report"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "1dda6bd95d4dab948c31affbfe74557db4faac521f0af957a52a90bb24f28090",
+  "split": "development"
+}

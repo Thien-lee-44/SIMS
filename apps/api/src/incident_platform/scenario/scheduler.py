@@ -1,11 +1,7 @@
-"""Deterministic timeline replay into an evidence sink (SCEN-02B, part of #37).
+"""Send evidence to the intake service in the planned order.
 
-The scheduler hands each event to an `EvidenceSink` port and never touches incident
-state. Delivery order is the loaded stream's order; replay speed only scales the
-waits between events. Timestamps come from the run origin plus the scenario offsets,
-never from the wall clock, so every speed yields the same submissions
-(docs/architecture/scenario-contract.md §10).
-"""
+Playback speed changes waits only. The run start and each event offset set
+the same timestamps at every speed."""
 
 import asyncio
 import json
@@ -13,7 +9,7 @@ import math
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Literal, Protocol, get_args
+from typing import Final, Literal, Protocol, get_args
 
 from pydantic import BaseModel, StrictStr, ValidationError
 from pydantic_core import PydanticSerializationError
@@ -29,15 +25,26 @@ from incident_platform.scenario.model import (
     EvidenceInjectionEvent,
     EvidenceInput,
     EvidenceVariant,
-    FrozenContract,
+    ScenarioRecord,
     StableId,
     find_timeline_violations,
 )
 from incident_platform.scenario.run import LoadedScenario, ScenarioRunContext
 from incident_platform.scenario.variants import instance_id
 
-# isoformat() writes UTC as this offset; PLAN-04 §4.2 writes it as "Z".
+# Write UTC as "Z" in the submitted time.
 _UTC_SUFFIX = "+00:00"
+
+REPLAY_TIMESTAMP_OUT_OF_RANGE: Final = "TIMESTAMP_OUT_OF_RANGE"
+
+
+REPLAY_CONTEXT_MISMATCH: Final = "CONTEXT_MISMATCH"
+
+
+SUBMISSION_ACCEPTED: Final = "accepted"
+SUBMISSION_DUPLICATE: Final = "duplicate"
+SUBMISSION_REJECTED: Final = "rejected"
+
 
 SubmissionStatus = Literal["accepted", "duplicate", "rejected"]
 _SUBMISSION_STATUSES = frozenset(get_args(SubmissionStatus))
@@ -58,18 +65,14 @@ class ReplayPreflightError(ArtifactRejectedError):
 
 @dataclass(frozen=True)
 class EvidenceSubmission:
-    """One event as handed to ingestion; the DATA-02 adapter maps it to its API.
+    """One evidence event sent to intake.
 
-    `received_at` is the scenario's declared reception time, so ingestion must take
-    it from the scenario channel rather than stamp its own clock. The submission does
-    not carry the evidence-condition label, the scenario instance ID (which embeds the
-    condition) or the variant oracle. Downstream consumers may still infer a
-    condition from the evidence itself (§4).
+    The scenario supplies the reception time. Store case labels and expected changes outside the evidence event.
     """
 
     run_id: str  # lets ingestion trace each record to the run that delivered it
     scenario_id: str
-    scenario_version: str
+    scenario_input_id: str
     event_id: str
     sequence: int
     observed_at: str
@@ -79,7 +82,7 @@ class EvidenceSubmission:
 
 @dataclass(frozen=True)
 class SubmissionResult:
-    """What a sink returns per event; checked and copied by replay (§10).
+    """What a sender returns per event; checked and copied by replay.
 
     `detail` must be a JSON object of codes and structured fields only: no exception
     messages, credentials or internal paths, since it is exported with the run.
@@ -90,13 +93,13 @@ class SubmissionResult:
 
 
 class InvalidSubmissionResult(Exception):
-    """A sink returned something other than a valid SubmissionResult."""
+    """A sender returned something other than a valid SubmissionResult."""
 
 
-def _snapshot_result(result: object) -> SubmissionResult:
-    """Check a sink's result and copy its detail.
+def _copy_submission_result(result: object) -> SubmissionResult:
+    """Check a sender's result and copy its detail.
 
-    Type hints are not enforced at runtime, and the sink may keep and later change
+    Type hints are not enforced at runtime, and the sender may keep and later change
     the dict it returned; the recorded outcome must not change with it.
     """
     if not isinstance(result, SubmissionResult):
@@ -116,7 +119,7 @@ def _snapshot_result(result: object) -> SubmissionResult:
     return SubmissionResult(result.status, copied)
 
 
-class EvidenceSink(Protocol):
+class EvidenceSender(Protocol):
     async def submit(self, submission: EvidenceSubmission) -> SubmissionResult: ...
 
 
@@ -141,7 +144,7 @@ class ReplayFailure:
     """Where an unexpected failure stopped the run, before or while delivering an event.
 
     `pacing` means the wait before `event_id` failed, so that event was not delivered;
-    `submission` means the sink raised for it. Only the exception type is kept:
+    `submission` means the sender raised for it. Only the exception type is kept:
     messages from drivers or HTTP clients can carry credentials, and results are
     exported (no secrets in exports). Expected failures belong in a `rejected` result
     with structured detail instead.
@@ -151,6 +154,11 @@ class ReplayFailure:
     sequence: int
     operation: FailedOperation
     error_type: str
+
+
+REPLAY_COMPLETED: Final = "completed"
+REPLAY_FAILED: Final = "failed"
+REPLAY_CANCELLED: Final = "cancelled"
 
 
 ReplayStatus = Literal["completed", "failed", "cancelled"]
@@ -235,7 +243,7 @@ def _speed(config: ReplayConfig) -> float | None:
 
 
 def utc_text(moment: datetime) -> str:
-    """A UTC datetime in the PLAN-04 §4.2 form YYYY-MM-DDTHH:mm:ss.ffffffZ.
+    """A UTC datetime in the form YYYY-MM-DDTHH:mm:ss.ffffffZ.
 
     isoformat() always pads the year to four digits; strftime("%Y") does not on every
     platform (glibc prints year 1 as "1").
@@ -259,7 +267,7 @@ def _origin(config: ReplayConfig) -> datetime:
     except OverflowError as exc:
         # e.g. datetime.min at UTC+14: aware, but its UTC instant is outside datetime.
         raise ReplayPreflightError(
-            "TIMESTAMP_OUT_OF_RANGE", {"run_origin": origin.isoformat()}
+            REPLAY_TIMESTAMP_OUT_OF_RANGE, {"run_origin": origin.isoformat()}
         ) from exc
 
 
@@ -268,7 +276,7 @@ def _at(origin: datetime, offset_ms: int, event_id: str) -> str:
         return utc_text(origin + timedelta(milliseconds=offset_ms))
     except OverflowError as exc:
         raise ReplayPreflightError(
-            "TIMESTAMP_OUT_OF_RANGE",
+            REPLAY_TIMESTAMP_OUT_OF_RANGE,
             {"event_id": event_id, "offset_ms": offset_ms, "run_origin": origin.isoformat()},
         ) from exc
 
@@ -279,10 +287,10 @@ def _revalidated_events(
     """Validate every event's full schema, not only the timeline invariants.
 
     model_copy(update=...) and model_construct() skip validation, and model_validate()
-    trusts an existing instance, so each event is validated again from a fresh dump.
+    trusts an existing instance, so each event is validated again from a new copy.
     The dump uses Python mode: JSON mode would first turn bytes or a datetime into a
     string that could then pass. Attributes outside the schema, which model_copy()
-    accepts and model_dump() omits, are reported separately.
+    accepts and model_dump() leaves out, are reported separately.
     """
     validated: list[EvidenceInjectionEvent] = []
     violations: list[ContractViolation] = []
@@ -341,18 +349,18 @@ def _unknown_attributes(
     return found
 
 
-class _RunContextFields(FrozenContract):
+class _RunContextFields(ScenarioRecord):
     """Field rules of ScenarioRunContext, a plain dataclass that validates nothing."""
 
     scenario_id: StableId
-    scenario_version: StableId
+    scenario_input_id: StableId
     scenario_instance_id: StableId
     evidence_variant: EvidenceVariant
     source_path: StrictStr
 
 
 def _check_context(context: object) -> None:
-    """A hand-built context must look like one the loader (§9) would produce.
+    """A hand-built context must look like one the loader  would produce.
 
     Its identity is copied into every submission and the run record, so a malformed
     or inconsistent context (an instance ID naming another condition, a host path
@@ -375,19 +383,19 @@ def _check_context(context: object) -> None:
             if fields.scenario_instance_id != expected_id:
                 violations.append(
                     ContractViolation(
-                        "CONTEXT_MISMATCH",
+                        REPLAY_CONTEXT_MISMATCH,
                         ("context", "scenario_instance_id"),
                         f"expected {expected_id!r} for this scenario and condition",
                     )
                 )
-            parts = fields.source_path.split("/")
-            expected_tail = [fields.scenario_id, f"{fields.scenario_version}.json"]
-            if len(parts) != 3 or parts[0] not in FAMILY_DIRECTORIES or parts[1:] != expected_tail:
+            family = fields.source_path.split("/", 1)[0]
+            expected_path = f"{family}/{fields.scenario_id}/{fields.scenario_input_id}.json"
+            if family not in FAMILY_DIRECTORIES or fields.source_path != expected_path:
                 violations.append(
                     ContractViolation(
-                        "CONTEXT_MISMATCH",
+                        REPLAY_CONTEXT_MISMATCH,
                         ("context", "source_path"),
-                        "expected the catalog path <family>/<scenario_id>/<scenario_version>.json",
+                        "Use the catalog path for this case file.",
                     )
                 )
     if violations:
@@ -429,7 +437,7 @@ def build_submissions(
         EvidenceSubmission(
             run_id=run_id,
             scenario_id=loaded.context.scenario_id,
-            scenario_version=loaded.context.scenario_version,
+            scenario_input_id=loaded.context.scenario_input_id,
             event_id=event.event_id,
             sequence=event.sequence,
             observed_at=_at(origin, event.evidence_input.observed_offset_ms, event.event_id),
@@ -442,7 +450,7 @@ def build_submissions(
 
 async def replay(
     loaded: LoadedScenario,
-    sink: EvidenceSink,
+    sender: EvidenceSender,
     config: ReplayConfig,
     *,
     run_id: str,
@@ -457,17 +465,17 @@ async def replay(
     outcomes: list[EventOutcome] = []
 
     def cancelled() -> ReplayResult:
-        return ReplayResult(loaded.context, run_origin, "cancelled", tuple(outcomes), None)
+        return ReplayResult(loaded.context, run_origin, REPLAY_CANCELLED, tuple(outcomes), None)
 
     def failed(
         event: EvidenceInjectionEvent, operation: FailedOperation, exc: Exception
     ) -> ReplayResult:
         failure = ReplayFailure(event.event_id, event.sequence, operation, type(exc).__name__)
-        return ReplayResult(loaded.context, run_origin, "failed", tuple(outcomes), failure)
+        return ReplayResult(loaded.context, run_origin, REPLAY_FAILED, tuple(outcomes), failure)
 
-    # Both handlers below are deliberately broad: an injected sleep or sink may fail in
+    # Both handlers below are deliberately broad: an injected sleep or sender may fail in
     # any way, and the run must end with the failure recorded in its result instead of
-    # losing the outcomes so far (I1 §3). Cancellation is a BaseException and propagates.
+    # losing the outcomes so far. Cancellation is a BaseException and propagates.
     previous_offset_ms = 0
     for event, submission in zip(loaded.events, submissions, strict=True):
         if control is not None and control.stop_requested:
@@ -483,7 +491,7 @@ async def replay(
             except Exception as exc:  # noqa: BLE001
                 return failed(event, "pacing", exc)
         else:
-            # Unpaced or tied: without a wait, a sink that never awaits would hold the
+            # Unpaced or tied: without a wait, a sender that never awaits would hold the
             # event loop for the whole stream. One yield per event lets other runs, a
             # stop request and cancellation in; it is not pacing, so the injected sleep
             # is not used.
@@ -491,8 +499,8 @@ async def replay(
         if control is not None and control.stop_requested:
             return cancelled()
         try:
-            result = _snapshot_result(await sink.submit(submission))
+            result = _copy_submission_result(await sender.submit(submission))
         except Exception as exc:  # noqa: BLE001
             return failed(event, "submission", exc)
         outcomes.append(EventOutcome(event.event_id, event.sequence, result))
-    return ReplayResult(loaded.context, run_origin, "completed", tuple(outcomes), None)
+    return ReplayResult(loaded.context, run_origin, REPLAY_COMPLETED, tuple(outcomes), None)

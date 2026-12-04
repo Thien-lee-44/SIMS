@@ -1,0 +1,300 @@
+{
+  "profiles": [
+    {
+      "id": "ho_chi_minh_city_public_office",
+      "name": "Ho Chi Minh City public office",
+      "design": {
+        "path": "ho_chi_minh_city_public_office/building.json",
+        "checksum": "8b5c8f823208785d1e5dd2c6038aa4bf37c2c8e91bdf84b1581af2f65d5a72e7"
+      },
+      "scenarios": [
+        {
+          "id": "normal_operation",
+          "name": "Normal operation",
+          "schedule": {
+            "path": "ho_chi_minh_city_public_office/normal_operation.json",
+            "checksum": "7b74f105699140bac3c25bf5d2e4bbe9c0b866e99d7e29a856f5a8731099acb2"
+          },
+          "reading_ids": [
+            "permit_office_temperature_sensor",
+            "permit_office_airflow_sensor",
+            "public_waiting_temperature_sensor",
+            "public_waiting_airflow_sensor",
+            "public_service_desk_temperature_sensor",
+            "public_service_desk_airflow_sensor",
+            "staff_office_temperature_sensor",
+            "staff_office_airflow_sensor"
+          ],
+          "report_times": [
+            {
+              "observed_second": 1800,
+              "send_second": 1805
+            },
+            {
+              "observed_second": 2100,
+              "send_second": 2105
+            },
+            {
+              "observed_second": 5700,
+              "send_second": 5705
+            }
+          ],
+          "focus_ids": [],
+          "source_type": "sensor"
+        },
+        {
+          "id": "weak_supply_fan",
+          "name": "Weak supply fan",
+          "schedule": {
+            "path": "ho_chi_minh_city_public_office/weak_supply_fan.json",
+            "checksum": "4d76fea58fce0e34768a20ec338a9fd65fc52328496af9556ce2bd8ea7f498bc"
+          },
+          "reading_ids": [
+            "permit_office_temperature_sensor",
+            "permit_office_airflow_sensor",
+            "public_waiting_temperature_sensor",
+            "public_waiting_airflow_sensor",
+            "staff_office_temperature_sensor",
+            "staff_office_airflow_sensor"
+          ],
+          "report_times": [
+            {
+              "observed_second": 1800,
+              "send_second": 1805
+            },
+            {
+              "observed_second": 2100,
+              "send_second": 2105
+            },
+            {
+              "observed_second": 5700,
+              "send_second": 5705
+            }
+          ],
+          "focus_ids": [
+            "public_air_handler_fan"
+          ],
+          "source_type": "sensor"
+        },
+        {
+          "id": "reduced_cooling",
+          "name": "Reduced cooling",
+          "schedule": {
+            "path": "ho_chi_minh_city_public_office/reduced_cooling.json",
+            "checksum": "c82f339f7383360a1fb390757a961517048627c77dd612dcafa72dc64b9caa5a"
+          },
+          "reading_ids": [
+            "permit_office_temperature_sensor",
+            "permit_office_airflow_sensor",
+            "public_service_desk_temperature_sensor",
+            "public_service_desk_airflow_sensor"
+          ],
+          "report_times": [
+            {
+              "observed_second": 1800,
+              "send_second": 1805
+            },
+            {
+              "observed_second": 2100,
+              "send_second": 2105
+            },
+            {
+              "observed_second": 5700,
+              "send_second": 5705
+            }
+          ],
+          "focus_ids": [
+            "public_air_handler_coil"
+          ],
+          "source_type": "sensor"
+        },
+        {
+          "id": "temperature_sensor_bias",
+          "name": "Temperature sensor error",
+          "schedule": {
+            "path": "ho_chi_minh_city_public_office/temperature_sensor_bias.json",
+            "checksum": "702f4475d8a0e8d9997eebda86e787d082405635d8b8094d3d7a5de5b0fbebb2"
+          },
+          "reading_ids": [
+            "permit_office_temperature_sensor",
+            "permit_office_reference_sensor"
+          ],
+          "report_times": [
+            {
+              "observed_second": 1800,
+              "send_second": 1805
+            },
+            {
+              "observed_second": 2100,
+              "send_second": 2105
+            },
+            {
+              "observed_second": 5700,
+              "send_second": 5705
+            }
+          ],
+          "focus_ids": [
+            "permit_office_temperature_sensor"
+          ],
+          "source_type": "sensor"
+        }
+      ],
+      "smoke_routes": [
+        {
+          "opening_id": "public_stairs_stairs",
+          "lower_space_id": "public_stairs",
+          "upper_space_id": "staff_stairs"
+        }
+      ]
+    },
+    {
+      "id": "da_nang_training_centre",
+      "name": "Da Nang training centre",
+      "design": {
+        "path": "da_nang_training_centre/building.json",
+        "checksum": "e550c68cc1f37a81a7a70f29282521c9ac2cbb9dc59819950281dcd08df48427"
+      },
+      "scenarios": [
+        {
+          "id": "normal_operation",
+          "name": "Normal operation",
+          "schedule": {
+            "path": "da_nang_training_centre/normal_operation.json",
+            "checksum": "7b74f105699140bac3c25bf5d2e4bbe9c0b866e99d7e29a856f5a8731099acb2"
+          },
+          "reading_ids": [
+            "training_room_temperature_sensor",
+            "training_room_airflow_sensor",
+            "teacher_office_temperature_sensor",
+            "teacher_office_airflow_sensor",
+            "student_help_room_temperature_sensor",
+            "student_help_room_airflow_sensor",
+            "computer_room_temperature_sensor",
+            "computer_room_airflow_sensor"
+          ],
+          "report_times": [
+            {
+              "observed_second": 1800,
+              "send_second": 1805
+            },
+            {
+              "observed_second": 2100,
+              "send_second": 2105
+            },
+            {
+              "observed_second": 5700,
+              "send_second": 5705
+            }
+          ],
+          "focus_ids": [],
+          "source_type": "sensor"
+        },
+        {
+          "id": "weak_supply_fan",
+          "name": "Weak supply fan",
+          "schedule": {
+            "path": "da_nang_training_centre/weak_supply_fan.json",
+            "checksum": "e66f64f0b8ee2c8816085a755cd33d9883f74e0174bb10bfa4c2d80fb80a1796"
+          },
+          "reading_ids": [
+            "training_room_temperature_sensor",
+            "training_room_airflow_sensor",
+            "teacher_office_temperature_sensor",
+            "teacher_office_airflow_sensor",
+            "student_help_room_temperature_sensor",
+            "student_help_room_airflow_sensor",
+            "computer_room_temperature_sensor",
+            "computer_room_airflow_sensor"
+          ],
+          "report_times": [
+            {
+              "observed_second": 1800,
+              "send_second": 1805
+            },
+            {
+              "observed_second": 2100,
+              "send_second": 2105
+            },
+            {
+              "observed_second": 5700,
+              "send_second": 5705
+            }
+          ],
+          "focus_ids": [
+            "training_air_handler_fan"
+          ],
+          "source_type": "sensor"
+        },
+        {
+          "id": "reduced_cooling",
+          "name": "Reduced cooling",
+          "schedule": {
+            "path": "da_nang_training_centre/reduced_cooling.json",
+            "checksum": "e65e5c4d9a6941dd18e2d1c4f13c8779e60c61ead8ed0e0b28cb93a29950370b"
+          },
+          "reading_ids": [
+            "computer_room_temperature_sensor",
+            "computer_room_airflow_sensor",
+            "teacher_office_temperature_sensor",
+            "teacher_office_airflow_sensor"
+          ],
+          "report_times": [
+            {
+              "observed_second": 1800,
+              "send_second": 1805
+            },
+            {
+              "observed_second": 2100,
+              "send_second": 2105
+            },
+            {
+              "observed_second": 5700,
+              "send_second": 5705
+            }
+          ],
+          "focus_ids": [
+            "computer_room_air_handler_coil"
+          ],
+          "source_type": "sensor"
+        },
+        {
+          "id": "temperature_sensor_bias",
+          "name": "Temperature sensor error",
+          "schedule": {
+            "path": "da_nang_training_centre/temperature_sensor_bias.json",
+            "checksum": "073a2e6c50789071649749485f8b68d0973f8aadaed4ea92f458f5b8fb7ee9a3"
+          },
+          "reading_ids": [
+            "training_room_temperature_sensor",
+            "training_room_reference_sensor"
+          ],
+          "report_times": [
+            {
+              "observed_second": 1800,
+              "send_second": 1805
+            },
+            {
+              "observed_second": 2100,
+              "send_second": 2105
+            },
+            {
+              "observed_second": 5700,
+              "send_second": 5705
+            }
+          ],
+          "focus_ids": [
+            "training_room_temperature_sensor"
+          ],
+          "source_type": "sensor"
+        }
+      ],
+      "smoke_routes": [
+        {
+          "opening_id": "student_stairs_stairs",
+          "lower_space_id": "student_stairs",
+          "upper_space_id": "teacher_stairs"
+        }
+      ]
+    }
+  ]
+}

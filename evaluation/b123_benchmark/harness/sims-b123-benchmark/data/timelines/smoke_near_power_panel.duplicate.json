@@ -1,0 +1,159 @@
+{
+  "difficulty": "simple",
+  "events": [
+    {
+      "event_id": "deliver_power_panel_smoke_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "power_panel_smoke_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "Smoke is reported near the floor-3 power panel; cause and electrical condition are unverified.",
+          "reported_entity_id": "power-panel-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_near_power_panel/power_panel_smoke_report",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 1000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_copy_of_power_panel_smoke_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "panel_smoke_copied_first_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "Smoke is reported near the floor-3 power panel; cause and electrical condition are unverified.",
+          "reported_entity_id": "power-panel-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_near_power_panel/power_panel_smoke_report",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_supporting_panel_smoke_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "second_panel_smoke_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "A second synthetic observation also reports visible smoke near the same panel.",
+          "reported_entity_id": "power-panel-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_near_power_panel/second_panel_smoke_report",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 31000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_room_occupancy_and_response_question",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "room_occupancy_and_response_question",
+        "modality": "field_report",
+        "observed_offset_ms": 60000,
+        "payload": {
+          "observation": "Occupancy and the applicable site response decision have not been independently verified.",
+          "reported_entity_id": "bldg-a.fl-3.rm-301",
+          "reported_location_id": "bldg-a.fl-3.rm-301",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_near_power_panel/room_occupancy_and_response_question",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 61000,
+      "sequence": 4
+    }
+  ],
+  "evidence_variant": "duplicate",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "scenario_id": "smoke_near_power_panel",
+  "scenario_input_id": "reports_with_copies",
+  "scenario_instance_id": "smoke_near_power_panel.duplicate",
+  "schema_id": "scenario_definition",
+  "split": "sample"
+}

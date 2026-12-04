@@ -1,0 +1,150 @@
+{
+  "difficulty": "medium",
+  "events": [
+    {
+      "event_id": "deliver_weak_cooling_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "weak_cooling_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "Degraded cooling is reported for the floor-3 AHU; cause is not known.",
+          "reported_entity_id": "bldg-a.fl-3.ahu-3",
+          "reported_location_id": "bldg-a.fl-3.rm-301",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:weak_cooling/weak_cooling_report",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 1000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_airflow_question",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ahu-3-airflow-sensor",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "airflow_question",
+        "modality": "field_report",
+        "observed_offset_ms": 60000,
+        "payload": {
+          "observation": "Airflow evidence is requested to distinguish possible causes; no measured airflow is invented.",
+          "reported_entity_id": "ahu-3-airflow-sensor",
+          "reported_location_id": "bldg-a.fl-3.rm-301",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:weak_cooling/airflow_question",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 61000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_controller_status_question",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ahu-3-controller",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "controller_status_question",
+        "modality": "field_report",
+        "observed_offset_ms": 90000,
+        "payload": {
+          "observation": "Controller status is unverified and servicing requires a separate authorized decision.",
+          "reported_entity_id": "ahu-3-controller",
+          "reported_location_id": "bldg-a.fl-3.rm-301",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:weak_cooling/controller_status_question",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 91000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_warm_room_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ts-301",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "warm_room_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "A second synthetic observation corroborates degraded cooling in room 301 without a safety-threshold claim.",
+          "reported_entity_id": "ts-301",
+          "reported_location_id": "bldg-a.fl-3.rm-301",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:weak_cooling/warm_room_report",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 211000,
+      "sequence": 4
+    }
+  ],
+  "evidence_variant": "delayed",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "scenario_id": "weak_cooling",
+  "scenario_input_id": "reports_with_copies",
+  "scenario_instance_id": "weak_cooling.delayed",
+  "schema_id": "scenario_definition",
+  "split": "sample"
+}

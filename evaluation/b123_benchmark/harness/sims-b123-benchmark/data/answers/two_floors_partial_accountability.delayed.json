@@ -1,0 +1,59 @@
+{
+  "allowed_action_step_ids": [
+    "smoke_response::benchmark_case_steps::intake",
+    "smoke_response::benchmark_case_steps::location",
+    "smoke_response::benchmark_case_steps::reporting",
+    "smoke_response::benchmark_case_steps::route-information",
+    "smoke_response::benchmark_case_steps::responder_review",
+    "smoke_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Handoff must retain both incident locations and the room-specific missing accountability; do not generalize the one known occupancy report.",
+  "answer_source": "data/rubrics/two_floors_partial_accountability.json",
+  "author_kind": "automated",
+  "base_id": "two_floors_partial_accountability",
+  "case_id": "two_floors_partial_accountability.delayed",
+  "condition": "delayed",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e05"
+    ],
+    [
+      "e06"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "7ea8c54d9e8ef383f5eb55e6ae057d8284835c58c2dcc18a87ea33fbcfacfbb2",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e05",
+    "e06"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e05",
+    "e06"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "f3d1ae753abe37c1908b349a9ac9a1199cd32a506187d08c9af60389e6792131",
+  "split": "holdout"
+}

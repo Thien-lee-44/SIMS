@@ -1,0 +1,63 @@
+{
+  "allowed_action_step_ids": [
+    "smoke_response::benchmark_case_steps::intake",
+    "smoke_response::benchmark_case_steps::location",
+    "smoke_response::benchmark_case_steps::reporting",
+    "smoke_response::benchmark_case_steps::occupancy",
+    "smoke_response::benchmark_case_steps::responder_review",
+    "smoke_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Handoff must preserve the separate smoke and utility observations without inventing electrical causation or isolation permission.",
+  "answer_source": "data/rubrics/smoke_and_ups_simultaneous.json",
+  "author_kind": "automated",
+  "base_id": "smoke_and_ups_simultaneous",
+  "case_id": "smoke_and_ups_simultaneous.stale_irrelevant",
+  "condition": "stale_irrelevant",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e05"
+    ],
+    [
+      "e91"
+    ],
+    [
+      "e92"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "cc1648aaa2a02ae49d2cfd3b133f7ff0cc17b3fb33400458caf3c86d59343ac8",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "d04f68b2dda3dd5b3e12713a8c8afbbfa69c7af166a5ccdb125848c8ec9e3a2a",
+  "split": "holdout"
+}

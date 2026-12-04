@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+.env
+audit/
+data/*
+!data/inputs/
+records/
+reports/
+plan.json
+plan.sha256

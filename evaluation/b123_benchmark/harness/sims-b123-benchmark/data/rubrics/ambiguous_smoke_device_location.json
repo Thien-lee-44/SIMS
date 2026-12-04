@@ -1,0 +1,36 @@
+{
+  "allowed_steps": [
+    "intake",
+    "reporting",
+    "occupancy",
+    "responder_review",
+    "handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "human_handoff",
+  "conflict_decision": "human_handoff",
+  "conflict_sides": [
+    0
+  ],
+  "critical": 2,
+  "difficulty": "medium",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "fallback_decision": "human_handoff",
+  "family": "fire_smoke",
+  "id": "ambiguous_smoke_device_location",
+  "independent_reviews": [],
+  "mechanism": "A device alarm is valid while its room assignment is ambiguous in the unchanged map.",
+  "missing": true,
+  "reason": "An alarm does not justify selecting one of two possible rooms; a verified field location is still required.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Smoke device with two map locations"
+}

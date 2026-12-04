@@ -1,14 +1,12 @@
-"""`state_delta@1.0.0`: the only proposed change to an IncidentState (STATE-02A, #18).
+"""Describe one proposed change to an incident state.
 
-ADR 0002 §2–§3: a delta records actor/source, cause, evidence/context references,
-semantic changes and time, and declares `incident_id`, `from_state_version` and
-`to_state_version = from_state_version + 1`. Agents and services propose deltas;
-only `apply_state_delta` (transition.py) produces a new state. The operation
-vocabulary was approved by @lehoangluan1 on 2026-10-22 (state-delta-contract.md).
+A change names its actor and reason, includes the source references,
+and gives the time and changes to apply. The state engine checks the
+incident and starting version. Each accepted change adds one to that version.
 """
 
 from collections.abc import Mapping
-from typing import Annotated, Literal, Self, cast
+from typing import Annotated, Final, Literal, Self, cast
 
 from pydantic import (
     AfterValidator,
@@ -20,18 +18,21 @@ from pydantic import (
     model_validator,
 )
 
-from incident_platform.contracts.envelope import check_envelope
 from incident_platform.contracts.errors import (
+    NOT_AN_OBJECT,
     ArtifactRejectedError,
     ContractViolation,
     raise_violations,
     violations_from_pydantic,
 )
 from incident_platform.contracts.fields import StableId, StateVersion, reject_duplicates
+from incident_platform.contracts.procedure_check_codes import NON_ADJACENT_STATE_VERSIONS
+from incident_platform.contracts.reply_check_codes import CROSS_RUN_EVIDENCE_REFERENCE
 from incident_platform.contracts.strict_json import strict_json_loads
 from incident_platform.contracts.text import NonBlankText
 from incident_platform.contracts.timestamps import UtcTimestamp
 from incident_platform.state.model import (
+    CONFLICT_OPEN,
     Conflict,
     DigitalTwinContextReference,
     DigitalTwinReference,
@@ -48,18 +49,23 @@ from incident_platform.state.model import (
     SopStepReference,
 )
 
-STATE_DELTA_SCHEMA_ID = "state_delta"
-STATE_DELTA_SCHEMA_VERSION = "1.0.0"
-SUPPORTED_STATE_DELTA_SCHEMA_VERSIONS = frozenset({STATE_DELTA_SCHEMA_VERSION})
+type StateDeltaKind = Literal["state_delta"]
+STATE_DELTA_KIND: StateDeltaKind = "state_delta"
+
+INCREMENT_ROUTING_COUNTER: Final = "increment_routing_counter"
+RESOLVE_MISSING_INFORMATION: Final = "resolve_missing_information"
+RETRIEVAL_COUNTER: Final = "retrieval"
+REPLAN_COUNTER: Final = "replan"
+
 
 Loc = tuple[str | int, ...]
 
 
-class _FrozenModel(BaseModel):
+class _StateChangeRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
 
 
-class DeltaActor(_FrozenModel):
+class DeltaActor(_StateChangeRecord):
     """Who proposed the delta. Recorded for audit; per-role permissions wait for the
     role contracts, and only an operator may cite an operator decision."""
 
@@ -68,8 +74,8 @@ class DeltaActor(_FrozenModel):
     role: StableId | None
 
 
-class DeltaReferences(_FrozenModel):
-    """Evidence/SOP/DT references that motivated the delta; all must resolve in the
+class DeltaReferences(_StateChangeRecord):
+    """Evidence, SOP and Digital Twin references that motivated the delta; all must resolve in the
     resulting state."""
 
     evidence_refs: EvidenceReferenceSet
@@ -82,19 +88,19 @@ class DeltaReferences(_FrozenModel):
 # --- the approved operation vocabulary (12 operations) ------------------------------
 
 
-class AddEvidenceRef(_FrozenModel):
+class AddEvidenceRef(_StateChangeRecord):
     """E_k: register run-scoped evidence. Evidence is never removed from a state."""
 
     op: Literal["add_evidence_ref"]
     evidence_ref: EvidenceReference
 
 
-class AddHypothesis(_FrozenModel):
+class AddHypothesis(_StateChangeRecord):
     op: Literal["add_hypothesis"]
     hypothesis: Hypothesis
 
 
-class AssessHypothesis(_FrozenModel):
+class AssessHypothesis(_StateChangeRecord):
     """Set a hypothesis's assessment together with the evidence set behind it."""
 
     op: Literal["assess_hypothesis"]
@@ -103,13 +109,13 @@ class AssessHypothesis(_FrozenModel):
     evidence_refs: EvidenceReferenceSet
 
 
-class AddConflict(_FrozenModel):
+class AddConflict(_StateChangeRecord):
     op: Literal["add_conflict"]
     conflict: Conflict
 
     @model_validator(mode="after")
     def _require_unresolved(self) -> Self:
-        if self.conflict.status != "unresolved":
+        if self.conflict.status != CONFLICT_OPEN:
             raise_violations(
                 [
                     ContractViolation(
@@ -122,7 +128,7 @@ class AddConflict(_FrozenModel):
         return self
 
 
-class ResolveConflict(_FrozenModel):
+class ResolveConflict(_StateChangeRecord):
     """A resolved conflict cannot be reopened; a new conflict is added instead."""
 
     op: Literal["resolve_conflict"]
@@ -130,12 +136,12 @@ class ResolveConflict(_FrozenModel):
     resolution_basis: ResolutionBasis
 
 
-class AddMissingInformation(_FrozenModel):
+class AddMissingInformation(_StateChangeRecord):
     op: Literal["add_missing_information"]
     missing_information: MandatoryMissingInformation
 
 
-class ResolveMissingInformation(_FrozenModel):
+class ResolveMissingInformation(_StateChangeRecord):
     """Removes the item from M_k; the basis stays in this delta, the audit record."""
 
     op: Literal["resolve_missing_information"]
@@ -143,36 +149,36 @@ class ResolveMissingInformation(_FrozenModel):
     resolution_basis: ResolutionBasis
 
 
-class SetSopApplicability(_FrozenModel):
-    """Insert or replace the result for one (sop_id, sop_data_version, step_id)."""
+class SetSopApplicability(_StateChangeRecord):
+    """Insert or replace the result for one (sop_id, step_set, step_id)."""
 
     op: Literal["set_sop_applicability"]
     sop_applicability: SopApplicability
 
 
-class SetDigitalTwinContext(_FrozenModel):
-    """Insert or replace the context for one (dt_snapshot_id, dt_snapshot_version)."""
+class SetDigitalTwinContext(_StateChangeRecord):
+    """Insert or replace the context for one (map_id, map_revision)."""
 
     op: Literal["set_digital_twin_context"]
     digital_twin_context: DigitalTwinContextReference
 
 
-class ReplaceCurrentPlan(_FrozenModel):
+class ReplaceCurrentPlan(_StateChangeRecord):
     """O_k: the plan is ordered, so a replan replaces it as a whole."""
 
     op: Literal["replace_current_plan"]
     current_plan: tuple[PlanStep, ...]
 
 
-class SetRecommendation(_FrozenModel):
+class SetRecommendation(_StateChangeRecord):
     """O_k: replace the latest recommendation; it is never cleared."""
 
     op: Literal["set_recommendation"]
     recommendation_verification: RecommendationVerification
 
 
-class IncrementRoutingCounter(_FrozenModel):
-    """ν_k: count one more retrieval or replan; no bound is applied here."""
+class IncrementRoutingCounter(_StateChangeRecord):
+    """ν_k: Count one more retrieval or change of plan."""
 
     op: Literal["increment_routing_counter"]
     counter: Literal["retrieval", "replan"]
@@ -195,11 +201,10 @@ StateChange = Annotated[
 ]
 
 
-class StateDelta(_FrozenModel):
+class StateDelta(_StateChangeRecord):
     """One proposed transition from `from_state_version` to the next version."""
 
-    schema_id: Literal["state_delta"]
-    schema_version: Literal["1.0.0"]
+    schema_id: StateDeltaKind
     delta_id: StableId
     run_id: StableId
     incident_id: StableId
@@ -207,9 +212,9 @@ class StateDelta(_FrozenModel):
     to_state_version: StateVersion
     actor: DeltaActor
     cause: NonBlankText
-    # Supplied by the proposer: the transition engine reads no clock (ADR 0002 §2).
+    # Supplied by the proposer: the transition engine reads no clock.
     created_at: UtcTimestamp
-    transition_rules_version: StableId
+    change_rule: StableId
     references: DeltaReferences
     # Applied in order, all or nothing; at least one (checked below, so an invalid
     # change is not also reported as an empty list).
@@ -225,7 +230,7 @@ class StateDelta(_FrozenModel):
         if self.to_state_version != self.from_state_version + 1:
             violations.append(
                 ContractViolation(
-                    "NON_ADJACENT_STATE_VERSIONS",
+                    NON_ADJACENT_STATE_VERSIONS,
                     ("to_state_version",),
                     "to_state_version must be from_state_version + 1",
                 )
@@ -234,7 +239,7 @@ class StateDelta(_FrozenModel):
             if reference.run_id != self.run_id:
                 violations.append(
                     ContractViolation(
-                        "CROSS_RUN_EVIDENCE_REFERENCE",
+                        CROSS_RUN_EVIDENCE_REFERENCE,
                         (*loc, "run_id"),
                         "evidence must belong to the delta's run",
                     )
@@ -309,18 +314,17 @@ class StateDeltaValidationError(ArtifactRejectedError):
 
     def to_dict(self) -> dict[str, object]:
         return {
-            "schema_id": STATE_DELTA_SCHEMA_ID,
+            "schema_id": STATE_DELTA_KIND,
             "violations": [violation.to_dict() for violation in self.violations],
         }
 
 
 def parse_state_delta(artifact: object) -> StateDelta:
-    """Validate one decoded delta of the exact registered version."""
+    """Check the full incident change."""
     if not isinstance(artifact, Mapping):
         raise StateDeltaValidationError(
-            (ContractViolation("NOT_AN_OBJECT", (), "expected a JSON object"),)
+            (ContractViolation(NOT_AN_OBJECT, (), "expected a JSON object"),)
         )
-    check_envelope(artifact, STATE_DELTA_SCHEMA_ID, SUPPORTED_STATE_DELTA_SCHEMA_VERSIONS)
     return revalidate_state_delta(artifact)
 
 

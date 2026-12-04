@@ -1,31 +1,35 @@
-"""Exact evaluation inspection reader/writer and complete-document artifact identity.
+"""Read, write and hash saved procedure results.
 
-These functions never authenticate source truth, authority or retained-state claims.
+The caller checks source access and the saved state before using this result.
 """
 
 from collections.abc import Mapping
-from hashlib import sha256
 from typing import cast
 
-import rfc8785
 from pydantic import JsonValue, ValidationError
 
-from incident_platform.contracts.envelope import check_envelope
+from incident_platform.common.content_hash import hash_bytes
+from incident_platform.common.json_bytes import JsonEncodingError, write_stable_json
+from incident_platform.contracts.artifact_references import (
+    JSON_FORMAT_RFC8785,
+    SHA256_ALGORITHM,
+    SOP_EVALUATION_HASH_FIELDS_ID,
+)
 from incident_platform.contracts.errors import (
+    INVALID_JSON_VALUE,
+    JSON_ENCODING_FAILED,
+    NOT_AN_OBJECT,
     ArtifactRejectedError,
     ContractViolation,
     violations_from_pydantic,
 )
-from incident_platform.contracts.source_snapshot import SourceSnapshotError, source_snapshot
+from incident_platform.contracts.source_copy import SourceCopyError, copy_source_values
 from incident_platform.contracts.strict_json import find_json_value_problem, strict_json_loads
 from incident_platform.sop.evaluation_model import (
     SOP_EVALUATION_SCHEMA_ID,
-    SUPPORTED_SOP_EVALUATION_VERSIONS,
     SopEvaluation,
 )
 from incident_platform.sop.evaluation_sources import ArtifactHash
-
-SOP_EVALUATION_PROJECTION_ID = "sop-evaluation-document-r1"
 
 
 class SopEvaluationValidationError(ArtifactRejectedError):
@@ -41,21 +45,18 @@ class SopEvaluationValidationError(ArtifactRejectedError):
 
 
 def parse_sop_evaluation(artifact: object) -> SopEvaluation:
-    """Validate inspection shape/internal consistency, never external source truth."""
-    if isinstance(artifact, Mapping):
-        check_envelope(artifact, SOP_EVALUATION_SCHEMA_ID, SUPPORTED_SOP_EVALUATION_VERSIONS)
+    """Check the saved result fields and how they agree with each other."""
     try:
-        document = source_snapshot(artifact)
-    except SourceSnapshotError as exc:
+        document = copy_source_values(artifact)
+    except SourceCopyError as exc:
         raise SopEvaluationValidationError(exc.violations) from exc
     if not isinstance(document, Mapping):
         raise SopEvaluationValidationError(
-            (ContractViolation("NOT_AN_OBJECT", (), "expected a SOP evaluation object"),)
+            (ContractViolation(NOT_AN_OBJECT, (), "expected a SOP evaluation object"),)
         )
-    check_envelope(document, SOP_EVALUATION_SCHEMA_ID, SUPPORTED_SOP_EVALUATION_VERSIONS)
     problem = find_json_value_problem(document)
     if problem is not None:
-        raise SopEvaluationValidationError((ContractViolation("INVALID_JSON_VALUE", (), problem),))
+        raise SopEvaluationValidationError((ContractViolation(INVALID_JSON_VALUE, (), problem),))
     try:
         return SopEvaluation.model_validate(document)
     except ValidationError as exc:
@@ -67,7 +68,7 @@ def load_sop_evaluation_json(raw: str | bytes) -> SopEvaluation:
 
 
 def dump_sop_evaluation(evaluation: SopEvaluation) -> dict[str, JsonValue]:
-    """Revalidate original attributes before serializing an inspection document."""
+    """Check the fields again before saving the result."""
     if not isinstance(evaluation, SopEvaluation):
         raise TypeError("dump_sop_evaluation needs a SopEvaluation")
     return cast(
@@ -76,22 +77,22 @@ def dump_sop_evaluation(evaluation: SopEvaluation) -> dict[str, JsonValue]:
     )
 
 
-def canonical_sop_evaluation_bytes(evaluation: SopEvaluation) -> bytes:
+def sop_evaluation_json_bytes(evaluation: SopEvaluation) -> bytes:
     document = dump_sop_evaluation(evaluation)
     try:
-        return rfc8785.dumps(_normalize_evaluation(document))
-    except rfc8785.CanonicalizationError as exc:
+        return write_stable_json(_normalize_evaluation(document))
+    except JsonEncodingError as exc:
         raise SopEvaluationValidationError(
-            (ContractViolation("CANONICALIZATION_FAILED", (), "cannot canonicalize evaluation"),)
+            (ContractViolation(JSON_ENCODING_FAILED, (), "Could not write the SOP result as stable JSON."),)
         ) from exc
 
 
 def hash_sop_evaluation(evaluation: SopEvaluation) -> ArtifactHash:
     return ArtifactHash(
-        value=sha256(canonical_sop_evaluation_bytes(evaluation)).hexdigest(),
-        hash_algorithm="sha-256",
-        canonicalization_id="plan04-jcs-rfc8785-v1",
-        projection_id=SOP_EVALUATION_PROJECTION_ID,
+        value=hash_bytes(sop_evaluation_json_bytes(evaluation)),
+        hash_algorithm=SHA256_ALGORITHM,
+        json_format=JSON_FORMAT_RFC8785,
+        hash_fields=SOP_EVALUATION_HASH_FIELDS_ID,
     )
 
 
@@ -102,7 +103,7 @@ _SET_PATHS = frozenset(
             for name in (
                 "evidence_sources",
                 "sop_sources",
-                "dt_snapshots",
+                "map_refs",
                 "dt_contexts",
                 "operator_sources",
                 "targets",
@@ -141,6 +142,6 @@ def _normalize_evaluation(value: JsonValue, path: tuple[str, ...] = ()) -> JsonV
     if isinstance(value, list):
         values = [_normalize_evaluation(child, path + ("*",)) for child in value]
         if path in _SET_PATHS:
-            values.sort(key=rfc8785.dumps)
+            values.sort(key=write_stable_json)
         return values
     return value

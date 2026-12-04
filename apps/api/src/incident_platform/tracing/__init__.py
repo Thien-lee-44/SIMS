@@ -1,26 +1,26 @@
-"""Bounded trace-v2 capture/inspection and opt-in inference; no provenance authority."""
+"""Record and read model calls, tool calls, and other run steps."""
 
 from incident_platform.tracing.errors import TraceValidationError, normalize_location
 from incident_platform.tracing.inference import InferenceTraceScope, TracedInferencePort
 from incident_platform.tracing.loader import (
-    dump_trace_record_v2,
-    load_trace_record_v2_json,
-    parse_trace_record_v2,
-    trace_record_v2_json_bytes,
+    basic_run_trace_json_bytes,
+    dump_basic_run_trace,
+    load_basic_run_trace_json,
+    parse_basic_run_trace,
 )
-from incident_platform.tracing.model import TraceRecordV2
+from incident_platform.tracing.model import BasicRunTrace
 from incident_platform.tracing.session import ActionHandle, TraceSession
 
 __all__ = [
     "ActionHandle",
+    "BasicRunTrace",
     "InferenceTraceScope",
-    "TraceRecordV2",
     "TraceSession",
     "TraceValidationError",
     "TracedInferencePort",
-    "dump_trace_record_v2",
-    "load_trace_record_v2_json",
+    "basic_run_trace_json_bytes",
+    "dump_basic_run_trace",
+    "load_basic_run_trace_json",
     "normalize_location",
-    "parse_trace_record_v2",
-    "trace_record_v2_json_bytes",
+    "parse_basic_run_trace",
 ]

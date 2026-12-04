@@ -1,0 +1,75 @@
+{
+  "kind": "appleworm_depth_comparison_settings",
+  "specified_at_utc": "2026-12-01T16:35:30.989615+00:00",
+  "analysis_status": "exploratory_after_report_results",
+  "report_outcomes_already_known": true,
+  "depth_outcomes_read_when_written": false,
+  "purpose": "Compare AppleWorm planning depths under the same report model, with a separate ranking-only check.",
+  "policies": [
+    "one_step",
+    "two_steps",
+    "one_step_shared_stop"
+  ],
+  "horizons": {
+    "one_step": [
+      1,
+      1
+    ],
+    "two_steps": [
+      2,
+      2
+    ],
+    "one_step_shared_stop": [
+      1,
+      2
+    ]
+  },
+  "horizon_order": [
+    "ranking_horizon_steps",
+    "stop_horizon_steps"
+  ],
+  "episodes": 216,
+  "fault_episodes": 180,
+  "normal_episodes": 36,
+  "worlds": [
+    "baseline",
+    "correlation_only",
+    "missing",
+    "both"
+  ],
+  "budgets": [
+    4,
+    6,
+    8
+  ],
+  "planned_records": 7776,
+  "primary_world": "baseline",
+  "primary_budget": 6,
+  "comparison": "one_step minus two_steps",
+  "primary_population": "all_fault_episodes",
+  "primary_metric": "correct",
+  "primary_test": "two-sided exact McNemar; exploratory, not a new confirmation of superiority",
+  "sensitivity_comparison": "one_step_shared_stop minus two_steps",
+  "bootstrap_repetitions": 5000,
+  "bootstrap_seed": 2026120599,
+  "bootstrap_unit": "whole episode_id, within layout, handler and mechanism strata",
+  "bootstrap_pairing": "same resampling weights for methods and all twelve observation and budget cells",
+  "bootstrap_intervals": "pointwise 2.5th and 97.5th percentiles; not simultaneous or independent-building intervals",
+  "rotate_policy_order": true,
+  "controlled_factors": [
+    "physical episodes and held-out layout",
+    "past automatic observations",
+    "candidate readings and availability times",
+    "calibration and shared-factor posterior",
+    "source classes and costs",
+    "source and room thresholds",
+    "missing-reading budget rule",
+    "CPU cap"
+  ],
+  "continuation": "The stop-risk inequality stays the same. Full one-step uses a one-step continuation value; the sensitivity arm keeps the two-step continuation value.",
+  "one_step_definition": "Minimize immediate read and wait costs plus expected stop risk after one observation; replan after receiving it. One step is not a one-reading total budget.",
+  "time_and_cost_scope": "Replay offsets and additional point budgets are simulated. Measured CPU excludes common model fitting. No field travel time or economic benefit is inferred.",
+  "timing_interpretation": "CPU is measured in one interleaved run on the same machine; bootstrap variation is across episodes, not independent machine runs.",
+  "scope": "Report-model depth comparison only; application per-room detector and continuous monitoring are not measured.",
+  "reference_check": "Every two-step result is checked against the corresponding report quality fields, excluding CPU and elapsed process time."
+}

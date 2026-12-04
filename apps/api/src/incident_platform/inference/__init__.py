@@ -1,8 +1,7 @@
-"""Provider-neutral inference port and adapters (ADR 0004 §1, issue #76)."""
+"""Provider-neutral inference port and adapters."""
 
 from incident_platform.inference.fake import FakeInferenceAdapter, FakeReply
 from incident_platform.inference.model import (
-    STATUS_ERROR_CODES,
     AdapterResponse,
     CallError,
     EffectiveSetting,
@@ -15,6 +14,7 @@ from incident_platform.inference.model import (
     ModelIdentity,
     PromptReference,
     RunContext,
+    SourceToolKind,
     ToolDeclaration,
     ToolRequest,
     Usage,
@@ -30,7 +30,6 @@ from incident_platform.inference.port import (
 )
 
 __all__ = [
-    "STATUS_ERROR_CODES",
     "AdapterResponse",
     "CallError",
     "CallRecorder",
@@ -51,6 +50,7 @@ __all__ = [
     "PromptReference",
     "ProviderError",
     "RunContext",
+    "SourceToolKind",
     "ToolDeclaration",
     "ToolRequest",
     "Usage",

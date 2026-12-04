@@ -1,13 +1,13 @@
-"""Common current-read coverage rule for retained raw and State DT proofs."""
+"""Check that Digital Twin results cover the requested data for raw evidence and incident state."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 from incident_platform.digital_twin.query_model import (
-    AmbiguousLocationDiagnostic,
-    AttributeDiagnostic,
-    EntityDiagnostic,
+    UnclearMapLocation,
+    MapAttributeIssue,
+    MissingMapEntity,
     GraphScope,
     GraphSelection,
     ResolvedLocation,
@@ -35,13 +35,13 @@ def current_scope_covers(
         relation_types.add(relation.kind)
     if isinstance(proof.location, ResolvedLocation):
         entities.add(proof.location.entity_id)
-    for diagnostic in proof.diagnostics:
-        if isinstance(diagnostic, EntityDiagnostic | AttributeDiagnostic | AmbiguousLocationDiagnostic):
-            entities.add(diagnostic.entity_id)
-        if isinstance(diagnostic, AttributeDiagnostic):
-            attributes.add(diagnostic.attribute_id)
-        if isinstance(diagnostic, AmbiguousLocationDiagnostic):
-            entities.update(diagnostic.candidate_entity_ids)
+    for issue in proof.issues:
+        if isinstance(issue, MissingMapEntity | MapAttributeIssue | UnclearMapLocation):
+            entities.add(issue.entity_id)
+        if isinstance(issue, MapAttributeIssue):
+            attributes.add(issue.attribute_id)
+        if isinstance(issue, UnclearMapLocation):
+            entities.update(issue.candidate_entity_ids)
     return (
         (not proof.scope_complete or access.scope_complete)
         and entities.issubset(access.permitted_entity_ids)

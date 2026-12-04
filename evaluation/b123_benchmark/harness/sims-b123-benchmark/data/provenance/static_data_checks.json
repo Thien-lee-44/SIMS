@@ -1,0 +1,74 @@
+{
+  "check_kind": "static_source_schema_and_integrity_only",
+  "model_calls": 0,
+  "native_workflow_executions": 0,
+  "native_scenario_documents_parsed": 144,
+  "native_case_procedures_parsed": 144,
+  "unchanged_reference_label_sets": 144,
+  "original_received_observations_preserved": 661,
+  "frozen_source_files_byte_identical": 346,
+  "dataset": {
+    "valid": true,
+    "base_count": 24,
+    "case_count": 144,
+    "development_cases": 48,
+    "holdout_cases": 96,
+    "planned_configurations": [
+      "B1",
+      "B2",
+      "B3"
+    ],
+    "corpus_role": "source corpus; selected paid-run schedule is defined in data/selected_cases.json",
+    "withheld_future_events": 35,
+    "official_score_available": false,
+    "review_status": "unreviewed_synthetic"
+  },
+  "selection": {
+    "valid": true,
+    "check_kind": "static_data_integrity_only",
+    "base_situations": 24,
+    "configurations": 3,
+    "development_bases": 8,
+    "development_repetitions": 1,
+    "development_variants": 24,
+    "full_source_unique_visible_inputs": 127,
+    "full_source_variants": 144,
+    "holdout_bases": 16,
+    "holdout_repetitions": 2,
+    "holdout_variants": 48,
+    "pilot_runs_included_in_plan": 18,
+    "planned_model_runs": 360,
+    "selected_conditions": {
+      "clean": 24,
+      "conflicting": 9,
+      "delayed": 9,
+      "duplicate": 10,
+      "missing": 10,
+      "stale_irrelevant": 10
+    },
+    "selected_conditions_by_split": {
+      "development": {
+        "clean": 8,
+        "conflicting": 3,
+        "delayed": 3,
+        "duplicate": 3,
+        "missing": 3,
+        "stale_irrelevant": 4
+      },
+      "holdout": {
+        "clean": 16,
+        "conflicting": 6,
+        "delayed": 6,
+        "duplicate": 7,
+        "missing": 7,
+        "stale_irrelevant": 6
+      }
+    },
+    "selected_unique_visible_inputs": 72,
+    "selected_variants": 72
+  },
+  "real_api_validation_status": "not_run_no_api_token_available",
+  "unresolved_reference_cases": [
+    "air_handler_fan_fault.conflicting"
+  ]
+}

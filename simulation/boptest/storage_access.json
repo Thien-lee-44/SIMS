@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "simulation",
+      "credentials": [{"accessKey": "simulation", "secretKey": "simulation-only-object-store"}],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

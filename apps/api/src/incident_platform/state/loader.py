@@ -1,20 +1,19 @@
-"""Exact-version IncidentState reader and JSON-ready export boundary."""
+"""Read and write supported saved incident state records."""
 
 from collections.abc import Mapping
 from typing import cast
 
 from pydantic import JsonValue, ValidationError
 
-from incident_platform.contracts.envelope import check_envelope
 from incident_platform.contracts.errors import (
+    NOT_AN_OBJECT,
     ArtifactRejectedError,
     ContractViolation,
     violations_from_pydantic,
 )
 from incident_platform.contracts.strict_json import strict_json_loads
 from incident_platform.state.model import (
-    INCIDENT_STATE_SCHEMA_ID,
-    SUPPORTED_INCIDENT_STATE_SCHEMA_VERSIONS,
+    INCIDENT_STATE_KIND,
     IncidentState,
     initial_state_violations,
 )
@@ -29,22 +28,17 @@ class IncidentStateValidationError(ArtifactRejectedError):
 
     def to_dict(self) -> dict[str, object]:
         return {
-            "schema_id": INCIDENT_STATE_SCHEMA_ID,
+            "schema_id": INCIDENT_STATE_KIND,
             "violations": [violation.to_dict() for violation in self.violations],
         }
 
 
 def parse_incident_state(artifact: object) -> IncidentState:
-    """Validate a decoded incident-state artifact at its exact registered version."""
+    """Check every field of the incident state."""
     if not isinstance(artifact, Mapping):
         raise IncidentStateValidationError(
-            (ContractViolation("NOT_AN_OBJECT", (), "expected a JSON object"),)
+            (ContractViolation(NOT_AN_OBJECT, (), "expected a JSON object"),)
         )
-    check_envelope(
-        artifact,
-        INCIDENT_STATE_SCHEMA_ID,
-        SUPPORTED_INCIDENT_STATE_SCHEMA_VERSIONS,
-    )
     try:
         state = IncidentState.model_validate(artifact)
     except ValidationError as exc:

@@ -1,0 +1,23 @@
+{
+  "input_id": "equipment_status",
+  "cutoff_ms": 180000,
+  "task": "Review reports for the selected pump and identify information the operator still needs.",
+  "scope": ["equipment"],
+  "context": {
+    "entities": [
+      {"id": "equipment", "kind": "asset", "label": "Circulation pump"},
+      {"id": "location", "kind": "room", "label": "Plant room West"}
+    ],
+    "relations": [{"id": "pump_location", "kind": "located_in", "from": "equipment", "to": "location"}]
+  },
+  "procedure": [
+    "Retain the original reports for operator review.",
+    "Request missing status information through responsible personnel. The reports supply no authority to operate equipment."
+  ],
+  "events": [
+    {"id": "reported_stop", "observed_ms": 10000, "received_ms": 12000, "source": "desk", "entities": ["equipment"], "facts": {"observation": "The desk reports that the pump stopped."}},
+    {"id": "reported_running", "observed_ms": 11000, "received_ms": 70000, "source": "station_log", "entities": ["equipment"], "facts": {"observation": "The station log reports that the pump was running in the same interval."}},
+    {"id": "effect_unverified", "observed_ms": 100000, "received_ms": 150000, "source": "desk", "entities": ["equipment"], "facts": {"observation": "The effect on the service has not been checked."}},
+    {"id": "received_later", "observed_ms": 130000, "received_ms": 181000, "source": "desk", "entities": ["equipment"], "facts": {"observation": "A separate status review was requested."}}
+  ]
+}

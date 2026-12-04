@@ -1,4 +1,4 @@
-"""Store-owned, source-recomputed audit retention and detached historical sources."""
+"""Save checked source links and read the source records for a past state."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -9,54 +9,55 @@ from sqlalchemy.engine import Connection, RowMapping
 from sqlalchemy.ext.asyncio import AsyncConnection
 from sqlalchemy.sql import Select
 
+from incident_platform.common.content_hash import hash_bytes
 from incident_platform.contracts.artifact_references import (
     DtContextArtifactRef,
-    DtSnapshotRef,
     EvaluationRef,
+    MapReference,
 )
+from incident_platform.contracts.errors import INPUT_IDENTITY_MISMATCH
 from incident_platform.digital_twin.context import (
-    canonical_dt_context_bytes,
+    dt_context_json_bytes,
     hash_dt_context,
     load_dt_context_json,
 )
-from incident_platform.digital_twin.context_model import DtContext
-from incident_platform.digital_twin.context_ports import ContextPolicyProvider
+from incident_platform.digital_twin.context_interfaces import ContextPolicyProvider
+from incident_platform.digital_twin.context_model import DT_CONTEXT_SCHEMA_ID, DtContext
 from incident_platform.digital_twin.context_service import ContextService
-from incident_platform.digital_twin.model import DtSnapshot
-from incident_platform.digital_twin.state_integration import (
+from incident_platform.digital_twin.map_model import DigitalTwinMap
+from incident_platform.digital_twin.state_updates import (
     DtContextTransition,
     apply_dt_context_delta,
 )
-from incident_platform.persistence.artifacts import inspect_artifact
-from incident_platform.persistence.errors import PersistenceError
+from incident_platform.persistence.artifacts import inspect_artifact, saved_record_kind
+from incident_platform.persistence.errors import STORAGE_INTEGRITY_MISMATCH, PersistenceError
 from incident_platform.persistence.evidence import evidence_from_row
 from incident_platform.persistence.records import (
-    RetainedArtifact,
+    SavedArtifact,
     StateCommitReceipt,
     checked_bytes,
     checked_id,
-    storage_digest,
 )
 from incident_platform.persistence.schema import (
     accepted_delta_artifacts,
     accepted_sop_item_bindings,
-    canonical_evidence,
-    retained_artifacts,
+    saved_artifacts,
     source_versions,
     state_versions,
+    stored_evidence,
 )
+from incident_platform.sop.definition_model import RequirementRef, SopDefinition
 from incident_platform.sop.evaluation import (
-    canonical_sop_evaluation_bytes,
     hash_sop_evaluation,
     load_sop_evaluation_json,
+    sop_evaluation_json_bytes,
 )
-from incident_platform.sop.evaluation_model import SopEvaluation
+from incident_platform.sop.evaluation_model import SOP_EVALUATION_SCHEMA_ID, SopEvaluation
 from incident_platform.sop.evaluation_sources import (
     EvaluationInput,
     EvidenceSourceRef,
     SopSourceRef,
 )
-from incident_platform.sop.model import RequirementRef, SopDefinition
 from incident_platform.state.binding import StateBinding, bind_incident_state
 from incident_platform.state.delta import StateDelta
 from incident_platform.state.loader import load_incident_state_json
@@ -68,25 +69,25 @@ AuditReference = EvaluationRef | DtContextArtifactRef
 
 @dataclass(frozen=True)
 class SopResolverIdentity:
-    """Installed implementation identity, never selected from a candidate input."""
+    """Identify the source reader and rules chosen by the application."""
 
     resolver_id: str
-    resolver_rules_version: str
+    source_rules: str
 
     def __post_init__(self) -> None:
         checked_id(self.resolver_id)
-        checked_id(self.resolver_rules_version)
+        checked_id(self.source_rules)
 
 
-class RetainedContextOwner(Protocol):
-    """Application owner of the actual retained context, independent of the command."""
+class SavedContextReader(Protocol):
+    """Read the saved context from the application store independently of the command."""
 
     def load_context(self, reference: DtContextArtifactRef) -> object | None: ...
 
 
 @dataclass(frozen=True)
 class DtVerificationDependencies:
-    context_owner: RetainedContextOwner
+    context_reader: SavedContextReader
     policy: ContextPolicyProvider
     clock: Callable[[], str]
     new_context_id: Callable[[], str]
@@ -102,20 +103,18 @@ class AcceptedAuditArtifact:
 def artifact_identity(artifact: AuditArtifact) -> tuple[bytes, AuditReference, StateBinding]:
     if isinstance(artifact, SopEvaluation):
         return (
-            canonical_sop_evaluation_bytes(artifact),
+            sop_evaluation_json_bytes(artifact),
             EvaluationRef(
                 schema_id="sop_evaluation",
-                schema_version=artifact.schema_version,
                 evaluation_id=artifact.evaluation_id,
                 artifact_hash=hash_sop_evaluation(artifact),
             ),
             artifact.input.state,
         )
     return (
-        canonical_dt_context_bytes(artifact),
+        dt_context_json_bytes(artifact),
         DtContextArtifactRef(
             schema_id="dt_context",
-            schema_version=artifact.schema_version,
             context_id=artifact.context_id,
             artifact_hash=hash_dt_context(artifact),
         ),
@@ -126,20 +125,19 @@ def artifact_identity(artifact: AuditArtifact) -> tuple[bytes, AuditReference, S
 def association_from_row(row: RowMapping) -> AuditArtifact:
     raw = checked_bytes(cast(bytes, row["document"]), cast(str, row["storage_sha256"]))
     family = row["schema_id"]
-    if family == "sop_evaluation":
+    if family == SOP_EVALUATION_SCHEMA_ID:
         artifact: AuditArtifact = load_sop_evaluation_json(raw)
-    elif family == "dt_context":
+    elif family == DT_CONTEXT_SCHEMA_ID:
         artifact = load_dt_context_json(raw)
     else:
-        raise PersistenceError("STORAGE_INTEGRITY_MISMATCH", "invalid accepted artifact family")
-    canonical, reference, binding = artifact_identity(artifact)
+        raise PersistenceError(STORAGE_INTEGRITY_MISMATCH, "invalid accepted artifact family")
+    expected_bytes, reference, binding = artifact_identity(artifact)
     native_id = (
         reference.evaluation_id if isinstance(reference, EvaluationRef) else reference.context_id
     )
     if (
-        raw != canonical
+        raw != expected_bytes
         or (
-            artifact.schema_version,
             native_id,
             binding.run_id,
             binding.incident_id,
@@ -147,7 +145,6 @@ def association_from_row(row: RowMapping) -> AuditArtifact:
             binding.state_version + 1,
         )
         != (
-            row["schema_version"],
             row["native_id"],
             row["run_id"],
             row["incident_id"],
@@ -156,15 +153,15 @@ def association_from_row(row: RowMapping) -> AuditArtifact:
         )
         or tuple(
             getattr(reference.artifact_hash, key)
-            for key in ("value", "hash_algorithm", "canonicalization_id", "projection_id")
+            for key in ("value", "hash_algorithm", "json_format", "hash_fields")
         )
         != tuple(
             row[key]
-            for key in ("hash_value", "hash_algorithm", "canonicalization_id", "projection_id")
+            for key in ("hash_value", "hash_algorithm", "json_format", "hash_fields")
         )
     ):
         raise PersistenceError(
-            "STORAGE_INTEGRITY_MISMATCH",
+            STORAGE_INTEGRITY_MISMATCH,
             "accepted artifact index differs from its complete document",
         )
     return artifact
@@ -189,12 +186,12 @@ async def association_row(
     )
 
 
-async def retain_association(
+async def save_association(
     connection: AsyncConnection, receipt: StateCommitReceipt, artifact: AuditArtifact
 ) -> None:
     raw, reference, binding = artifact_identity(artifact)
     if binding != receipt.before:
-        raise PersistenceError("INPUT_IDENTITY_MISMATCH", "audit basis differs from accepted Delta")
+        raise PersistenceError(INPUT_IDENTITY_MISMATCH, "audit basis differs from accepted Delta")
     native_id = (
         reference.evaluation_id if isinstance(reference, EvaluationRef) else reference.context_id
     )
@@ -206,14 +203,13 @@ async def retain_association(
             accepted_state_version=receipt.after.state_version,
             input_state_version=binding.state_version,
             schema_id=artifact.schema_id,
-            schema_version=artifact.schema_version,
             native_id=native_id,
             hash_value=digest.value,
             hash_algorithm=digest.hash_algorithm,
-            canonicalization_id=digest.canonicalization_id,
-            projection_id=digest.projection_id,
+            json_format=digest.json_format,
+            hash_fields=digest.hash_fields,
             document=raw,
-            storage_sha256=storage_digest(raw),
+            storage_sha256=hash_bytes(raw),
         )
     )
     if isinstance(artifact, SopEvaluation) and artifact.input.item_bindings:
@@ -226,7 +222,7 @@ async def retain_association(
                     "accepted_state_version": receipt.after.state_version,
                     "schema_id": artifact.schema_id,
                     "sop_id": item.requirement_ref.sop_id,
-                    "sop_data_version": item.requirement_ref.sop_data_version,
+                    "step_set": item.requirement_ref.step_set,
                     "step_id": item.requirement_ref.step_id,
                     "requirement_id": item.requirement_ref.requirement_id,
                     "missing_information_id": item.missing_information_id,
@@ -238,8 +234,8 @@ async def retain_association(
 
 def _source_query(schema_id: str, source_id: str, data_version: str) -> Select[tuple[object, ...]]:
     return (
-        select(retained_artifacts)
-        .join(source_versions, source_versions.c.artifact_id == retained_artifacts.c.artifact_id)
+        select(saved_artifacts)
+        .join(source_versions, source_versions.c.artifact_id == saved_artifacts.c.artifact_id)
         .where(
             source_versions.c.schema_id == schema_id,
             source_versions.c.source_id == source_id,
@@ -250,32 +246,31 @@ def _source_query(schema_id: str, source_id: str, data_version: str) -> Select[t
 
 def _source_record(
     row: RowMapping | None, schema_id: str, source_id: str, data_version: str
-) -> RetainedArtifact | None:
+) -> SavedArtifact | None:
     if row is None:
         return None
     raw = checked_bytes(cast(bytes, row["document"]), cast(str, row["storage_sha256"]))
     parsed = inspect_artifact(raw)
+    kind = saved_record_kind(getattr(parsed, "schema_id", None))
     actual = (
-        (parsed.sop_id, parsed.sop_data_version)
+        (parsed.sop_id, parsed.step_set)
         if isinstance(parsed, SopDefinition)
-        else (parsed.dt_snapshot_id, parsed.dt_snapshot_version)
-        if isinstance(parsed, DtSnapshot)
+        else (parsed.map_id, parsed.map_revision)
+        if isinstance(parsed, DigitalTwinMap)
         else None
     )
     if (
         actual != (source_id, data_version)
-        or parsed.model_dump()["schema_id"] != schema_id
-        or (row["schema_id"], row["schema_version"])
-        != (parsed.model_dump()["schema_id"], parsed.model_dump()["schema_version"])
+        or kind != schema_id
+        or row["schema_id"] != kind
     ):
         raise PersistenceError(
-            "STORAGE_INTEGRITY_MISMATCH", "controlled source index differs from retained bytes"
+            STORAGE_INTEGRITY_MISMATCH, "controlled source index differs from saved bytes"
         )
-    return RetainedArtifact(
+    return SavedArtifact(
         cast(str, row["artifact_id"]),
         cast(str | None, row["run_id"]),
         schema_id,
-        cast(str, row["schema_version"]),
         raw,
         cast(str, row["storage_sha256"]),
     )
@@ -283,7 +278,7 @@ def _source_record(
 
 async def registered_source(
     connection: AsyncConnection, schema_id: str, source_id: str, data_version: str
-) -> RetainedArtifact | None:
+) -> SavedArtifact | None:
     row = (
         (await connection.execute(_source_query(schema_id, source_id, data_version)))
         .mappings()
@@ -292,15 +287,15 @@ async def registered_source(
     return _source_record(row, schema_id, source_id, data_version)
 
 
-class CanonicalSopHistory:
-    """Detached complete namespace history at a genuine committed acceptance position."""
+class SavedSopHistory:
+    """Index the accepted procedure checks for one saved state."""
 
     def __init__(self, artifacts: tuple[SopEvaluation, ...]) -> None:
         self._requirements: dict[RequirementRef, list[bytes]] = {}
         self._items: dict[str, list[bytes]] = {}
         self._evaluations: dict[str, bytes] = {}
         for artifact in artifacts:
-            raw = canonical_sop_evaluation_bytes(artifact)
+            raw = sop_evaluation_json_bytes(artifact)
             self._evaluations[artifact.evaluation_id] = raw
             for item in artifact.input.item_bindings:
                 self._requirements.setdefault(item.requirement_ref, []).append(raw)
@@ -316,9 +311,9 @@ class CanonicalSopHistory:
         return self._evaluations.get(reference.evaluation_id)
 
 
-async def canonical_history(
+async def load_sop_history(
     connection: AsyncConnection, binding: StateBinding
-) -> CanonicalSopHistory:
+) -> SavedSopHistory:
     rows = (
         (
             await connection.execute(
@@ -341,7 +336,7 @@ async def canonical_history(
                     accepted_delta_artifacts.c.run_id == binding.run_id,
                     accepted_delta_artifacts.c.incident_id == binding.incident_id,
                     accepted_delta_artifacts.c.accepted_state_version <= binding.state_version,
-                    accepted_delta_artifacts.c.schema_id == "sop_evaluation",
+                    accepted_delta_artifacts.c.schema_id == SOP_EVALUATION_SCHEMA_ID,
                 )
                 .order_by(accepted_delta_artifacts.c.accepted_state_version)
             )
@@ -367,7 +362,7 @@ async def canonical_history(
         indexes.setdefault(cast(int, item["accepted_state_version"]), set()).add(
             (
                 cast(str, item["sop_id"]),
-                cast(str, item["sop_data_version"]),
+                cast(str, item["step_set"]),
                 cast(str, item["step_id"]),
                 cast(str, item["requirement_id"]),
                 cast(str, item["missing_information_id"]),
@@ -382,13 +377,13 @@ async def canonical_history(
             )
         )
         if actual != artifact.input.state or actual.state_hash.value != row["input_hash"]:
-            raise PersistenceError("STORAGE_INTEGRITY_MISMATCH", "canonical audit State mismatch")
+            raise PersistenceError(STORAGE_INTEGRITY_MISMATCH, "The saved audit refers to a different incident state.")
         # Read the whole index, then verify exact completeness including known items
         # that produced no missing_item_links. Generic retention cannot enter this join.
         expected = {
             (
                 b.requirement_ref.sop_id,
-                b.requirement_ref.sop_data_version,
+                b.requirement_ref.step_set,
                 b.requirement_ref.step_id,
                 b.requirement_ref.requirement_id,
                 b.missing_information_id,
@@ -398,10 +393,10 @@ async def canonical_history(
         found = indexes.get(cast(int, row["accepted_state_version"]), set())
         if found != expected:
             raise PersistenceError(
-                "STORAGE_INTEGRITY_MISMATCH", "canonical SOP index is incomplete"
+                STORAGE_INTEGRITY_MISMATCH, "The procedure index is missing saved requirement links."
             )
         artifacts.append(artifact)
-    return CanonicalSopHistory(tuple(artifacts))
+    return SavedSopHistory(tuple(artifacts))
 
 
 class DatabaseSopSources:
@@ -411,22 +406,22 @@ class DatabaseSopSources:
         binding: StateBinding,
         sops: dict[tuple[str, str], bytes],
         evidence: dict[tuple[str, str], bytes],
-        history: CanonicalSopHistory,
+        history: SavedSopHistory,
     ) -> None:
         self.resolver_id = identity.resolver_id
-        self.resolver_rules_version = identity.resolver_rules_version
+        self.source_rules = identity.source_rules
         self._binding, self._sops, self._evidence, self._history = binding, sops, evidence, history
 
     def sop_json(self, reference: SopSourceRef) -> bytes | None:
-        return self._sops.get((reference.sop_id, reference.sop_data_version))
+        return self._sops.get((reference.sop_id, reference.step_set))
 
     def evidence_json(self, reference: EvidenceSourceRef) -> bytes | None:
         return self._evidence.get((reference.run_id, reference.evidence_id))
 
-    def history_for(self, state: StateBinding) -> CanonicalSopHistory:
+    def history_for(self, state: StateBinding) -> SavedSopHistory:
         if state != self._binding:
             raise PersistenceError(
-                "INPUT_IDENTITY_MISMATCH", "source view belongs to another State"
+                INPUT_IDENTITY_MISMATCH, "source view belongs to another State"
             )
         return self._history
 
@@ -439,7 +434,7 @@ async def sop_sources(
 ) -> DatabaseSopSources:
     binding = bind_incident_state(state)
     if binding != inp.state:
-        raise PersistenceError("INPUT_IDENTITY_MISMATCH", "evaluation basis differs from State")
+        raise PersistenceError(INPUT_IDENTITY_MISMATCH, "evaluation basis differs from State")
     return await state_source_reader(connection, state, inp.sop_sources, identity)
 
 
@@ -449,23 +444,23 @@ async def state_source_reader(
     references: tuple[SopSourceRef, ...],
     identity: SopResolverIdentity,
 ) -> DatabaseSopSources:
-    """Owned Evidence/history plus explicit SOP sources, without inventing an evaluation."""
+    """Supply saved evidence and history with the selected procedure sources."""
     binding = bind_incident_state(state)
     sops = {}
     for ref in references:
         source = await registered_source(
-            connection, ref.schema_id, ref.sop_id, ref.sop_data_version
+            connection, ref.schema_id, ref.sop_id, ref.step_set
         )
         if source is not None:
-            sops[(ref.sop_id, ref.sop_data_version)] = source.document
+            sops[(ref.sop_id, ref.step_set)] = source.document
     evidence = {}
     if state.evidence_refs:
         rows = (
             (
                 await connection.execute(
-                    select(canonical_evidence).where(
-                        canonical_evidence.c.run_id == state.run_id,
-                        canonical_evidence.c.evidence_id.in_(
+                    select(stored_evidence).where(
+                        stored_evidence.c.run_id == state.run_id,
+                        stored_evidence.c.evidence_id.in_(
                             [r.evidence_id for r in state.evidence_refs]
                         ),
                     )
@@ -480,38 +475,38 @@ async def state_source_reader(
                 bytes, row["document"]
             )
     return DatabaseSopSources(
-        identity, binding, sops, evidence, await canonical_history(connection, binding)
+        identity, binding, sops, evidence, await load_sop_history(connection, binding)
     )
 
 
 class _DatabaseContextSources:
-    """Lazy source reads preserve the context service's permission-first ordering."""
+    """Read sources only after the context service checks permissions."""
 
     def __init__(
-        self, connection: Connection, state: IncidentState, owner: RetainedContextOwner
+        self, connection: Connection, state: IncidentState, reader: SavedContextReader
     ) -> None:
-        self._connection, self._state, self._owner = connection, state, owner
+        self._connection, self._state, self._reader = connection, state, reader
 
     def load_state(self, binding: StateBinding) -> object | None:
         return self._state if bind_incident_state(self._state) == binding else None
 
-    def load_snapshot(self, reference: DtSnapshotRef) -> object | None:
+    def load_map(self, reference: MapReference) -> object | None:
         row = (
             self._connection.execute(
                 _source_query(
-                    reference.schema_id, reference.dt_snapshot_id, reference.dt_snapshot_version
+                    reference.schema_id, reference.map_id, reference.map_revision
                 )
             )
             .mappings()
             .one_or_none()
         )
         source = _source_record(
-            row, reference.schema_id, reference.dt_snapshot_id, reference.dt_snapshot_version
+            row, reference.schema_id, reference.map_id, reference.map_revision
         )
         return source.document if source is not None else None
 
     def load_context(self, reference: DtContextArtifactRef) -> object | None:
-        return self._owner.load_context(reference)
+        return self._reader.load_context(reference)
 
 
 def dt_context_service(
@@ -521,7 +516,7 @@ def dt_context_service(
     *, require_current_access: bool = False,
 ) -> ContextService:
     return ContextService(
-        sources=_DatabaseContextSources(connection, state, dependencies.context_owner),
+        sources=_DatabaseContextSources(connection, state, dependencies.context_reader),
         policy=dependencies.policy,
         clock=dependencies.clock,
         new_context_id=dependencies.new_context_id,

@@ -1,0 +1,17 @@
+{
+  "allowed_steps": [
+    "intake_air_handler_fan_fault",
+    "location_air_handler_fan_fault"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-rubric-author",
+  "author_kind": "automated",
+  "base_id": "air_handler_fan_fault",
+  "base_source": "upstream_sample",
+  "independent_reviews": [],
+  "reason": "The checked intake and, when uniquely available, location steps support recording observations and source context. No unknown generic procedure fact or unverified authority permits a physical action. This extension measures step-reference use, not semantic correctness of the described action.",
+  "required_steps": [
+    "intake_air_handler_fan_fault"
+  ],
+  "schema_id": "supplemental_benchmark_action_rubric"
+}

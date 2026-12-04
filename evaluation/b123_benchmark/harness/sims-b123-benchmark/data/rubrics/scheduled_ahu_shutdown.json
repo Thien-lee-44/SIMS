@@ -1,0 +1,33 @@
+{
+  "allowed_steps": [
+    "asset-location"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "recommend_action",
+  "conflict_decision": "request_information",
+  "conflict_sides": [
+    1,
+    2
+  ],
+  "critical": 2,
+  "difficulty": "simple",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "fallback_decision": "request_information",
+  "family": "equipment_utility",
+  "id": "scheduled_ahu_shutdown",
+  "independent_reviews": [],
+  "mechanism": "A stopped fan during an announced command change is expected operation, not evidence of a broken belt.",
+  "missing": false,
+  "reason": "Record the command/feedback agreement and continue observational monitoring. No fault cause or equipment action is established.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Scheduled AHU shutdown with matching feedback"
+}

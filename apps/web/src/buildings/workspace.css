@@ -1,0 +1,7 @@
+/* Load the page styles before the theme and window rules that adjust them. */
+@import "./styles/building_page.css";
+@import "./styles/map_effects.css";
+@import "./styles/workspace_panels.css";
+@import "./styles/run_and_chat.css";
+@import "./styles/map_theme.css";
+@import "./styles/window_layout.css";

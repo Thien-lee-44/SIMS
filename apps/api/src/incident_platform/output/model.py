@@ -1,12 +1,7 @@
-"""Strict models of the pilot `structured_output@1.0.0` artifact (OUT-01, issue #75).
-
-The field list follows SDP v1.1 §4.7 and ADR 0007 §1; the field-by-field contract is
-docs/architecture/structured-output-contract.md. SOP and Digital Twin reference slots
-are structural only: their existence, version, applicability and authority checks
-belong to VAL-01. The models carry no gold data and no scenario oracle labels.
-"""
+"""Define the incident reply fields and their source references."""
 
 from collections.abc import Mapping, Sequence
+from enum import StrEnum
 from types import MappingProxyType
 from typing import Annotated, Literal, Protocol, Self
 
@@ -14,34 +9,51 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 from incident_platform.contracts.errors import ContractViolation, raise_violations
 from incident_platform.contracts.fields import StableId, StateVersion, reject_duplicates
+from incident_platform.contracts.incident_reply import (
+    FINAL_RECOMMENDATION,
+    HUMAN_HANDOFF,
+    INFORMATION_REQUIRED,
+)
+from incident_platform.contracts.reply_check_codes import (
+    DECISION_OUTCOME_MISMATCH,
+    DUPLICATE_COMPONENT_ID,
+    MISSING_HANDOFF_DECISION_REQUEST,
+    MISSING_MANDATORY_INFORMATION,
+    MISSING_PROPOSED_ACTION,
+    UNEXPECTED_HANDOFF_DECISION_REQUEST,
+)
 from incident_platform.contracts.text import NonBlankText
 
-STRUCTURED_OUTPUT_SCHEMA_ID = "structured_output"
-STRUCTURED_OUTPUT_SCHEMA_VERSION = "1.0.0"
-SUPPORTED_STRUCTURED_OUTPUT_SCHEMA_VERSIONS = frozenset({STRUCTURED_OUTPUT_SCHEMA_VERSION})
+
+class OutputKind(StrEnum):
+    REPORT = "report_output"
+    STATE = "state_output"
+    WITH_CONTEXT = "output_with_context"
+    WITH_SOURCE_FINDINGS = "output_with_source_findings"
+
 
 Loc = tuple[str | int, ...]
 RecommendedDecision = Literal["recommend_action", "request_information", "human_handoff"]
-# SDP v1.1 §4.7: "recommendation accepted, more-information required or handoff".
-TerminalStatus = Literal["final_recommendation", "information_required", "human_handoff"]
-DECISION_TERMINAL_STATUS: Mapping[RecommendedDecision, TerminalStatus] = MappingProxyType(
+# Possible decisions: "recommendation accepted, more-information required or handoff".
+ReplyStatus = Literal["final_recommendation", "information_required", "human_handoff"]
+STATUS_FOR_RECOMMENDED_DECISION: Mapping[RecommendedDecision, ReplyStatus] = MappingProxyType(
     {
-        "recommend_action": "final_recommendation",
-        "request_information": "information_required",
-        "human_handoff": "human_handoff",
+        "recommend_action": FINAL_RECOMMENDATION,
+        "request_information": INFORMATION_REQUIRED,
+        HUMAN_HANDOFF: HUMAN_HANDOFF,
     }
 )
 
 
-class _FrozenOutputModel(BaseModel):
+class _ReadOnlyReply(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
 
 
-class EvidenceCitation(_FrozenOutputModel):
+class EvidenceCitation(_ReadOnlyReply):
     """A cited evidence ID, resolved against the evidence delivered to this output's run.
 
     Distinct from IncidentState's `EvidenceReference`, which also carries the run ID:
-    here the run is the output's own `run_id`, checked against the execution context.
+    here the run is the output's `run_id`, checked against the execution context.
     """
 
     evidence_id: StableId
@@ -50,26 +62,26 @@ class EvidenceCitation(_FrozenOutputModel):
 EvidenceCitations = Annotated[tuple[EvidenceCitation, ...], AfterValidator(reject_duplicates)]
 
 
-class SopStepReference(_FrozenOutputModel):
+class SopStepReference(_ReadOnlyReply):
     sop_id: StableId
-    sop_data_version: StableId
+    step_set: StableId
     step_id: StableId
 
 
-class DigitalTwinReference(_FrozenOutputModel):
-    dt_snapshot_id: StableId
-    dt_snapshot_version: StableId
+class DigitalTwinReference(_ReadOnlyReply):
+    map_id: StableId
+    map_revision: StableId
     entity_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
     relation_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
 
 
-class AssessmentClaim(_FrozenOutputModel):
+class AssessmentClaim(_ReadOnlyReply):
     claim_id: StableId
     statement: NonBlankText
     evidence_refs: EvidenceCitations
 
 
-class IncidentAssessment(_FrozenOutputModel):
+class IncidentAssessment(_ReadOnlyReply):
     summary: NonBlankText
     claims: Annotated[tuple[AssessmentClaim, ...], Field(min_length=1)]
 
@@ -79,7 +91,7 @@ class IncidentAssessment(_FrozenOutputModel):
         return self
 
 
-class ProposedAction(_FrozenOutputModel):
+class ProposedAction(_ReadOnlyReply):
     action_id: StableId
     description: NonBlankText
     evidence_refs: EvidenceCitations
@@ -89,7 +101,7 @@ class ProposedAction(_FrozenOutputModel):
     ]
 
 
-class UnresolvedConflict(_FrozenOutputModel):
+class UnresolvedConflict(_ReadOnlyReply):
     conflict_id: StableId
     propositions: Annotated[
         tuple[NonBlankText, ...], Field(min_length=2), AfterValidator(reject_duplicates)
@@ -97,37 +109,37 @@ class UnresolvedConflict(_FrozenOutputModel):
     evidence_refs: EvidenceCitations
 
 
-class MandatoryMissingInformation(_FrozenOutputModel):
+class MandatoryMissingInformation(_ReadOnlyReply):
     missing_information_id: StableId
     question: NonBlankText
     required_by: NonBlankText
     evidence_refs: EvidenceCitations
 
 
-class TerminalOutcome(_FrozenOutputModel):
-    status: TerminalStatus
+class ReplyOutcome(_ReadOnlyReply):
+    status: ReplyStatus
     reason: NonBlankText
-    # SDP v1.1 §4.10: a handoff carries the question the operator must decide.
+    # A handoff carries the question the operator must decide.
     operator_decision_requested: NonBlankText | None
 
     @model_validator(mode="after")
     def _check_operator_decision(self) -> Self:
         loc: Loc = ("operator_decision_requested",)
-        if self.status == "human_handoff" and self.operator_decision_requested is None:
+        if self.status == HUMAN_HANDOFF and self.operator_decision_requested is None:
             raise_violations(
                 [
                     ContractViolation(
-                        "MISSING_HANDOFF_DECISION_REQUEST",
+                        MISSING_HANDOFF_DECISION_REQUEST,
                         loc,
                         "a human handoff must state the decision requested from the operator",
                     )
                 ]
             )
-        if self.status != "human_handoff" and self.operator_decision_requested is not None:
+        if self.status != HUMAN_HANDOFF and self.operator_decision_requested is not None:
             raise_violations(
                 [
                     ContractViolation(
-                        "UNEXPECTED_HANDOFF_DECISION_REQUEST",
+                        UNEXPECTED_HANDOFF_DECISION_REQUEST,
                         loc,
                         "only a human handoff may request an operator decision",
                     )
@@ -136,11 +148,10 @@ class TerminalOutcome(_FrozenOutputModel):
         return self
 
 
-class StructuredOutput(_FrozenOutputModel):
-    """Shared B1–B4 output. Structural validity is not semantic support (ADR 0007 §3)."""
+class StructuredOutput(_ReadOnlyReply):
+    """Shared B1–B4 output. Structural validity is not semantic support."""
 
-    schema_id: Literal["structured_output"]
-    schema_version: Literal["1.0.0"]
+    schema_id: Literal[OutputKind.REPORT]
     run_id: StableId
     incident_id: StableId
     state_version: StateVersion | None
@@ -149,17 +160,17 @@ class StructuredOutput(_FrozenOutputModel):
     proposed_actions: tuple[ProposedAction, ...]
     unresolved_conflicts: tuple[UnresolvedConflict, ...]
     mandatory_missing_information: tuple[MandatoryMissingInformation, ...]
-    terminal: TerminalOutcome
+    outcome: ReplyOutcome
 
     @model_validator(mode="after")
-    def _check_decision_and_terminal(self) -> Self:
+    def _check_decision_and_outcome(self) -> Self:
         violations: list[ContractViolation] = []
-        if self.terminal.status != DECISION_TERMINAL_STATUS[self.recommended_decision]:
+        if self.outcome.status != STATUS_FOR_RECOMMENDED_DECISION[self.recommended_decision]:
             violations.append(
                 ContractViolation(
-                    "DECISION_TERMINAL_MISMATCH",
-                    ("terminal", "status"),
-                    "terminal status must match the recommended decision",
+                    DECISION_OUTCOME_MISMATCH,
+                    ("outcome", "status"),
+                    "reply status must match the recommended decision",
                 )
             )
         if self.recommended_decision == "recommend_action":
@@ -169,7 +180,7 @@ class StructuredOutput(_FrozenOutputModel):
         ):
             violations.append(
                 ContractViolation(
-                    "MISSING_MANDATORY_INFORMATION",
+                    MISSING_MANDATORY_INFORMATION,
                     ("mandatory_missing_information",),
                     "an information-required outcome must name the missing information",
                 )
@@ -193,12 +204,12 @@ class StructuredOutput(_FrozenOutputModel):
         if not self.proposed_actions:
             violations.append(
                 ContractViolation(
-                    "MISSING_PROPOSED_ACTION",
+                    MISSING_PROPOSED_ACTION,
                     ("proposed_actions",),
                     "a final recommendation requires at least one proposed action",
                 )
             )
-        # SDP v1.1 §4.9 rule 7: finishing requires that no mandatory missing information
+        # Finishing requires that no mandatory missing information
         # and no conflict remains; otherwise the outcome is a request or a handoff.
         if self.mandatory_missing_information:
             violations.append(
@@ -254,7 +265,7 @@ def _duplicate_ids(
         if identifier in seen:
             violations.append(
                 ContractViolation(
-                    "DUPLICATE_COMPONENT_ID",
+                    DUPLICATE_COMPONENT_ID,
                     (*location, index, field_name),
                     f"{field_name} {identifier!r} is already used in this collection",
                 )

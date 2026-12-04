@@ -1,0 +1,609 @@
+{
+  "schema_id": "digital_twin_questions",
+  "question_set_id": "campus_map_questions",
+  "map_sha256": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732",
+  "review_status": "waiting_for_review",
+  "cases": [
+    {
+      "case_id": "sensor-location",
+      "query": {
+        "query_id": "sensor-location",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "location",
+        "target_entity_id": "sd-201",
+        "relation_types": [
+          "contains",
+          "located_in"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "bldg-a",
+          "bldg-a.fl-2",
+          "bldg-a.fl-2.rm-201",
+          "sd-201"
+        ],
+        "relation_ids": [
+          "contains-floor-2",
+          "contains-room-201",
+          "located-sd-201"
+        ],
+        "resolution_status": "resolved",
+        "issue_codes": [],
+        "location": {
+          "status": "resolved",
+          "entity_id": "bldg-a.fl-2.rm-201"
+        }
+      }
+    },
+    {
+      "case_id": "room-parents",
+      "query": {
+        "query_id": "room-parents",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "parents",
+        "target_entity_id": "bldg-a.fl-3.rm-301",
+        "relation_types": [
+          "contains"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "bldg-a",
+          "bldg-a.fl-3",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "relation_ids": [
+          "contains-floor-3",
+          "contains-room-301"
+        ],
+        "resolution_status": "resolved",
+        "issue_codes": [],
+        "location": {
+          "status": "not_requested"
+        }
+      }
+    },
+    {
+      "case_id": "ahu-dependencies",
+      "query": {
+        "query_id": "ahu-dependencies",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "dependencies",
+        "target_entity_id": "bldg-a.fl-3.ahu-3",
+        "relation_types": [
+          "depends_on"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "bldg-a.fl-3.ahu-3",
+          "power-panel-3",
+          "ups-3"
+        ],
+        "relation_ids": [
+          "depends-ahu-power",
+          "depends-power-ups"
+        ],
+        "resolution_status": "resolved",
+        "issue_codes": [],
+        "location": {
+          "status": "not_requested"
+        }
+      }
+    },
+    {
+      "case_id": "controller-connection",
+      "query": {
+        "query_id": "controller-connection",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "relations",
+        "target_entity_id": "ahu-3-controller",
+        "relation_types": [
+          "connected_to"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 1,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "ahu-3-airflow-sensor",
+          "ahu-3-controller"
+        ],
+        "relation_ids": [
+          "connected-controller-sensor"
+        ],
+        "resolution_status": "resolved",
+        "issue_codes": [],
+        "location": {
+          "status": "not_requested"
+        }
+      }
+    },
+    {
+      "case_id": "out-of-scope-building",
+      "query": {
+        "query_id": "out-of-scope-building",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "location",
+        "target_entity_id": "bldg-b.fl-1.lobby",
+        "relation_types": [
+          "contains",
+          "located_in"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [],
+        "relation_ids": [],
+        "resolution_status": "unresolved",
+        "issue_codes": [
+          "MISSING_TARGET"
+        ],
+        "location": {
+          "status": "unresolved"
+        }
+      }
+    },
+    {
+      "case_id": "unlocated-sensor",
+      "query": {
+        "query_id": "unlocated-sensor",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "location",
+        "target_entity_id": "sensor_without_location",
+        "relation_types": [
+          "contains",
+          "located_in"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "sensor_without_location"
+        ],
+        "relation_ids": [],
+        "resolution_status": "unresolved",
+        "issue_codes": [
+          "MISSING_LOCATION"
+        ],
+        "location": {
+          "status": "unresolved"
+        }
+      }
+    },
+    {
+      "case_id": "ambiguous-sensor",
+      "query": {
+        "query_id": "ambiguous-sensor",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "location",
+        "target_entity_id": "sensor_with_two_locations",
+        "relation_types": [
+          "contains",
+          "located_in"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "bldg-a",
+          "bldg-a.fl-2",
+          "bldg-a.fl-2.rm-201",
+          "bldg-a.fl-3",
+          "bldg-a.fl-3.rm-301",
+          "sensor_with_two_locations"
+        ],
+        "relation_ids": [
+          "contains-floor-2",
+          "contains-floor-3",
+          "contains-room-201",
+          "contains-room-301",
+          "located-ambiguous-second",
+          "located-sensor_with_two_locations"
+        ],
+        "resolution_status": "ambiguous",
+        "issue_codes": [
+          "AMBIGUOUS_LOCATION"
+        ],
+        "location": {
+          "status": "ambiguous"
+        }
+      }
+    },
+    {
+      "case_id": "stale-location",
+      "query": {
+        "query_id": "stale-location",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "location",
+        "target_entity_id": "sd-201",
+        "relation_types": [
+          "contains",
+          "located_in"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:02:00.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "bldg-a",
+          "bldg-a.fl-2",
+          "bldg-a.fl-2.rm-201",
+          "sd-201"
+        ],
+        "relation_ids": [
+          "contains-floor-2",
+          "contains-room-201",
+          "located-sd-201"
+        ],
+        "resolution_status": "stale",
+        "issue_codes": [
+          "STALE_SOURCE"
+        ],
+        "location": {
+          "status": "resolved",
+          "entity_id": "bldg-a.fl-2.rm-201"
+        }
+      }
+    },
+    {
+      "case_id": "unknown-maintenance",
+      "query": {
+        "query_id": "unknown-maintenance",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "relations",
+        "target_entity_id": "sd-201",
+        "relation_types": [
+          "connected_to"
+        ],
+        "selected_attribute_ids": [
+          "maintenance_state"
+        ],
+        "max_depth": 1,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "sd-201"
+        ],
+        "relation_ids": [],
+        "resolution_status": "unresolved",
+        "issue_codes": [
+          "UNKNOWN_ATTRIBUTE"
+        ],
+        "location": {
+          "status": "not_requested"
+        }
+      }
+    },
+    {
+      "case_id": "dependency_search_one_node",
+      "query": {
+        "query_id": "dependency_search_one_node",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "dependencies",
+        "target_entity_id": "bldg-a.fl-3.ahu-3",
+        "relation_types": [
+          "depends_on"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 1,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "relation_ids": [],
+        "resolution_status": "unresolved",
+        "issue_codes": [
+          "PARTIAL_RESULT"
+        ],
+        "location": {
+          "status": "not_requested"
+        }
+      }
+    },
+    {
+      "case_id": "shallow-location",
+      "query": {
+        "query_id": "shallow-location",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "location",
+        "target_entity_id": "sd-201",
+        "relation_types": [
+          "contains",
+          "located_in"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 1,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": true,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "bldg-a.fl-2.rm-201",
+          "sd-201"
+        ],
+        "relation_ids": [
+          "located-sd-201"
+        ],
+        "resolution_status": "unresolved",
+        "issue_codes": [
+          "DEPTH_INSUFFICIENT"
+        ],
+        "location": {
+          "status": "unresolved"
+        }
+      }
+    },
+    {
+      "case_id": "incomplete-scope",
+      "query": {
+        "query_id": "incomplete-scope",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "location",
+        "target_entity_id": "sd-201",
+        "relation_types": [
+          "contains",
+          "located_in"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": false,
+      "hidden_entity_ids": [],
+      "expected": {
+        "entity_ids": [
+          "bldg-a",
+          "bldg-a.fl-2",
+          "bldg-a.fl-2.rm-201",
+          "sd-201"
+        ],
+        "relation_ids": [
+          "contains-floor-2",
+          "contains-room-201",
+          "located-sd-201"
+        ],
+        "resolution_status": "unresolved",
+        "issue_codes": [
+          "SCOPE_INCOMPLETE"
+        ],
+        "location": {
+          "status": "unresolved"
+        }
+      }
+    },
+    {
+      "case_id": "scoped-dependencies",
+      "query": {
+        "query_id": "scoped-dependencies",
+        "map_ref": {
+          "map_id": "campus_map",
+          "map_revision": "campus_buildings",
+          "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "building_map"
+        },
+        "kind": "dependencies",
+        "target_entity_id": "bldg-a.fl-3.ahu-3",
+        "relation_types": [
+          "depends_on"
+        ],
+        "selected_attribute_ids": [],
+        "max_depth": 4,
+        "max_nodes": 100,
+        "as_of": "2026-10-25T00:00:01.000000Z",
+        "map_age_limit": {
+          "policy_id": "sample_reading_age",
+          "max_age_ms": 60000
+        }
+      },
+      "scope_complete": false,
+      "hidden_entity_ids": [
+        "ups-3"
+      ],
+      "expected": {
+        "entity_ids": [
+          "bldg-a.fl-3.ahu-3",
+          "power-panel-3"
+        ],
+        "relation_ids": [
+          "depends-ahu-power"
+        ],
+        "resolution_status": "unresolved",
+        "issue_codes": [
+          "SCOPE_INCOMPLETE"
+        ],
+        "location": {
+          "status": "not_requested"
+        }
+      }
+    }
+  ]
+}

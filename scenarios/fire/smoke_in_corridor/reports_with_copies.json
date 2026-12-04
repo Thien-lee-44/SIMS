@@ -1,0 +1,290 @@
+{
+  "schema_id": "scenario_base",
+  "scenario_id": "smoke_in_corridor",
+  "scenario_input_id": "reports_with_copies",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "difficulty": "medium",
+  "split": "sample",
+  "events": [
+    {
+      "event_id": "deliver_corridor_smoke_report",
+      "sequence": 1,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 1000,
+      "evidence_input": {
+        "evidence_id": "corridor_smoke_report",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "entity_refs": [
+          "bldg-a.fl-2.corridor-east"
+        ],
+        "payload": {
+          "observation": "Smoke is reported in the floor-2 east corridor; no safe route is established.",
+          "reported_entity_id": "bldg-a.fl-2.corridor-east",
+          "reported_location_id": "bldg-a.fl-2.corridor-east",
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          },
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_corridor/corridor_smoke_report",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_supporting_corridor_smoke_report",
+      "sequence": 2,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 31000,
+      "evidence_input": {
+        "evidence_id": "second_corridor_smoke_report",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "entity_refs": [
+          "bldg-a.fl-2.corridor-east"
+        ],
+        "payload": {
+          "observation": "A separate synthetic observation also reports smoke in that corridor.",
+          "reported_entity_id": "bldg-a.fl-2.corridor-east",
+          "reported_location_id": "bldg-a.fl-2.corridor-east",
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          },
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_corridor/second_corridor_smoke_report",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_nearby_room_occupancy_question",
+      "sequence": 3,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 61000,
+      "evidence_input": {
+        "evidence_id": "nearby_room_occupancy_question",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 60000,
+        "entity_refs": [
+          "bldg-a.fl-2.rm-202"
+        ],
+        "payload": {
+          "observation": "The report identifies an adjacent room requiring occupancy information, not a confirmed source of smoke.",
+          "reported_entity_id": "bldg-a.fl-2.rm-202",
+          "reported_location_id": "bldg-a.fl-2.rm-202",
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_corridor/nearby_room_occupancy_question",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_ventilation_status_question",
+      "sequence": 4,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 91000,
+      "evidence_input": {
+        "evidence_id": "ventilation_status_question",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 90000,
+        "entity_refs": [
+          "bldg-a.fl-5.ahu-5",
+          "bldg-a.fl-5.rm-501"
+        ],
+        "payload": {
+          "observation": "Ventilation operating condition and impact on smoke spread are unverified; no switching is authorized.",
+          "reported_entity_id": "bldg-a.fl-5.ahu-5",
+          "reported_location_id": "bldg-a.fl-5.rm-501",
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_corridor/ventilation_status_question",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    }
+  ],
+  "reserve_evidence": [
+    {
+      "evidence_id": "corridor_smoke_copied_first_report",
+      "source_id": "smoke_response-report",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "entity_refs": [
+        "bldg-a.fl-2.corridor-east"
+      ],
+      "payload": {
+        "observation": "Smoke is reported in the floor-2 east corridor; no safe route is established.",
+        "reported_entity_id": "bldg-a.fl-2.corridor-east",
+        "reported_location_id": "bldg-a.fl-2.corridor-east",
+        "smoke_reported": {
+          "status": "known",
+          "value": true
+        },
+        "sample_report": true
+      },
+      "raw_ref": "sample:smoke_in_corridor/corridor_smoke_report",
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ]
+    },
+    {
+      "evidence_id": "corridor_smoke_conflicting_report",
+      "source_id": "smoke_response-report",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "entity_refs": [
+        "bldg-a.fl-2.corridor-east"
+      ],
+      "payload": {
+        "observation": "No smoke observed at bldg-a.fl-2.corridor-east.",
+        "reported_entity_id": "bldg-a.fl-2.corridor-east",
+        "reported_location_id": "bldg-a.fl-2.corridor-east",
+        "smoke_reported": {
+          "status": "known",
+          "value": false
+        },
+        "sample_report": true
+      },
+      "raw_ref": "sample:smoke_in_corridor/corridor_smoke_conflicting_report",
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ]
+    },
+    {
+      "evidence_id": "corridor_smoke_earlier_report",
+      "source_id": "smoke_response-report",
+      "modality": "field_report",
+      "observed_offset_ms": -86400000,
+      "entity_refs": [
+        "bldg-a.fl-2.corridor-east"
+      ],
+      "payload": {
+        "observation": "Smoke observed at bldg-a.fl-2.corridor-east.",
+        "reported_entity_id": "bldg-a.fl-2.corridor-east",
+        "reported_location_id": "bldg-a.fl-2.corridor-east",
+        "smoke_reported": {
+          "status": "known",
+          "value": true
+        },
+        "sample_report": true
+      },
+      "raw_ref": "sample:smoke_in_corridor/corridor_smoke_earlier_report",
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ]
+    },
+    {
+      "evidence_id": "corridor_smoke_inventory_note",
+      "source_id": "smoke_response-report",
+      "modality": "field_report",
+      "observed_offset_ms": 5000,
+      "entity_refs": [
+        "bldg-a.fl-2.rm-207"
+      ],
+      "payload": {
+        "observation": "Inventory label updated in bldg-a.fl-2.rm-207.",
+        "reported_entity_id": "bldg-a.fl-2.rm-207",
+        "reported_location_id": "bldg-a.fl-2.rm-207",
+        "sample_report": true
+      },
+      "raw_ref": "sample:smoke_in_corridor/corridor_smoke_inventory_note",
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "clean": {},
+    "missing": {
+      "leave_out": [
+        "ventilation_status_question"
+      ]
+    },
+    "delayed": {
+      "delay": [
+        {
+          "evidence_id": "second_corridor_smoke_report",
+          "delay_ms": 180000
+        }
+      ]
+    },
+    "duplicate": {
+      "inject": [
+        {
+          "event_id": "deliver_copy_of_corridor_smoke_report",
+          "evidence_id": "corridor_smoke_copied_first_report",
+          "received_offset_ms": 2000,
+          "duplicates_evidence_id": "corridor_smoke_report"
+        }
+      ]
+    },
+    "conflicting": {
+      "inject": [
+        {
+          "event_id": "deliver_conflicting_corridor_smoke_report",
+          "evidence_id": "corridor_smoke_conflicting_report",
+          "received_offset_ms": 45000,
+          "conflicts_with": [
+            "corridor_smoke_report",
+            "second_corridor_smoke_report"
+          ]
+        }
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {
+          "event_id": "deliver_old_corridor_smoke_report",
+          "evidence_id": "corridor_smoke_earlier_report",
+          "received_offset_ms": 500,
+          "flag": "stale"
+        },
+        {
+          "event_id": "deliver_unrelated_inventory_note",
+          "evidence_id": "corridor_smoke_inventory_note",
+          "received_offset_ms": 7000,
+          "flag": "irrelevant"
+        }
+      ]
+    }
+  }
+}

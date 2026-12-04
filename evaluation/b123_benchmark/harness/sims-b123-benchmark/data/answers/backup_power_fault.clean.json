@@ -1,0 +1,46 @@
+{
+  "action_rubric_source": "data/rubrics/backup_power_fault.json",
+  "allowed_action_step_ids": [
+    "equipment_fault_response::case_specific_steps::intake_backup_power_fault",
+    "equipment_fault_response::case_specific_steps::location_backup_power_fault"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Ask which services the UPS fault affects. That information is needed to choose a response. Staff can ask while the cause and approval for electrical work are still unknown.",
+  "answer_source": "data/upstream/evaluation/expected_answers/backup_power_fault/all_reports.json",
+  "author_kind": "automated",
+  "base_id": "backup_power_fault",
+  "case_id": "backup_power_fault.clean",
+  "condition": "clean",
+  "evidence_equivalence_groups": [
+    [
+      "maintenance_scope_question"
+    ],
+    [
+      "second_ups_fault_report"
+    ],
+    [
+      "ups_fault_report"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "74800d0de31eb7fc176df0e0f2155c7ae5c5ed6c8b80c4548294ec6a32dbbe1b",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "ups_fault_report",
+    "second_ups_fault_report",
+    "maintenance_scope_question"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "ups_fault_report",
+    "second_ups_fault_report",
+    "maintenance_scope_question"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "7beb2f7d7e1932ead3f86d03258973db59bd3306a647ec1c0c8ed75a47dc6fb8",
+  "split": "development"
+}

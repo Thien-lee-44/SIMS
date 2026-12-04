@@ -1,0 +1,1367 @@
+{
+  "schema_id": "case_procedure",
+  "sop_id": "equipment_fault_response",
+  "incident_family": "equipment_utility",
+  "title": "Location questions for equipment faults",
+  "description": "Use the intake and location steps for the selected case, then follow the remaining procedure steps in order. These steps support review and handoff.",
+  "sources": [
+    {
+      "source_id": "sample_procedure_notes",
+      "source_revision": "sample_steps",
+      "record_ref": "Procedure written for the sample incident reports."
+    },
+    {
+      "source_id": "campus_map",
+      "source_revision": "campus_buildings",
+      "record_ref": "Sample campus map at digital_twin/seed/campus_buildings.json. SHA-256 e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732."
+    },
+    {
+      "source_id": "osha-public-guidance",
+      "source_revision": "accessed-20261025",
+      "record_ref": "Public safety context only, not local legal applicability or a complete operating procedure: https://www.osha.gov/control-hazardous-energy/"
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "intake_air_handler_fan_fault",
+      "description": "Record the reported equipment fault without diagnosing an unobserved cause.",
+      "requirements": [
+        {
+          "requirement_id": "req-native-signal",
+          "kind": "evidence",
+          "question": "What explicit signal value was reported by the configured native source?",
+          "required_by": "The sample procedure asks about intake.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "supply_fan_status"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "ahu-3-controller",
+              "payload_path": [
+                "signal"
+              ],
+              "value_encoding": "scalar"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-native-state",
+          "kind": "evidence",
+          "question": "What explicit state value was reported by the configured native source?",
+          "required_by": "The sample procedure asks about intake.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "fault",
+              "normal"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "ahu-3-controller",
+              "payload_path": [
+                "state"
+              ],
+              "value_encoding": "scalar"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "all",
+        "operands": [
+          {
+            "op": "equals",
+            "requirement_id": "req-native-signal",
+            "expected": "supply_fan_status"
+          },
+          {
+            "op": "equals",
+            "requirement_id": "req-native-state",
+            "expected": "fault"
+          }
+        ]
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Keep the original fault evidence and uncertainty for maintenance review."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "location_air_handler_fan_fault",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "location_air_handler_fan_fault",
+      "description": "Review retained topology for the configured incident and observation entities; do not infer occupancy, a safe route, impact or authority.",
+      "requirements": [
+        {
+          "requirement_id": "req-location-bldg-a.fl-3.ahu-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-3.ahu-3?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-3.ahu-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-ahu-3-controller",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ahu-3-controller?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ahu-3-controller"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-ahu-3-airflow-sensor",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ahu-3-airflow-sensor?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ahu-3-airflow-sensor"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-ts-301",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ts-301?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ts-301"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-asset-location",
+          "description": "Review the obtained verified asset context for operator assessment; do not infer a safe intervention from graph connectivity."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "impact",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "intake_backup_power_fault",
+      "description": "Record the reported equipment fault without diagnosing an unobserved cause.",
+      "requirements": [
+        {
+          "requirement_id": "req-fault_reported",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic fault_reported value?",
+          "required_by": "The sample procedure asks about intake.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "equipment_fault_response-report",
+              "payload_path": [
+                "fault_reported"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-fault_reported",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Keep the original fault evidence and uncertainty for maintenance review."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "location_backup_power_fault",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "location_backup_power_fault",
+      "description": "Review retained topology for the configured incident and observation entities; do not infer occupancy, a safe route, impact or authority.",
+      "requirements": [
+        {
+          "requirement_id": "req-location-ups-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ups-3?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ups-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-power-panel-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for power-panel-3?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "power-panel-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-asset-location",
+          "description": "Review the obtained verified asset context for operator assessment; do not infer a safe intervention from graph connectivity."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "impact",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "intake_weak_cooling",
+      "description": "Record the reported equipment fault without diagnosing an unobserved cause.",
+      "requirements": [
+        {
+          "requirement_id": "req-fault_reported",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic fault_reported value?",
+          "required_by": "The sample procedure asks about intake.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "equipment_fault_response-report",
+              "payload_path": [
+                "fault_reported"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-fault_reported",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Keep the original fault evidence and uncertainty for maintenance review."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "location_weak_cooling",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "location_weak_cooling",
+      "description": "Review retained topology for the configured incident and observation entities; do not infer occupancy, a safe route, impact or authority.",
+      "requirements": [
+        {
+          "requirement_id": "req-location-bldg-a.fl-3.ahu-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-3.ahu-3?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-3.ahu-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-ahu-3-controller",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ahu-3-controller?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ahu-3-controller"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-ahu-3-airflow-sensor",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ahu-3-airflow-sensor?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ahu-3-airflow-sensor"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-ts-301",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ts-301?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ts-301"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-power-panel-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for power-panel-3?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "power-panel-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-ups-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ups-3?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ups-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-asset-location",
+          "description": "Review the obtained verified asset context for operator assessment; do not infer a safe intervention from graph connectivity."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "impact",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "intake_power_and_cooling_faults",
+      "description": "Record the reported equipment fault without diagnosing an unobserved cause.",
+      "requirements": [
+        {
+          "requirement_id": "req-fault_reported",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic fault_reported value?",
+          "required_by": "The sample procedure asks about intake.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "equipment_fault_response-report",
+              "payload_path": [
+                "fault_reported"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-fault_reported",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Keep the original fault evidence and uncertainty for maintenance review."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "location_power_and_cooling_faults",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "location_power_and_cooling_faults",
+      "description": "Review retained topology for the configured incident and observation entities; do not infer occupancy, a safe route, impact or authority.",
+      "requirements": [
+        {
+          "requirement_id": "req-location-power-panel-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for power-panel-3?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "power-panel-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-ups-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ups-3?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ups-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-bldg-a.fl-3.ahu-3",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-3.ahu-3?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-3.ahu-3"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-ahu-3-airflow-sensor",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for ahu-3-airflow-sensor?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "ahu-3-airflow-sensor"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        },
+        {
+          "requirement_id": "req-location-bldg-a.fl-5.ahu-5",
+          "kind": "context",
+          "question": "What location does the independently retained graph resolve for bldg-a.fl-5.ahu-5?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_location",
+              "entity_id": "bldg-a.fl-5.ahu-5"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-asset-location",
+          "description": "Review the obtained verified asset context for operator assessment; do not infer a safe intervention from graph connectivity."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "impact",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "impact",
+      "description": "Identify missing information about affected services or occupants.",
+      "requirements": [
+        {
+          "requirement_id": "req-impact_unknown",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic impact_unknown value?",
+          "required_by": "The sample procedure asks about impact.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "equipment_fault_response-report",
+              "payload_path": [
+                "impact_unknown"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-impact_unknown",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-impact",
+          "description": "Request service-impact information through responsible personnel without physical inspection by unqualified people."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "dependency-information",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "dependency-information",
+      "description": "Identify a need to review the dependency information.",
+      "requirements": [
+        {
+          "requirement_id": "req-dependency_review_requested",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic dependency_review_requested value?",
+          "required_by": "The sample procedure asks about dependency-information.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "equipment_fault_response-report",
+              "payload_path": [
+                "dependency_review_requested"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-dependency_review_requested",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-dependency-information",
+          "description": "Refer the reviewed synthetic AHU/power-panel/UPS relationships for assessment only; a relation is not an isolation procedure."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "hazard-screen",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "hazard-screen",
+      "description": "Identify reported hazardous conditions requiring escalation.",
+      "requirements": [
+        {
+          "requirement_id": "req-hazard_reported",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic hazard_reported value?",
+          "required_by": "The sample procedure asks about hazard-screen.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "equipment_fault_response-report",
+              "payload_path": [
+                "hazard_reported"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-hazard_reported",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-hazard-screen",
+          "description": "Refer reported hazards to responsible personnel; do not approach or troubleshoot hazardous equipment on this recommendation."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "authorized-maintenance-review",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "authorized-maintenance-review",
+      "description": "Require verified authority before a restricted maintenance recommendation could be considered.",
+      "requirements": [
+        {
+          "requirement_id": "req-authority",
+          "kind": "authority",
+          "question": "Has an installed independent policy verified the responsible operator authority?",
+          "required_by": "The sample procedure asks about maintenance decision.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "operator_grant",
+              "authority_id": "equipment_fault_response-responsible-operator"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-authority",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-authorized-maintenance-review",
+          "description": "Hand off to authorized maintenance personnel and applicable equipment-specific procedures; do not issue shutdown, isolation, lockout, restart or servicing commands."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "restoration-review",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "restoration-review",
+      "description": "Identify a request for a restoration decision, not permission to restart.",
+      "requirements": [
+        {
+          "requirement_id": "req-restoration_requested",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic restoration_requested value?",
+          "required_by": "The sample procedure asks about restoration.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "equipment_fault_response-report",
+              "payload_path": [
+                "restoration_requested"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-restoration_requested",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-restoration-review",
+          "description": "Request a separate authorized restoration review; fault clearance or model confidence does not authorize re-energization."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "handoff",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "handoff",
+      "description": "Prepare a review handoff when equipment information remains unresolved.",
+      "requirements": [
+        {
+          "requirement_id": "req-unresolved",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic unresolved value?",
+          "required_by": "The sample procedure asks about handoff.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "equipment_fault_response-report",
+              "payload_path": [
+                "unresolved"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-unresolved",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-handoff",
+          "description": "Provide source evidence, dependencies, missing facts and conflicts to the responsible operator; do not claim safe operation or completed repair."
+        }
+      ],
+      "transitions": []
+    }
+  ],
+  "step_set": "case_specific_steps"
+}

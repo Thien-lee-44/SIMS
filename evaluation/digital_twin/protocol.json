@@ -1,0 +1,50 @@
+{
+  "methods": [
+    "dt_off",
+    "flat_json",
+    "text_rag",
+    "sql",
+    "sparql",
+    "typed_dt"
+  ],
+  "repeats": 1,
+  "order_seed": 610124,
+  "limits": {
+    "max_model_calls": 10,
+    "max_tool_calls": 8,
+    "max_sensor_reads": 4,
+    "max_prompt_chars": 2500000,
+    "episode_wall_seconds": 300,
+    "stop_after_consecutive_api_errors": 3,
+    "estimated_cost_limit_usd": null
+  },
+  "generation": {
+    "max_tokens": 4096
+  },
+  "context": {
+    "max_age_seconds": 3600,
+    "max_nodes": 4000,
+    "max_rows": 1000,
+    "max_depth": 8,
+    "query_timeout_seconds": 120,
+    "rag_top_k": 12
+  },
+  "stats": {
+    "bootstrap_samples": 2000,
+    "bootstrap_seed": 6101
+  },
+  "pricing": null,
+  "selection": {
+    "path": "configs/selection.json",
+    "sha256": "89fcf3d6c8c945e16d37490158941289eb451426d0866ce558f0d2e0baa99977",
+    "set": "all"
+  },
+  "readiness": {
+    "require_calibration": false,
+    "reason": "One pass over the supplied case plan after input, context and provider-format checks; no outcome-based selection."
+  },
+  "input_checks": {
+    "path": "configs/input_checks.json",
+    "sha256": "bf7d230f1b15c72dcd577158fd06e80b076332884dd4e0da593abd7a674c0689"
+  }
+}

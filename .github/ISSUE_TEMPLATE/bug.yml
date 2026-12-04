@@ -1,0 +1,34 @@
+name: Bug report
+description: Describe a product or experiment problem others can repeat
+title: "[BUG] "
+labels: []
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How serious is the problem?
+      options: [P0, P1, P2, P3]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see the problem
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: input
+    id: trace
+    attributes:
+      label: Incident / run / trace / state version

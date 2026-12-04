@@ -1,4 +1,4 @@
-"""Opt-in actual inference tracing; legacy dispatch remains unchanged (ADR 0015)."""
+"""Record model calls when tracing is enabled."""
 
 import asyncio
 from collections.abc import Callable
@@ -7,16 +7,35 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from incident_platform.inference.model import InferenceLimits, InferenceRequest, InferenceResult
+from incident_platform.inference.model import (
+    CALL_COMPLETED,
+    CALL_PROVIDER_ERROR,
+    INFERENCE_REQUEST_INVALID,
+    InferenceLimits,
+    InferenceRequest,
+    InferenceResult,
+)
 from incident_platform.inference.port import CallRecorder, InferenceAdapter, InferencePort
 from incident_platform.tracing._checked import checked_model
-from incident_platform.tracing.errors import TraceValidationError
+from incident_platform.tracing.errors import (
+    ACTION_CANCELLED_CODE,
+    OPERATION_ERROR,
+    TRACE_CALL_MISMATCH,
+    TRACE_SCOPE_MISMATCH,
+    TraceValidationError,
+)
 from incident_platform.tracing.model import (
+    TRACE_ACTION_CANCELLED,
+    TRACE_ACTION_ERROR,
+    TRACE_ACTION_REJECTED,
+    TRACE_ACTION_SUCCEEDED,
+    TRACE_CANCELLED_REASON,
+    TRACE_REJECTED_REASON,
+    ActionIssue,
     Actor,
     AgentActor,
     AvailableInput,
     AvailableRequest,
-    Diagnostic,
     ExecutionBasis,
     InferenceObservation,
     InputAvailability,
@@ -48,7 +67,7 @@ class InferenceTraceScope(BaseModel):
 class _Observation:
     status: str
     result: LlmResult
-    diagnostics: tuple[Diagnostic, ...]
+    issues: tuple[ActionIssue, ...]
 
 
 def _request_observation(
@@ -63,14 +82,14 @@ def _request_observation(
                 "call_id": request.call_id,
                 "model": request.model,
                 "prompt": request.prompt,
-                "settings_version": request.settings.settings_version,
+                "settings_id": request.settings.settings_id,
                 "input": reference.reference,
                 "allowed_tools": request.allowed_tools,
             },
         )
-    if reference.reason != "not-retained":
-        raise TraceValidationError("TRACE_RECONCILIATION_MISMATCH", ("input",))
-    return UnavailableRequest(status="unavailable", reason="not-retained")
+    if reference.reason != "not_saved":
+        raise TraceValidationError(TRACE_CALL_MISMATCH, ("input",))
+    return UnavailableRequest(status="unavailable", reason="not_saved")
 
 
 def _observation(
@@ -84,7 +103,7 @@ def _observation(
         request.context,
         request.model,
     ):
-        raise TraceValidationError("TRACE_RECONCILIATION_MISMATCH")
+        raise TraceValidationError(TRACE_CALL_MISMATCH)
     inference = checked_model(
         InferenceObservation,
         {
@@ -98,13 +117,13 @@ def _observation(
             "error_code": checked.error.code if checked.error else None,
         },
     )
-    diagnostics = (
+    issues = (
         ()
         if checked.error is None
-        else (Diagnostic(code=checked.error.code, location=(), exception_kind=None),)
+        else (ActionIssue(code=checked.error.code, location=(), exception_kind=None),)
     )
     return _Observation(
-        status={"completed": "succeeded", "provider_error": "error"}.get(
+        status={CALL_COMPLETED: TRACE_ACTION_SUCCEEDED, CALL_PROVIDER_ERROR: TRACE_ACTION_ERROR}.get(
             checked.status,
             checked.status,
         ),
@@ -114,12 +133,12 @@ def _observation(
             inference=inference,
             request_observation=observation,
         ),
-        diagnostics=diagnostics,
+        issues=issues,
     )
 
 
 class _InvocationRecorder:
-    """Capture before forwarding; downstream mutation/failure cannot alter the observation."""
+    """Record the result before forwarding it to another handler."""
 
     def __init__(
         self,
@@ -138,16 +157,17 @@ class _InvocationRecorder:
     def record(self, result: InferenceResult) -> None:
         try:
             if self.observed is not None or self.failure is not None:
-                raise TraceValidationError("TRACE_RECONCILIATION_MISMATCH")
+                raise TraceValidationError(TRACE_CALL_MISMATCH)
             self.observed = _observation(result, self._request, self._request_observation)
             if self._downstream is not None:
                 self._downstream.record(result)
-        except (Exception, asyncio.CancelledError) as exc:  # noqa: BLE001 - re-raised by invoke
+        # Save the recorder error so the model call can raise it.
+        except (Exception, asyncio.CancelledError) as exc:  # noqa: BLE001
             self.failure = exc
 
 
 class TracedInferencePort:
-    """Composes a fresh legacy port/recorder per invocation; no shared call-result buffer."""
+    """Start each call with a separate model port and trace recorder."""
 
     def __init__(
         self,
@@ -185,7 +205,7 @@ class TracedInferencePort:
         if (context.run_id, context.trace_id, context.incident_id) != self._session.context_ids or (
             context.state_version != expected_version or context.role != expected_role
         ):
-            raise TraceValidationError("TRACE_SCOPE_MISMATCH")
+            raise TraceValidationError(TRACE_SCOPE_MISMATCH)
         return checked
 
     async def invoke(
@@ -202,11 +222,12 @@ class TracedInferencePort:
                 handle = self._begin(
                     scope, UnavailableRequest(status="unavailable", reason="invalid-request")
                 )
-            except (Exception, asyncio.CancelledError):  # noqa: BLE001 - original request error wins
+            # Report the model request error even if writing its trace fails.
+            except (Exception, asyncio.CancelledError):  # noqa: BLE001
                 original.add_note(_START_FAILURE)
                 raise original from None
             self._finish_original(
-                handle, original, "rejected", "rejected-before-result", "INVALID_REQUEST"
+                handle, original, TRACE_ACTION_REJECTED, TRACE_REJECTED_REASON, INFERENCE_REQUEST_INVALID
             )
             raise
         handle = self._begin(scope, observation)
@@ -230,7 +251,7 @@ class TracedInferencePort:
             raise recorder.failure
         if recorder.observed is None:
             # A broken port/recorder must never invent a successful observation.
-            raise TraceValidationError("TRACE_RECONCILIATION_MISMATCH")
+            raise TraceValidationError(TRACE_CALL_MISMATCH)
         self._finish_observed(handle, recorder.observed)
         return result
 
@@ -245,7 +266,7 @@ class TracedInferencePort:
 
     def _finish_observed(self, handle: ActionHandle, observed: _Observation) -> None:
         self._session.finish(
-            handle, status=observed.status, result=observed.result, diagnostics=observed.diagnostics
+            handle, status=observed.status, result=observed.result, issues=observed.issues
         )
 
     def _finish_observed_or_original(
@@ -257,16 +278,17 @@ class TracedInferencePort:
         if recorder.observed is not None:
             try:
                 self._finish_observed(handle, recorder.observed)
-            except (Exception, asyncio.CancelledError):  # noqa: BLE001 - original error wins
+            # Report the model request error even if writing its trace fails.
+            except (Exception, asyncio.CancelledError):  # noqa: BLE001
                 original.add_note(_FINISH_FAILURE)
         elif recorder.failure is not None:
             # Actual result metadata was invalid: leave the start open instead of
-            # replacing it with an apparently reconciled generic ending.
+            # replacing it with a finish record whose result is unknown.
             original.add_note(_FINISH_FAILURE)
         elif isinstance(original, asyncio.CancelledError):
-            self._finish_original(handle, original, "cancelled", "cancelled", "CANCELLED")
+            self._finish_original(handle, original, TRACE_ACTION_CANCELLED, TRACE_CANCELLED_REASON, ACTION_CANCELLED_CODE)
         else:
-            self._finish_original(handle, original, "error", "operation-error", "OPERATION_ERROR")
+            self._finish_original(handle, original, "error", "operation-error", OPERATION_ERROR)
 
     def _finish_original(
         self,
@@ -281,7 +303,8 @@ class TracedInferencePort:
                 handle,
                 status=status,
                 result={"kind": "llm_call", "observation": "unavailable", "reason": reason},
-                diagnostics=({"code": code, "location": (), "exception_kind": None},),
+                issues=({"code": code, "location": (), "exception_kind": None},),
             )
-        except (Exception, asyncio.CancelledError):  # noqa: BLE001 - original error wins
+        # Report the model request error even if writing its trace fails.
+        except (Exception, asyncio.CancelledError):  # noqa: BLE001
             original.add_note(_FINISH_FAILURE)

@@ -1,0 +1,147 @@
+{
+  "difficulty": "medium",
+  "events": [
+    {
+      "event_id": "deliver_corridor_smoke_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.corridor-east"
+        ],
+        "evidence_id": "corridor_smoke_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "Smoke is reported in the floor-2 east corridor; no safe route is established.",
+          "reported_entity_id": "bldg-a.fl-2.corridor-east",
+          "reported_location_id": "bldg-a.fl-2.corridor-east",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_in_corridor/corridor_smoke_report",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 1000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_supporting_corridor_smoke_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.corridor-east"
+        ],
+        "evidence_id": "second_corridor_smoke_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "A separate synthetic observation also reports smoke in that corridor.",
+          "reported_entity_id": "bldg-a.fl-2.corridor-east",
+          "reported_location_id": "bldg-a.fl-2.corridor-east",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_in_corridor/second_corridor_smoke_report",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 31000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_nearby_room_occupancy_question",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-202"
+        ],
+        "evidence_id": "nearby_room_occupancy_question",
+        "modality": "field_report",
+        "observed_offset_ms": 60000,
+        "payload": {
+          "observation": "The report identifies an adjacent room requiring occupancy information, not a confirmed source of smoke.",
+          "reported_entity_id": "bldg-a.fl-2.rm-202",
+          "reported_location_id": "bldg-a.fl-2.rm-202",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_in_corridor/nearby_room_occupancy_question",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 61000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_ventilation_status_question",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-5.ahu-5",
+          "bldg-a.fl-5.rm-501"
+        ],
+        "evidence_id": "ventilation_status_question",
+        "modality": "field_report",
+        "observed_offset_ms": 90000,
+        "payload": {
+          "observation": "Ventilation operating condition and impact on smoke spread are unverified; no switching is authorized.",
+          "reported_entity_id": "bldg-a.fl-5.ahu-5",
+          "reported_location_id": "bldg-a.fl-5.rm-501",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_in_corridor/ventilation_status_question",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 91000,
+      "sequence": 4
+    }
+  ],
+  "evidence_variant": "clean",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "scenario_id": "smoke_in_corridor",
+  "scenario_input_id": "reports_with_copies",
+  "scenario_instance_id": "smoke_in_corridor.clean",
+  "schema_id": "scenario_definition",
+  "split": "sample"
+}

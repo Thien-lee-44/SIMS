@@ -1,0 +1,199 @@
+{
+  "profile": {
+    "path": "run_data/source_profiles/case_source_settings.json",
+    "sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+  },
+  "fixed_role_case": "smoke_in_room",
+  "comparison_cases": [
+    {
+      "scenario_id": "smoke_in_corridor",
+      "evidence_variant": "clean",
+      "standard": true,
+      "b4_check": true
+    },
+    {
+      "scenario_id": "smoke_in_several_areas",
+      "evidence_variant": "clean",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_near_power_panel",
+      "evidence_variant": "clean",
+      "standard": true,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "air_handler_fan_fault",
+      "evidence_variant": "clean",
+      "standard": true,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "weak_cooling",
+      "evidence_variant": "clean",
+      "standard": true,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_in_several_areas",
+      "evidence_variant": "delayed",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_near_power_panel",
+      "evidence_variant": "delayed",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "weak_cooling",
+      "evidence_variant": "delayed",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "power_and_cooling_faults",
+      "evidence_variant": "delayed",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "backup_power_fault",
+      "evidence_variant": "delayed",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_near_power_panel",
+      "evidence_variant": "duplicate",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_in_room",
+      "evidence_variant": "duplicate",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_in_corridor",
+      "evidence_variant": "duplicate",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "air_handler_fan_fault",
+      "evidence_variant": "duplicate",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "weak_cooling",
+      "evidence_variant": "duplicate",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_in_corridor",
+      "evidence_variant": "stale_irrelevant",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_in_several_areas",
+      "evidence_variant": "stale_irrelevant",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "weak_cooling",
+      "evidence_variant": "stale_irrelevant",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "power_and_cooling_faults",
+      "evidence_variant": "stale_irrelevant",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "backup_power_fault",
+      "evidence_variant": "stale_irrelevant",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_in_several_areas",
+      "evidence_variant": "missing",
+      "standard": true,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_near_power_panel",
+      "evidence_variant": "missing",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_in_room",
+      "evidence_variant": "missing",
+      "standard": true,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "backup_power_fault",
+      "evidence_variant": "missing",
+      "standard": true,
+      "b4_check": true
+    },
+    {
+      "scenario_id": "air_handler_fan_fault",
+      "evidence_variant": "missing",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_in_room",
+      "evidence_variant": "conflicting",
+      "standard": true,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "smoke_in_corridor",
+      "evidence_variant": "conflicting",
+      "standard": false,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "power_and_cooling_faults",
+      "evidence_variant": "conflicting",
+      "standard": true,
+      "b4_check": true
+    },
+    {
+      "scenario_id": "backup_power_fault",
+      "evidence_variant": "conflicting",
+      "standard": true,
+      "b4_check": false
+    },
+    {
+      "scenario_id": "air_handler_fan_fault",
+      "evidence_variant": "conflicting",
+      "standard": false,
+      "b4_check": false
+    }
+  ],
+  "model_tool_cases": [
+    {
+      "scenario_id": "smoke_in_room",
+      "target_entity_id": "sd-201"
+    },
+    {
+      "scenario_id": "air_handler_fan_fault",
+      "target_entity_id": "ahu-3-controller"
+    }
+  ]
+}

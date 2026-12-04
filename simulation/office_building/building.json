@@ -1,0 +1,1315 @@
+{
+  "building_id": "simulation_office",
+  "design_revision": 2,
+  "units": {
+    "length": "m",
+    "temperature": "K",
+    "time": "s"
+  },
+  "axes": {
+    "horizontal_axes": [
+      "x",
+      "z"
+    ],
+    "vertical_axis": "y",
+    "origin_m": [0, 0, 0]
+  },
+  "outdoor_temperature_k": 303.15,
+  "floors": [
+    {
+      "entity_id": "ground_floor",
+      "level": 0,
+      "elevation_m": 0,
+      "height_m": 2.8,
+      "outline_xz_m": [
+        [0, 0],
+        [30, 0],
+        [30, 10],
+        [0, 10]
+      ],
+      "slab_depth_m": 0.2
+    },
+    {
+      "entity_id": "middle_floor",
+      "level": 1,
+      "elevation_m": 3.2,
+      "height_m": 2.8,
+      "outline_xz_m": [
+        [0, 0],
+        [30, 0],
+        [30, 10],
+        [0, 10]
+      ],
+      "slab_depth_m": 0.2
+    },
+    {
+      "entity_id": "top_floor",
+      "level": 2,
+      "elevation_m": 6.4,
+      "height_m": 2.8,
+      "outline_xz_m": [
+        [0, 0],
+        [30, 0],
+        [30, 10],
+        [0, 10]
+      ],
+      "slab_depth_m": 0.2
+    }
+  ],
+  "spaces": [
+    {
+      "entity_id": "ground_west_office",
+      "kind": "room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [0, 0],
+        [8, 0],
+        [8, 6],
+        [0, 6]
+      ],
+      "thermal": {
+        "volume_m3": 134.4,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    },
+    {
+      "entity_id": "ground_center_office",
+      "kind": "room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [8, 0],
+        [16, 0],
+        [16, 6],
+        [8, 6]
+      ],
+      "thermal": {
+        "volume_m3": 134.4,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    },
+    {
+      "entity_id": "ground_east_office",
+      "kind": "room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [16, 0],
+        [24, 0],
+        [24, 6],
+        [16, 6]
+      ],
+      "thermal": {
+        "volume_m3": 134.4,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    },
+    {
+      "entity_id": "ground_corridor",
+      "kind": "corridor",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [0, 6],
+        [24, 6],
+        [24, 10],
+        [0, 10]
+      ]
+    },
+    {
+      "entity_id": "ground_mechanical_room",
+      "kind": "mechanical_room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [24, 0],
+        [27, 0],
+        [27, 6],
+        [24, 6]
+      ]
+    },
+    {
+      "entity_id": "ground_stairwell",
+      "kind": "stairwell",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [27, 0],
+        [30, 0],
+        [30, 6],
+        [27, 6]
+      ]
+    },
+    {
+      "entity_id": "ground_elevator_shaft",
+      "kind": "elevator_shaft",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [24, 6],
+        [27, 6],
+        [27, 10],
+        [24, 10]
+      ]
+    },
+    {
+      "entity_id": "middle_west_office",
+      "kind": "room",
+      "floor_id": "middle_floor",
+      "outline_xz_m": [
+        [0, 0],
+        [8, 0],
+        [8, 6],
+        [0, 6]
+      ],
+      "thermal": {
+        "volume_m3": 134.4,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    },
+    {
+      "entity_id": "middle_center_office",
+      "kind": "room",
+      "floor_id": "middle_floor",
+      "outline_xz_m": [
+        [8, 0],
+        [16, 0],
+        [16, 6],
+        [8, 6]
+      ],
+      "thermal": {
+        "volume_m3": 134.4,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    },
+    {
+      "entity_id": "middle_east_office",
+      "kind": "room",
+      "floor_id": "middle_floor",
+      "outline_xz_m": [
+        [16, 0],
+        [24, 0],
+        [24, 6],
+        [16, 6]
+      ],
+      "thermal": {
+        "volume_m3": 134.4,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    },
+    {
+      "entity_id": "middle_corridor",
+      "kind": "corridor",
+      "floor_id": "middle_floor",
+      "outline_xz_m": [
+        [0, 6],
+        [24, 6],
+        [24, 10],
+        [0, 10]
+      ]
+    },
+    {
+      "entity_id": "middle_mechanical_room",
+      "kind": "mechanical_room",
+      "floor_id": "middle_floor",
+      "outline_xz_m": [
+        [24, 0],
+        [27, 0],
+        [27, 6],
+        [24, 6]
+      ]
+    },
+    {
+      "entity_id": "middle_stairwell",
+      "kind": "stairwell",
+      "floor_id": "middle_floor",
+      "outline_xz_m": [
+        [27, 0],
+        [30, 0],
+        [30, 6],
+        [27, 6]
+      ]
+    },
+    {
+      "entity_id": "middle_elevator_shaft",
+      "kind": "elevator_shaft",
+      "floor_id": "middle_floor",
+      "outline_xz_m": [
+        [24, 6],
+        [27, 6],
+        [27, 10],
+        [24, 10]
+      ]
+    },
+    {
+      "entity_id": "top_west_office",
+      "kind": "room",
+      "floor_id": "top_floor",
+      "outline_xz_m": [
+        [0, 0],
+        [8, 0],
+        [8, 6],
+        [0, 6]
+      ],
+      "thermal": {
+        "volume_m3": 134.4,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    },
+    {
+      "entity_id": "top_center_office",
+      "kind": "room",
+      "floor_id": "top_floor",
+      "outline_xz_m": [
+        [8, 0],
+        [16, 0],
+        [16, 6],
+        [8, 6]
+      ],
+      "thermal": {
+        "volume_m3": 134.4,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    },
+    {
+      "entity_id": "top_east_office",
+      "kind": "room",
+      "floor_id": "top_floor",
+      "outline_xz_m": [
+        [16, 0],
+        [24, 0],
+        [24, 6],
+        [16, 6]
+      ],
+      "thermal": {
+        "volume_m3": 134.4,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    },
+    {
+      "entity_id": "top_corridor",
+      "kind": "corridor",
+      "floor_id": "top_floor",
+      "outline_xz_m": [
+        [0, 6],
+        [24, 6],
+        [24, 10],
+        [0, 10]
+      ]
+    },
+    {
+      "entity_id": "top_mechanical_room",
+      "kind": "mechanical_room",
+      "floor_id": "top_floor",
+      "outline_xz_m": [
+        [24, 0],
+        [27, 0],
+        [27, 6],
+        [24, 6]
+      ]
+    },
+    {
+      "entity_id": "top_stairwell",
+      "kind": "stairwell",
+      "floor_id": "top_floor",
+      "outline_xz_m": [
+        [27, 0],
+        [30, 0],
+        [30, 6],
+        [27, 6]
+      ]
+    },
+    {
+      "entity_id": "top_elevator_shaft",
+      "kind": "elevator_shaft",
+      "floor_id": "top_floor",
+      "outline_xz_m": [
+        [24, 6],
+        [27, 6],
+        [27, 10],
+        [24, 10]
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "entity_id": "ground_west_office_door",
+      "kind": "door",
+      "space_id": "ground_west_office",
+      "position_xz_m": [4, 6],
+      "connected_space_ids": [
+        "ground_corridor"
+      ],
+      "placement": {
+        "size_m": [0.9, 2.12, 0.08],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      }
+    },
+    {
+      "entity_id": "ground_west_office_desk",
+      "kind": "desk",
+      "space_id": "ground_west_office",
+      "position_xz_m": [2.8, 2.6],
+      "placement": {
+        "size_m": [1.4, 0.76, 0.72],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "ground_center_office_door",
+      "kind": "door",
+      "space_id": "ground_center_office",
+      "position_xz_m": [12, 6],
+      "connected_space_ids": [
+        "ground_corridor"
+      ],
+      "placement": {
+        "size_m": [0.9, 2.12, 0.08],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      }
+    },
+    {
+      "entity_id": "ground_center_office_desk",
+      "kind": "desk",
+      "space_id": "ground_center_office",
+      "position_xz_m": [10.8, 2.6],
+      "placement": {
+        "size_m": [1.4, 0.76, 0.72],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "ground_east_office_door",
+      "kind": "door",
+      "space_id": "ground_east_office",
+      "position_xz_m": [20, 6],
+      "connected_space_ids": [
+        "ground_corridor"
+      ],
+      "placement": {
+        "size_m": [0.9, 2.12, 0.08],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      }
+    },
+    {
+      "entity_id": "ground_east_office_desk",
+      "kind": "desk",
+      "space_id": "ground_east_office",
+      "position_xz_m": [18.8, 2.6],
+      "placement": {
+        "size_m": [1.4, 0.76, 0.72],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "office_elevator",
+      "kind": "elevator",
+      "space_id": "ground_elevator_shaft",
+      "position_xz_m": [25.5, 8],
+      "connected_space_ids": [
+        "middle_elevator_shaft",
+        "top_elevator_shaft"
+      ],
+      "placement": {
+        "size_m": [1.7, 2.3, 1.85],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "office_stairs",
+      "kind": "stairs",
+      "space_id": "ground_stairwell",
+      "position_xz_m": [28.5, 3],
+      "connected_space_ids": [
+        "middle_stairwell",
+        "top_stairwell"
+      ],
+      "placement": {
+        "size_m": [1.6, 2.68, 4.9],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "office_exit",
+      "kind": "emergency_exit",
+      "space_id": "ground_corridor",
+      "position_xz_m": [0.05, 9],
+      "placement": {
+        "size_m": [0.95, 2.1, 0.1],
+        "bottom_m": 0,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "middle_west_office_door",
+      "kind": "door",
+      "space_id": "middle_west_office",
+      "position_xz_m": [4, 6],
+      "connected_space_ids": [
+        "middle_corridor"
+      ],
+      "placement": {
+        "size_m": [0.9, 2.12, 0.08],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      }
+    },
+    {
+      "entity_id": "middle_west_office_desk",
+      "kind": "desk",
+      "space_id": "middle_west_office",
+      "position_xz_m": [2.8, 2.6],
+      "placement": {
+        "size_m": [1.4, 0.76, 0.72],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "middle_center_office_door",
+      "kind": "door",
+      "space_id": "middle_center_office",
+      "position_xz_m": [12, 6],
+      "connected_space_ids": [
+        "middle_corridor"
+      ],
+      "placement": {
+        "size_m": [0.9, 2.12, 0.08],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      }
+    },
+    {
+      "entity_id": "middle_center_office_desk",
+      "kind": "desk",
+      "space_id": "middle_center_office",
+      "position_xz_m": [10.8, 2.6],
+      "placement": {
+        "size_m": [1.4, 0.76, 0.72],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "middle_east_office_door",
+      "kind": "door",
+      "space_id": "middle_east_office",
+      "position_xz_m": [20, 6],
+      "connected_space_ids": [
+        "middle_corridor"
+      ],
+      "placement": {
+        "size_m": [0.9, 2.12, 0.08],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      }
+    },
+    {
+      "entity_id": "middle_east_office_desk",
+      "kind": "desk",
+      "space_id": "middle_east_office",
+      "position_xz_m": [18.8, 2.6],
+      "placement": {
+        "size_m": [1.4, 0.76, 0.72],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "top_west_office_door",
+      "kind": "door",
+      "space_id": "top_west_office",
+      "position_xz_m": [4, 6],
+      "connected_space_ids": [
+        "top_corridor"
+      ],
+      "placement": {
+        "size_m": [0.9, 2.12, 0.08],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      }
+    },
+    {
+      "entity_id": "top_west_office_desk",
+      "kind": "desk",
+      "space_id": "top_west_office",
+      "position_xz_m": [2.8, 2.6],
+      "placement": {
+        "size_m": [1.4, 0.76, 0.72],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "top_center_office_door",
+      "kind": "door",
+      "space_id": "top_center_office",
+      "position_xz_m": [12, 6],
+      "connected_space_ids": [
+        "top_corridor"
+      ],
+      "placement": {
+        "size_m": [0.9, 2.12, 0.08],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      }
+    },
+    {
+      "entity_id": "top_center_office_desk",
+      "kind": "desk",
+      "space_id": "top_center_office",
+      "position_xz_m": [10.8, 2.6],
+      "placement": {
+        "size_m": [1.4, 0.76, 0.72],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "top_east_office_door",
+      "kind": "door",
+      "space_id": "top_east_office",
+      "position_xz_m": [20, 6],
+      "connected_space_ids": [
+        "top_corridor"
+      ],
+      "placement": {
+        "size_m": [0.9, 2.12, 0.08],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      }
+    },
+    {
+      "entity_id": "top_east_office_desk",
+      "kind": "desk",
+      "space_id": "top_east_office",
+      "position_xz_m": [18.8, 2.6],
+      "placement": {
+        "size_m": [1.4, 0.76, 0.72],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "ground_west_office_chair",
+      "kind": "chair",
+      "space_id": "ground_west_office",
+      "position_xz_m": [2.8, 1.8],
+      "placement": {
+        "size_m": [0.55, 0.9, 0.58],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "ground_center_office_chair",
+      "kind": "chair",
+      "space_id": "ground_center_office",
+      "position_xz_m": [10.8, 1.8],
+      "placement": {
+        "size_m": [0.55, 0.9, 0.58],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "ground_east_office_chair",
+      "kind": "chair",
+      "space_id": "ground_east_office",
+      "position_xz_m": [18.8, 1.8],
+      "placement": {
+        "size_m": [0.55, 0.9, 0.58],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "middle_west_office_chair",
+      "kind": "chair",
+      "space_id": "middle_west_office",
+      "position_xz_m": [2.8, 1.8],
+      "placement": {
+        "size_m": [0.55, 0.9, 0.58],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "middle_center_office_chair",
+      "kind": "chair",
+      "space_id": "middle_center_office",
+      "position_xz_m": [10.8, 1.8],
+      "placement": {
+        "size_m": [0.55, 0.9, 0.58],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "middle_east_office_chair",
+      "kind": "chair",
+      "space_id": "middle_east_office",
+      "position_xz_m": [18.8, 1.8],
+      "placement": {
+        "size_m": [0.55, 0.9, 0.58],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "top_west_office_chair",
+      "kind": "chair",
+      "space_id": "top_west_office",
+      "position_xz_m": [2.8, 1.8],
+      "placement": {
+        "size_m": [0.55, 0.9, 0.58],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "top_center_office_chair",
+      "kind": "chair",
+      "space_id": "top_center_office",
+      "position_xz_m": [10.8, 1.8],
+      "placement": {
+        "size_m": [0.55, 0.9, 0.58],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "top_east_office_chair",
+      "kind": "chair",
+      "space_id": "top_east_office",
+      "position_xz_m": [18.8, 1.8],
+      "placement": {
+        "size_m": [0.55, 0.9, 0.58],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "ground_power_panel",
+      "kind": "power_panel",
+      "space_id": "ground_mechanical_room",
+      "position_xz_m": [26.9, 4.2],
+      "placement": {
+        "size_m": [0.72, 1, 0.2],
+        "bottom_m": 0.9,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "middle_power_panel",
+      "kind": "power_panel",
+      "space_id": "middle_mechanical_room",
+      "position_xz_m": [26.9, 4.2],
+      "placement": {
+        "size_m": [0.72, 1, 0.2],
+        "bottom_m": 0.9,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "top_power_panel",
+      "kind": "power_panel",
+      "space_id": "top_mechanical_room",
+      "position_xz_m": [26.9, 4.2],
+      "placement": {
+        "size_m": [0.72, 1, 0.2],
+        "bottom_m": 0.9,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "entity_id": "ground_west_office_outlet",
+      "kind": "air_outlet",
+      "space_id": "ground_west_office",
+      "position_xz_m": [4, 3],
+      "air_handler_id": "ground_air_handler",
+      "served_room_id": "ground_west_office",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.45,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    },
+    {
+      "entity_id": "ground_center_office_outlet",
+      "kind": "air_outlet",
+      "space_id": "ground_center_office",
+      "position_xz_m": [12, 3],
+      "air_handler_id": "ground_air_handler",
+      "served_room_id": "ground_center_office",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.45,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    },
+    {
+      "entity_id": "ground_east_office_outlet",
+      "kind": "air_outlet",
+      "space_id": "ground_east_office",
+      "position_xz_m": [20, 3],
+      "air_handler_id": "ground_air_handler",
+      "served_room_id": "ground_east_office",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.45,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    },
+    {
+      "entity_id": "ground_air_handler",
+      "kind": "air_handler",
+      "space_id": "ground_mechanical_room",
+      "position_xz_m": [25.5, 2],
+      "rated_airflow_kg_s": 1.5,
+      "supply_temperature_k": 289.15,
+      "fan": {
+        "entity_id": "ground_supply_fan",
+        "lowest_health": 0,
+        "position_m": [-0.44, 0.26, 0],
+        "size_m": [0.58, 0.6, 0.68]
+      },
+      "cooling_coil": {
+        "entity_id": "ground_cooling_coil",
+        "lowest_health": 0,
+        "position_m": [0.45, 0.25, 0],
+        "size_m": [0.52, 0.65, 0.75]
+      },
+      "placement": {
+        "size_m": [1.8, 1.32, 1],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "middle_west_office_outlet",
+      "kind": "air_outlet",
+      "space_id": "middle_west_office",
+      "position_xz_m": [4, 3],
+      "air_handler_id": "middle_air_handler",
+      "served_room_id": "middle_west_office",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.45,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    },
+    {
+      "entity_id": "middle_center_office_outlet",
+      "kind": "air_outlet",
+      "space_id": "middle_center_office",
+      "position_xz_m": [12, 3],
+      "air_handler_id": "middle_air_handler",
+      "served_room_id": "middle_center_office",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.45,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    },
+    {
+      "entity_id": "middle_east_office_outlet",
+      "kind": "air_outlet",
+      "space_id": "middle_east_office",
+      "position_xz_m": [20, 3],
+      "air_handler_id": "middle_air_handler",
+      "served_room_id": "middle_east_office",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.45,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    },
+    {
+      "entity_id": "middle_air_handler",
+      "kind": "air_handler",
+      "space_id": "middle_mechanical_room",
+      "position_xz_m": [25.5, 2],
+      "rated_airflow_kg_s": 1.5,
+      "supply_temperature_k": 289.15,
+      "fan": {
+        "entity_id": "middle_supply_fan",
+        "lowest_health": 0,
+        "position_m": [-0.44, 0.26, 0],
+        "size_m": [0.58, 0.6, 0.68]
+      },
+      "cooling_coil": {
+        "entity_id": "middle_cooling_coil",
+        "lowest_health": 0,
+        "position_m": [0.45, 0.25, 0],
+        "size_m": [0.52, 0.65, 0.75]
+      },
+      "placement": {
+        "size_m": [1.8, 1.32, 1],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "top_west_office_outlet",
+      "kind": "air_outlet",
+      "space_id": "top_west_office",
+      "position_xz_m": [4, 3],
+      "air_handler_id": "top_air_handler",
+      "served_room_id": "top_west_office",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.45,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    },
+    {
+      "entity_id": "top_center_office_outlet",
+      "kind": "air_outlet",
+      "space_id": "top_center_office",
+      "position_xz_m": [12, 3],
+      "air_handler_id": "top_air_handler",
+      "served_room_id": "top_center_office",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.45,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    },
+    {
+      "entity_id": "top_east_office_outlet",
+      "kind": "air_outlet",
+      "space_id": "top_east_office",
+      "position_xz_m": [20, 3],
+      "air_handler_id": "top_air_handler",
+      "served_room_id": "top_east_office",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.45,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    },
+    {
+      "entity_id": "top_air_handler",
+      "kind": "air_handler",
+      "space_id": "top_mechanical_room",
+      "position_xz_m": [25.5, 2],
+      "rated_airflow_kg_s": 1.5,
+      "supply_temperature_k": 289.15,
+      "fan": {
+        "entity_id": "top_supply_fan",
+        "lowest_health": 0,
+        "position_m": [-0.44, 0.26, 0],
+        "size_m": [0.58, 0.6, 0.68]
+      },
+      "cooling_coil": {
+        "entity_id": "top_cooling_coil",
+        "lowest_health": 0,
+        "position_m": [0.45, 0.25, 0],
+        "size_m": [0.52, 0.65, 0.75]
+      },
+      "placement": {
+        "size_m": [1.8, 1.32, 1],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    }
+  ],
+  "sensors": [
+    {
+      "entity_id": "ground_west_office_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "ground_west_office",
+      "position_xz_m": [7.96, 4],
+      "room_id": "ground_west_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "ground_west_office_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "ground_west_office",
+      "position_xz_m": [4, 3],
+      "outlet_id": "ground_west_office_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.355,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "ground_west_office_outlet"
+      }
+    },
+    {
+      "entity_id": "ground_center_office_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "ground_center_office",
+      "position_xz_m": [15.96, 4],
+      "room_id": "ground_center_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "ground_center_office_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "ground_center_office",
+      "position_xz_m": [12, 3],
+      "outlet_id": "ground_center_office_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.355,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "ground_center_office_outlet"
+      }
+    },
+    {
+      "entity_id": "ground_east_office_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "ground_east_office",
+      "position_xz_m": [23.96, 4],
+      "room_id": "ground_east_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "ground_east_office_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "ground_east_office",
+      "position_xz_m": [20, 3],
+      "outlet_id": "ground_east_office_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.355,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "ground_east_office_outlet"
+      }
+    },
+    {
+      "entity_id": "middle_west_office_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "middle_west_office",
+      "position_xz_m": [7.96, 4],
+      "room_id": "middle_west_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "middle_west_office_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "middle_west_office",
+      "position_xz_m": [4, 3],
+      "outlet_id": "middle_west_office_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.355,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "middle_west_office_outlet"
+      }
+    },
+    {
+      "entity_id": "middle_center_office_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "middle_center_office",
+      "position_xz_m": [15.96, 4],
+      "room_id": "middle_center_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "middle_center_office_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "middle_center_office",
+      "position_xz_m": [12, 3],
+      "outlet_id": "middle_center_office_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.355,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "middle_center_office_outlet"
+      }
+    },
+    {
+      "entity_id": "middle_east_office_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "middle_east_office",
+      "position_xz_m": [23.96, 4],
+      "room_id": "middle_east_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "middle_east_office_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "middle_east_office",
+      "position_xz_m": [20, 3],
+      "outlet_id": "middle_east_office_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.355,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "middle_east_office_outlet"
+      }
+    },
+    {
+      "entity_id": "top_west_office_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "top_west_office",
+      "position_xz_m": [7.96, 4],
+      "room_id": "top_west_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "top_west_office_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "top_west_office",
+      "position_xz_m": [4, 3],
+      "outlet_id": "top_west_office_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.355,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "top_west_office_outlet"
+      }
+    },
+    {
+      "entity_id": "top_center_office_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "top_center_office",
+      "position_xz_m": [15.96, 4],
+      "room_id": "top_center_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "top_center_office_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "top_center_office",
+      "position_xz_m": [12, 3],
+      "outlet_id": "top_center_office_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.355,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "top_center_office_outlet"
+      }
+    },
+    {
+      "entity_id": "top_east_office_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "top_east_office",
+      "position_xz_m": [23.96, 4],
+      "room_id": "top_east_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "top_east_office_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "top_east_office",
+      "position_xz_m": [20, 3],
+      "outlet_id": "top_east_office_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.355,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "top_east_office_outlet"
+      }
+    },
+    {
+      "entity_id": "ground_center_office_north_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "ground_center_office",
+      "position_xz_m": [11, 0.04],
+      "room_id": "ground_center_office",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.5,
+        "heading_degrees": 0,
+        "mount": "wall"
+      }
+    }
+  ],
+  "room_heat_links": [
+    {
+      "room_ids": [
+        "ground_west_office",
+        "ground_center_office"
+      ],
+      "heat_transfer_w_per_k": 45
+    },
+    {
+      "room_ids": [
+        "ground_center_office",
+        "ground_east_office"
+      ],
+      "heat_transfer_w_per_k": 45
+    },
+    {
+      "room_ids": [
+        "middle_west_office",
+        "middle_center_office"
+      ],
+      "heat_transfer_w_per_k": 45
+    },
+    {
+      "room_ids": [
+        "middle_center_office",
+        "middle_east_office"
+      ],
+      "heat_transfer_w_per_k": 45
+    },
+    {
+      "room_ids": [
+        "top_west_office",
+        "top_center_office"
+      ],
+      "heat_transfer_w_per_k": 45
+    },
+    {
+      "room_ids": [
+        "top_center_office",
+        "top_east_office"
+      ],
+      "heat_transfer_w_per_k": 45
+    }
+  ]
+}

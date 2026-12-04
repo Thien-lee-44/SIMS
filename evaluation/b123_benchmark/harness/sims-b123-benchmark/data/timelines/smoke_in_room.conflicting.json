@@ -1,0 +1,182 @@
+{
+  "difficulty": "simple",
+  "events": [
+    {
+      "event_id": "deliver_room_smoke_alarm",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-201",
+          "sd-201"
+        ],
+        "evidence_id": "ev-sd-201-alarm",
+        "modality": "sensor",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "signal": "smoke_detected",
+            "state": "alarm"
+          },
+          "signal": "smoke_detected",
+          "state": "alarm"
+        },
+        "processing_steps": [
+          {
+            "operation": "bms-alarm-capture",
+            "producer": "bms-gateway"
+          },
+          {
+            "operation": "normalization",
+            "producer": "evidence-normalizer"
+          }
+        ],
+        "quality": {
+          "device_status": "online"
+        },
+        "raw_ref": "raw:bms/sd-201/alarm-0001",
+        "source_id": "sd-201"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_high_heat_reading",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-201",
+          "hd-201"
+        ],
+        "evidence_id": "ev-hd-201-high",
+        "modality": "sensor",
+        "observed_offset_ms": 3000,
+        "payload": {
+          "signal": "temperature",
+          "value_c": 58.0
+        },
+        "processing_steps": [
+          {
+            "operation": "bms-reading-capture",
+            "producer": "bms-gateway"
+          },
+          {
+            "operation": "normalization",
+            "producer": "evidence-normalizer"
+          }
+        ],
+        "quality": {
+          "device_status": "online"
+        },
+        "raw_ref": "raw:bms/hd-201/reading-0001",
+        "source_id": "hd-201"
+      },
+      "received_offset_ms": 5000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_camera_smoke_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.corridor-east",
+          "cam-2f-03"
+        ],
+        "evidence_id": "camera_smoke_at_room_door",
+        "modality": "image",
+        "observed_offset_ms": 15000,
+        "payload": {
+          "detection": "smoke",
+          "view": "door of rm-201"
+        },
+        "processing_steps": [
+          {
+            "operation": "frame-capture",
+            "producer": "vms"
+          },
+          {
+            "operation": "recognition",
+            "producer": "smoke-detector-model"
+          },
+          {
+            "operation": "normalization",
+            "producer": "evidence-normalizer"
+          }
+        ],
+        "quality": {
+          "detector_confidence": 0.87
+        },
+        "raw_ref": "raw:vms/cam-2f-03/frame-000150",
+        "source_id": "cam-2f-03"
+      },
+      "received_offset_ms": 20000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_guard_report_of_clear_room",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "guard_report_of_clear_room",
+        "modality": "field_report",
+        "observed_offset_ms": 100000,
+        "payload": {
+          "text": "Checked room 201 from inside: no smoke and no heat found."
+        },
+        "processing_steps": [
+          {
+            "operation": "radio-transcription",
+            "producer": "control-room-operator"
+          },
+          {
+            "operation": "normalization",
+            "producer": "evidence-normalizer"
+          }
+        ],
+        "raw_ref": "raw:radio-log/guard-team-b/msg-0003",
+        "source_id": "guard-team-b"
+      },
+      "received_offset_ms": 110000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_guard_smoke_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "guard_report_of_smoke",
+        "modality": "field_report",
+        "observed_offset_ms": 90000,
+        "payload": {
+          "text": "Smoke coming from under the door of room 201; no flames visible from the corridor."
+        },
+        "processing_steps": [
+          {
+            "operation": "radio-transcription",
+            "producer": "control-room-operator"
+          },
+          {
+            "operation": "normalization",
+            "producer": "evidence-normalizer"
+          }
+        ],
+        "raw_ref": "raw:radio-log/guard-team-a/msg-0007",
+        "source_id": "guard-team-a"
+      },
+      "received_offset_ms": 120000,
+      "sequence": 5
+    }
+  ],
+  "evidence_variant": "conflicting",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "scenario_id": "smoke_in_room",
+  "scenario_input_id": "reports_with_copies",
+  "scenario_instance_id": "smoke_in_room.conflicting",
+  "schema_id": "scenario_definition",
+  "split": "sample"
+}

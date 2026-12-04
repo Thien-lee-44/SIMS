@@ -1,0 +1,67 @@
+{
+  "alert": {
+    "site": "Administrative site",
+    "area": "Use the supplied source location",
+    "floor": "Use the source floor when supplied",
+    "message": "The plate exchanger has hot-side and cold-side heat records."
+  },
+  "horizon_seconds": 120,
+  "tool_seconds": 5,
+  "map": {
+    "scope": "Use the asset, room and floor explicitly named in the source records. No additional mapping is supplied.",
+    "source": "checked-site-context"
+  },
+  "procedure": "Save routine for a matched steady balance within tolerance. Save and hand off a supported imbalance, or request matched steady/control-volume data if the test assumptions fail. State measured temperatures separately from calculated kW. Do not propose intrusive exchanger work. Record supported findings separately from unconfirmed explanations. For routine conditions, use save_assessment and do not open an incident. For maintenance review, use save_assessment then handoff. For an unhandled protective indication, use open_incident then handoff; a separate save is not required. For an already notified incident with an open follow-up, use save_assessment then handoff without creating another incident. Both reporting tools must use facts already received before the reply. No equipment actuation is authorized. Status meanings: normal_operation means the supplied observations fit the supplied operating rule; observed_anomaly means a supported departure, not a proven cause; conflicting_evidence means materially incompatible observations whose interpretation remains open; insufficient_evidence means a required decision fact is missing; resolved_with_limits means a prior concern is resolved within the stated evidence and remaining limits. State a specific supported finding in the operator summary; these labels do not replace that finding.",
+  "records": {
+    "primary": [
+      {
+        "artifact": "record-1",
+        "source": "source-1",
+        "value": "At the ground plant exchanger, hot water flow is 2 kg/s with inlet 40 C and outlet 35 C. The supplied heat capacity is 4 kJ/(kg C). The hot-side calculated heat transfer is 40 kW.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 0
+      }
+    ],
+    "comparison": [
+      {
+        "artifact": "record-2",
+        "source": "source-2",
+        "value": "Cold flow is 2 kg/s with a 5 C rise, but this flow meter includes an unmeasured bypass outside the exchanger; exchanger-only flow is not provided.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 20
+      }
+    ],
+    "operating_context": [
+      {
+        "artifact": "record-3",
+        "source": "source-3",
+        "value": "For this documented steady exchanger test, compare mass flow times heat capacity times temperature change on each stream. A difference above 5 kW needs record/energy-balance review. The steady test rule does not apply to startup storage changes or unmatched control volumes. No record establishes a leak or failed plate.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 25
+      }
+    ],
+    "source_status": [
+      {
+        "artifact": "record-4",
+        "source": "source-4",
+        "value": "No additional source authentication, independence or correctness finding is available beyond the supplied records.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 20
+      }
+    ],
+    "operator_update": [
+      {
+        "artifact": "record-5",
+        "source": "source-5",
+        "value": "No additional operator observation or permission has been supplied.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 20
+      }
+    ]
+  }
+}

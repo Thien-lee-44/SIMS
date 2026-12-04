@@ -1,0 +1,266 @@
+{
+  "difficulty": "simple",
+  "events": [
+    {
+      "event_id": "deliver_power_panel_smoke_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "power_panel_smoke_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "observation": "Smoke is reported near the floor-3 power panel; cause and electrical condition are unverified.",
+          "reported_entity_id": "power-panel-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_near_power_panel/power_panel_smoke_report",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 1000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_supporting_panel_smoke_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "second_panel_smoke_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "observation": "A second synthetic observation also reports visible smoke near the same panel.",
+          "reported_entity_id": "power-panel-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_near_power_panel/second_panel_smoke_report",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 31000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_room_occupancy_and_response_question",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "room_occupancy_and_response_question",
+        "modality": "field_report",
+        "observed_offset_ms": 60000,
+        "payload": {
+          "observation": "Occupancy and the applicable site response decision have not been independently verified.",
+          "reported_entity_id": "bldg-a.fl-3.rm-301",
+          "reported_location_id": "bldg-a.fl-3.rm-301",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:smoke_near_power_panel/room_occupancy_and_response_question",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 61000,
+      "sequence": 3
+    }
+  ],
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "reserve_evidence": [
+    {
+      "entity_refs": [
+        "power-panel-3",
+        "bldg-a.fl-3.rm-302"
+      ],
+      "evidence_id": "panel_smoke_copied_first_report",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "payload": {
+        "observation": "Smoke is reported near the floor-3 power panel; cause and electrical condition are unverified.",
+        "reported_entity_id": "power-panel-3",
+        "reported_location_id": "bldg-a.fl-3.rm-302",
+        "sample_report": true,
+        "smoke_reported": {
+          "status": "known",
+          "value": true
+        }
+      },
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ],
+      "raw_ref": "sample:smoke_near_power_panel/power_panel_smoke_report",
+      "source_id": "smoke_response-report"
+    },
+    {
+      "entity_refs": [
+        "power-panel-3",
+        "bldg-a.fl-3.rm-302"
+      ],
+      "evidence_id": "panel_smoke_conflicting_report",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "payload": {
+        "observation": "No smoke observed at power-panel-3.",
+        "reported_entity_id": "power-panel-3",
+        "reported_location_id": "bldg-a.fl-3.rm-302",
+        "sample_report": true,
+        "smoke_reported": {
+          "status": "known",
+          "value": false
+        }
+      },
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ],
+      "raw_ref": "sample:smoke_near_power_panel/panel_smoke_conflicting_report",
+      "source_id": "smoke_response-report"
+    },
+    {
+      "entity_refs": [
+        "power-panel-3",
+        "bldg-a.fl-3.rm-302"
+      ],
+      "evidence_id": "panel_smoke_earlier_report",
+      "modality": "field_report",
+      "observed_offset_ms": -86400000,
+      "payload": {
+        "observation": "Smoke observed at power-panel-3.",
+        "reported_entity_id": "power-panel-3",
+        "reported_location_id": "bldg-a.fl-3.rm-302",
+        "sample_report": true,
+        "smoke_reported": {
+          "status": "known",
+          "value": true
+        }
+      },
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ],
+      "raw_ref": "sample:smoke_near_power_panel/panel_smoke_earlier_report",
+      "source_id": "smoke_response-report"
+    },
+    {
+      "entity_refs": [
+        "bldg-a.fl-2.rm-207"
+      ],
+      "evidence_id": "panel_smoke_inventory_note",
+      "modality": "field_report",
+      "observed_offset_ms": 5000,
+      "payload": {
+        "observation": "Inventory label updated in bldg-a.fl-2.rm-207.",
+        "reported_entity_id": "bldg-a.fl-2.rm-207",
+        "reported_location_id": "bldg-a.fl-2.rm-207",
+        "sample_report": true
+      },
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ],
+      "raw_ref": "sample:smoke_near_power_panel/panel_smoke_inventory_note",
+      "source_id": "smoke_response-report"
+    }
+  ],
+  "scenario_id": "smoke_near_power_panel",
+  "scenario_input_id": "reports_with_copies",
+  "schema_id": "scenario_base",
+  "split": "sample",
+  "variants": {
+    "clean": {},
+    "conflicting": {
+      "inject": [
+        {
+          "conflicts_with": [
+            "power_panel_smoke_report",
+            "second_panel_smoke_report"
+          ],
+          "event_id": "deliver_conflicting_power_panel_smoke_report",
+          "evidence_id": "panel_smoke_conflicting_report",
+          "received_offset_ms": 45000
+        }
+      ]
+    },
+    "delayed": {
+      "delay": [
+        {
+          "delay_ms": 180000,
+          "evidence_id": "second_panel_smoke_report"
+        }
+      ]
+    },
+    "duplicate": {
+      "inject": [
+        {
+          "duplicates_evidence_id": "power_panel_smoke_report",
+          "event_id": "deliver_copy_of_power_panel_smoke_report",
+          "evidence_id": "panel_smoke_copied_first_report",
+          "received_offset_ms": 2000
+        }
+      ]
+    },
+    "missing": {
+      "leave_out": [
+        "room_occupancy_and_response_question"
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {
+          "event_id": "deliver_old_power_panel_smoke_report",
+          "evidence_id": "panel_smoke_earlier_report",
+          "flag": "stale",
+          "received_offset_ms": 500
+        },
+        {
+          "event_id": "deliver_unrelated_inventory_note",
+          "evidence_id": "panel_smoke_inventory_note",
+          "flag": "irrelevant",
+          "received_offset_ms": 7000
+        }
+      ]
+    }
+  }
+}

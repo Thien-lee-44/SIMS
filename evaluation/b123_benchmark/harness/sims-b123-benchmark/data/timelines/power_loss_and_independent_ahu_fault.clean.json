@@ -1,0 +1,217 @@
+{
+  "difficulty": "complex",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "A power-panel-3 trouble condition is reported in room 302.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-5.ahu-5",
+          "bldg-a.fl-5.rm-501"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "AHU-5 separately reports poor cooling at room 501.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "observation": "UPS-3 reports continued support to its measured load while the panel trouble remains open.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-5.ahu-5"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 50000,
+        "payload": {
+          "current_interval": {
+            "dependency_review_requested": {
+              "status": "known",
+              "value": true
+            },
+            "impact_unknown": {
+              "status": "known",
+              "value": true
+            },
+            "service_impact_verified": {
+              "reason": "The same received report explicitly marks service-impact information as unknown; no verified impact assessment is supplied.",
+              "status": "unknown"
+            }
+          },
+          "dependency_review_requested": {
+            "status": "known",
+            "value": true
+          },
+          "impact_unknown": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The desk has not verified whether the AHU-5 cooling symptom is related to the floor-3 power trouble.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 52000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_e05",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-5.ahu-5"
+        ],
+        "evidence_id": "e05",
+        "modality": "field_report",
+        "observed_offset_ms": 100000,
+        "payload": {
+          "current_interval": {
+            "hazard_reported": {
+              "status": "known",
+              "value": true
+            },
+            "restoration_requested": {
+              "status": "known",
+              "value": false
+            },
+            "unresolved": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "hazard_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "No electrical isolation or restart authority has been supplied. The two investigations remain separate.",
+          "restoration_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e05",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 102000,
+      "sequence": 5
+    }
+  ],
+  "evidence_variant": "clean",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "scenario_id": "power_loss_and_independent_ahu_fault",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "power_loss_and_independent_ahu_fault.clean",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

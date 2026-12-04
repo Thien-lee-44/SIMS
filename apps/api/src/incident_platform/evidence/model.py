@@ -1,32 +1,36 @@
-"""EvidenceRecord core; see docs/architecture/evidence-contract.md for scope."""
+"""Define the evidence fields that intake checks and saves."""
 
+from enum import StrEnum
 from typing import Annotated, Literal, Self
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, WithJsonSchema, model_validator
 
-from incident_platform.contracts.errors import ContractViolation, raise_violations
-from incident_platform.contracts.fields import Modality, StableId, reject_duplicates
-from incident_platform.contracts.provenance import ProvenanceStep, RawRef
-from incident_platform.contracts.timestamps import UtcTimestamp
-from incident_platform.evidence.payload import FrozenJsonObject
-
-EVIDENCE_SCHEMA_ID = "evidence_record"
-EVIDENCE_SCHEMA_VERSION = "1.0.0"
-EVIDENCE_PROVENANCE_SCHEMA_VERSION = "2.0.0"
-SUPPORTED_EVIDENCE_SCHEMA_VERSIONS = frozenset(
-    {EVIDENCE_SCHEMA_VERSION, EVIDENCE_PROVENANCE_SCHEMA_VERSION}
+from incident_platform.contracts.errors import (
+    NULL_NOT_ALLOWED,
+    OBSERVED_AFTER_RECEIVED,
+    ContractViolation,
+    raise_violations,
 )
+from incident_platform.contracts.evidence_sources import ProcessingStep, RawRef
+from incident_platform.contracts.fields import Modality, StableId, reject_duplicates
+from incident_platform.contracts.timestamps import UtcTimestamp
+from incident_platform.evidence.payload import ReadOnlyJsonObject
+
+
+class EvidenceKind(StrEnum):
+    RECORD = "evidence_record"
+    WITH_SOURCE = "evidence_with_source"
 
 
 class _EvidenceRecordBase(BaseModel):
-    """Fields common to every registered EvidenceRecord schema version."""
+    """Fields checked for both kinds of evidence."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
 
     evidence_id: StableId
     source_id: StableId
     modality: Modality
-    payload: FrozenJsonObject
+    payload: ReadOnlyJsonObject
     entity_refs: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
     observed_at: UtcTimestamp
     received_at: UtcTimestamp
@@ -37,7 +41,7 @@ class _EvidenceRecordBase(BaseModel):
         if self.observed_at > self.received_at:
             raise_violations(
                 [ContractViolation(
-                    "OBSERVED_AFTER_RECEIVED",
+                    OBSERVED_AFTER_RECEIVED,
                     ("received_at",),
                     "evidence cannot be received before it is observed",
                 )]
@@ -46,44 +50,42 @@ class _EvidenceRecordBase(BaseModel):
 
 
 class EvidenceRecord(_EvidenceRecordBase):
-    """`evidence_record@1.0.0`, retained unchanged for existing artifacts."""
+    """Basic evidence fields used by the scenario sender."""
 
-    schema_id: Literal["evidence_record"]
-    schema_version: Literal["1.0.0"]
+    schema_id: Literal[EvidenceKind.RECORD]
 
 
-class EvidenceRecordV2(_EvidenceRecordBase):
-    """`evidence_record@2.0.0` with raw provenance, quality and lineage metadata."""
+class EvidenceWithSource(_EvidenceRecordBase):
+    """Evidence with its original record, source details and quality."""
 
-    schema_id: Literal["evidence_record"]
-    schema_version: Literal["2.0.0"]
+    schema_id: Literal[EvidenceKind.WITH_SOURCE]
     raw_ref: RawRef
-    provenance: Annotated[tuple[ProvenanceStep, ...], Field(min_length=1)]
+    processing_steps: Annotated[tuple[ProcessingStep, ...], Field(min_length=1)]
     quality: Annotated[
-        FrozenJsonObject | None,
+        ReadOnlyJsonObject | None,
         WithJsonSchema({"type": "object"}),
     ] = Field(default_factory=lambda: None)
-    derived_from_evidence_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
+    parent_evidence_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
 
     @model_validator(mode="after")
     def _check_lineage(self) -> Self:
         if "quality" in self.model_fields_set and self.quality is None:
             raise_violations(
                 [ContractViolation(
-                    "NULL_NOT_ALLOWED",
+                    NULL_NOT_ALLOWED,
                     ("quality",),
-                    "omit quality when the source supplies none",
+                    "Leave out quality if the source gives no value.",
                 )]
             )
-        if self.evidence_id in self.derived_from_evidence_ids:
+        if self.evidence_id in self.parent_evidence_ids:
             raise_violations(
                 [ContractViolation(
                     "SELF_REFERENTIAL_LINEAGE",
-                    ("derived_from_evidence_ids",),
-                    "evidence cannot name itself as a derived source",
+                    ("parent_evidence_ids",),
+                    "evidence cannot name itself as a parent",
                 )]
             )
         return self
 
 
-AnyEvidenceRecord = EvidenceRecord | EvidenceRecordV2
+AnyEvidenceRecord = EvidenceRecord | EvidenceWithSource

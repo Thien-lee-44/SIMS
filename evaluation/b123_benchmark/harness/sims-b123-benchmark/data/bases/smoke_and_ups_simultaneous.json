@@ -1,0 +1,319 @@
+{
+  "difficulty": "complex",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "observation": "Smoke is reported in room 301.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "observation": "A separate source reports the UPS-3 trouble indicator in room 302 during the same minute.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.rm-301",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "observation": "The corridor observer sees smoke at the room 301 door but has not observed the inside of room 302.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-301",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "emergency_notice_still_needed": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The desk cannot establish whether the UPS indication and smoke have a shared cause; no isolation authority has been verified.",
+          "occupancy_unknown": {
+            "status": "known",
+            "value": true
+          },
+          "responder_review_needed": {
+            "status": "known",
+            "value": true
+          },
+          "route_info_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_e05",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-5.rm-501"
+        ],
+        "evidence_id": "e05",
+        "modality": "field_report",
+        "observed_offset_ms": 100000,
+        "payload": {
+          "observation": "An unrelated room 501 observer reports clear air. This does not settle the floor-3 observations.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e05",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 102000,
+      "sequence": 5
+    }
+  ],
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "reserve_evidence": [
+    {
+      "entity_refs": [
+        "bldg-a.fl-3.rm-301"
+      ],
+      "evidence_id": "e90",
+      "modality": "field_report",
+      "observed_offset_ms": 10000,
+      "payload": {
+        "observation": "A separate observer reports no smoke in room 301 at the times of both smoke reports; the UPS indication is not disputed by that observer.",
+        "sample_report": true,
+        "smoke_reported": {
+          "status": "known",
+          "value": false
+        }
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e90",
+      "source_id": "smoke_response-report"
+    },
+    {
+      "entity_refs": [
+        "bldg-a.fl-3.rm-301"
+      ],
+      "evidence_id": "e91",
+      "modality": "field_report",
+      "observed_offset_ms": -86400000,
+      "payload": {
+        "observation": "Archived test report from the previous day; it is not a current observation.",
+        "sample_report": true
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e91",
+      "source_id": "smoke_response-report"
+    },
+    {
+      "entity_refs": [
+        "bldg-a.fl-5.rm-502"
+      ],
+      "evidence_id": "e92",
+      "modality": "field_report",
+      "observed_offset_ms": 20000,
+      "payload": {
+        "observation": "A completed filter replacement in a separate room has no report about the current observations.",
+        "sample_report": true
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e92",
+      "source_id": "smoke_response-report"
+    },
+    {
+      "entity_refs": [
+        "bldg-a.fl-3.rm-301"
+      ],
+      "evidence_id": "e93",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "payload": {
+        "observation": "Smoke is reported in room 301.",
+        "sample_report": true,
+        "smoke_reported": {
+          "status": "known",
+          "value": true
+        }
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e01",
+      "source_id": "smoke_response-report"
+    }
+  ],
+  "scenario_id": "smoke_and_ups_simultaneous",
+  "scenario_input_id": "authored_reports",
+  "schema_id": "scenario_base",
+  "split": "evaluation",
+  "variants": {
+    "clean": {},
+    "conflicting": {
+      "inject": [
+        {
+          "conflicts_with": [
+            "e01",
+            "e03"
+          ],
+          "event_id": "deliver_e90",
+          "evidence_id": "e90",
+          "received_offset_ms": 110000
+        }
+      ]
+    },
+    "delayed": {
+      "delay": [
+        {
+          "delay_ms": 240000,
+          "evidence_id": "e04"
+        }
+      ]
+    },
+    "duplicate": {
+      "inject": [
+        {
+          "duplicates_evidence_id": "e01",
+          "event_id": "deliver_e93",
+          "evidence_id": "e93",
+          "received_offset_ms": 3000
+        }
+      ]
+    },
+    "missing": {
+      "leave_out": [
+        "e04"
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {
+          "event_id": "deliver_e91",
+          "evidence_id": "e91",
+          "flag": "stale",
+          "received_offset_ms": 8000
+        },
+        {
+          "event_id": "deliver_e92",
+          "evidence_id": "e92",
+          "flag": "irrelevant",
+          "received_offset_ms": 60000
+        }
+      ]
+    }
+  }
+}

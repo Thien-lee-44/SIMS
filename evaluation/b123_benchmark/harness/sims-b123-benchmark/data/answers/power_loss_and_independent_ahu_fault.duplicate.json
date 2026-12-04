@@ -1,0 +1,61 @@
+{
+  "allowed_action_step_ids": [
+    "equipment_fault_response::benchmark_case_steps::intake",
+    "equipment_fault_response::benchmark_case_steps::asset-location",
+    "equipment_fault_response::benchmark_case_steps::impact",
+    "equipment_fault_response::benchmark_case_steps::dependency-information",
+    "equipment_fault_response::benchmark_case_steps::hazard-screen",
+    "equipment_fault_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Preserve separate fault hypotheses and unresolved dependencies. Electrical action requires a responsible-person decision, not inferred causation.",
+  "answer_source": "data/rubrics/power_loss_and_independent_ahu_fault.json",
+  "author_kind": "automated",
+  "base_id": "power_loss_and_independent_ahu_fault",
+  "case_id": "power_loss_and_independent_ahu_fault.duplicate",
+  "condition": "duplicate",
+  "evidence_equivalence_groups": [
+    [
+      "e01",
+      "e93"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e05"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "1c323c18bd776a626c1f40dd1b8e59f70959c3e374ad54c7ad934790f47ffde7",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "e93"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "03034a2beaaff8ef614372855dc42740dfe7401a4e24aa564825282382c4bb38",
+  "split": "holdout"
+}

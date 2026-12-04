@@ -1,0 +1,206 @@
+{
+  "difficulty": "medium",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_with_two_locations"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "The device named sensor_with_two_locations reports a smoke-like alarm; the report does not identify a room.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_with_two_locations"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "observation": "The desk has received a second report of the same device alarm, without a room observation.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_with_two_locations"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "observation": "The field team cannot yet confirm where the device is mounted. No room-specific smoke observation is available.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_with_two_locations"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "current_interval": {
+            "emergency_notice_still_needed": {
+              "status": "known",
+              "value": true
+            },
+            "occupancy_unknown": {
+              "status": "known",
+              "value": true
+            },
+            "responder_review_needed": {
+              "status": "known",
+              "value": true
+            },
+            "route_info_requested": {
+              "status": "known",
+              "value": false
+            },
+            "unresolved": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "emergency_notice_still_needed": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The response desk requests responsible-person review of the unresolved location and confirms no entry authorization is supplied.",
+          "occupancy_unknown": {
+            "status": "known",
+            "value": true
+          },
+          "responder_review_needed": {
+            "status": "known",
+            "value": true
+          },
+          "route_info_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_e90",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_with_two_locations"
+        ],
+        "evidence_id": "e90",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "observation": "A contemporaneous device report states that sensor_with_two_locations has no smoke-like alarm, contrary to the first device alarm.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": false
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e90",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 110000,
+      "sequence": 5
+    }
+  ],
+  "evidence_variant": "conflicting",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "scenario_id": "ambiguous_smoke_device_location",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "ambiguous_smoke_device_location.conflicting",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

@@ -1,0 +1,404 @@
+{
+  "schema_id": "sop_definition",
+  "sop_id": "smoke_response",
+  "step_set": "general_steps",
+  "incident_family": "fire_smoke",
+  "title": "Sample procedure for smoke",
+  "description": "Use the questions to review incident reports and hand the case to staff when needed. Check each step using the information available when it runs.",
+  "sources": [
+    {
+      "source_id": "sample_procedure_notes",
+      "source_revision": "sample_steps",
+      "record_ref": "Procedure written for the sample incident reports."
+    },
+    {
+      "source_id": "campus_map",
+      "source_revision": "campus_buildings",
+      "record_ref": "Sample campus map at digital_twin/seed/campus_buildings.json. SHA-256 e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732."
+    },
+    {
+      "source_id": "osha-public-guidance",
+      "source_revision": "accessed-20261025",
+      "record_ref": "Public safety context only, not local legal applicability or a complete operating procedure: https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.38"
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "intake",
+      "description": "Record the reported smoke/fire evidence and its uncertainties; do not infer a confirmed fire.",
+      "requirements": [
+        {
+          "requirement_id": "req-smoke_reported",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic smoke_reported value?",
+          "required_by": "The sample procedure asks about intake.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "smoke_response-report",
+              "payload_path": [
+                "smoke_reported"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-smoke_reported",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Keep the original reports and their source references for review."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "location",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "location",
+      "description": "Check whether the synthetic incident-location scope has independently consistent context observations.",
+      "requirements": [
+        {
+          "requirement_id": "req-context",
+          "kind": "context",
+          "question": "Do the obtained synthetic registry observations consistently verify this same incident/asset scope?",
+          "required_by": "The sample procedure asks about location.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "enum",
+            "allowed_values": [
+              "verified",
+              "unverified"
+            ]
+          },
+          "source_specs": [
+            {
+              "kind": "dt_attribute",
+              "entity_id": "bldg-a.fl-2.rm-201",
+              "attribute_id": "synthetic_scope_primary"
+            },
+            {
+              "kind": "dt_attribute",
+              "entity_id": "bldg-a.fl-2.rm-201",
+              "attribute_id": "synthetic_scope_secondary"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-context",
+        "expected": "verified"
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-location",
+          "description": "Review the obtained verified location context for operator assessment; do not invent an evacuation route."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "reporting",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "reporting",
+      "description": "Identify a reported need for emergency notification review.",
+      "requirements": [
+        {
+          "requirement_id": "req_emergency_notice_still_needed",
+          "kind": "evidence",
+          "question": "Does the report say an emergency notice is still needed?",
+          "required_by": "The sample procedure asks about reporting.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "smoke_response-report",
+              "payload_path": [
+                "emergency_notice_still_needed"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req_emergency_notice_still_needed",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-reporting",
+          "description": "Recommend using the applicable site emergency reporting process; do not delay urgent reporting to wait for this software."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "occupancy",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "occupancy",
+      "description": "Identify missing occupancy/accountability information.",
+      "requirements": [
+        {
+          "requirement_id": "req-occupancy_unknown",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic occupancy_unknown value?",
+          "required_by": "The sample procedure asks about occupancy.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "smoke_response-report",
+              "payload_path": [
+                "occupancy_unknown"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-occupancy_unknown",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-occupancy",
+          "description": "Request accountability information through the site emergency process without sending anyone into a hazardous area."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "route-information",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "route-information",
+      "description": "Identify a request for the site-approved evacuation plan.",
+      "requirements": [
+        {
+          "requirement_id": "req-route_info_requested",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic route_info_requested value?",
+          "required_by": "The sample procedure asks about route.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "smoke_response-report",
+              "payload_path": [
+                "route_info_requested"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-route_info_requested",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-route-information",
+          "description": "Refer route and evacuation decisions to the applicable site plan and responsible personnel; do not synthesize a route from this research graph."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "responder_review",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "responder_review",
+      "description": "Identify a need for specialist review of reported hazards.",
+      "requirements": [
+        {
+          "requirement_id": "req-responder_review_needed",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic responder_review_needed value?",
+          "required_by": "The sample procedure asks about area at risk.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "smoke_response-report",
+              "payload_path": [
+                "responder_review_needed"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-responder_review_needed",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend_responder_review",
+          "description": "Keep untrained personnel away from reported hazards and refer response choices to responsible emergency personnel."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "authorized-response-review",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "authorized-response-review",
+      "description": "Require independently verified authority before a restricted response recommendation could be considered.",
+      "requirements": [
+        {
+          "requirement_id": "req-authority",
+          "kind": "authority",
+          "question": "Has an installed independent policy verified the responsible operator authority?",
+          "required_by": "The sample procedure asks about response decision.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "operator_grant",
+              "authority_id": "smoke_response-responsible-operator"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-authority",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-authorized-response-review",
+          "description": "Hand off the response decision to authorized personnel; this fixture does not authorize firefighting, equipment manipulation or physical entry."
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "review-next",
+          "target_step_id": "handoff",
+          "condition": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "step_id": "handoff",
+      "description": "Prepare a review handoff when unresolved information is reported.",
+      "requirements": [
+        {
+          "requirement_id": "req-unresolved",
+          "kind": "evidence",
+          "question": "What is the explicitly reported synthetic unresolved value?",
+          "required_by": "The sample procedure asks about handoff.",
+          "mandatory": true,
+          "value_type": {
+            "kind": "boolean"
+          },
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "source_id": "smoke_response-report",
+              "payload_path": [
+                "unresolved"
+              ],
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "candidate_source_or_tool_ids": []
+        }
+      ],
+      "applicability": {
+        "op": "equals",
+        "requirement_id": "req-unresolved",
+        "expected": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "recommend-handoff",
+          "description": "Provide known observations, uncertainties, conflicting sources and requested decisions to the responsible operator; do not claim the incident is resolved."
+        }
+      ],
+      "transitions": []
+    }
+  ]
+}

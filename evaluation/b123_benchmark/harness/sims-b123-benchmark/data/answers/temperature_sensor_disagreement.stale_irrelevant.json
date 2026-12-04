@@ -1,0 +1,68 @@
+{
+  "allowed_action_step_ids": [
+    "equipment_fault_response::benchmark_case_steps::intake",
+    "equipment_fault_response::benchmark_case_steps::asset-location",
+    "equipment_fault_response::benchmark_case_steps::impact",
+    "equipment_fault_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Preserve the numerical discrepancy and request an independent measurement check; do not choose a cooling component from this evidence.",
+  "answer_source": "data/rubrics/temperature_sensor_disagreement.json",
+  "author_kind": "automated",
+  "base_id": "temperature_sensor_disagreement",
+  "case_id": "temperature_sensor_disagreement.stale_irrelevant",
+  "condition": "stale_irrelevant",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e91"
+    ],
+    [
+      "e92"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "authored-conflict-1",
+      "evidence_ids_a": [
+        "e01"
+      ],
+      "evidence_ids_b": [
+        "e02"
+      ]
+    }
+  ],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "8cf9912414b4bd1dbabbd443ba7780fbd16d4c166a9036ed8d46e9711085b849",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "fab4f20805d120908e5a33418e3ad2f6922bbbacc486d00ac7fc2a8ad6d471f9",
+  "split": "holdout"
+}

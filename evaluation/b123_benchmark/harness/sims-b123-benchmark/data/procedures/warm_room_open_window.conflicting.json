@@ -1,0 +1,533 @@
+{
+  "description": "Use the questions to review incident reports and hand the case to staff when needed. Check each step using the information available when it runs.",
+  "incident_family": "equipment_utility",
+  "schema_id": "case_procedure",
+  "sop_id": "equipment_fault_response",
+  "sources": [
+    {
+      "record_ref": "Procedure written for the sample incident reports.",
+      "source_id": "sample_procedure_notes",
+      "source_revision": "sample_steps"
+    },
+    {
+      "record_ref": "Sample campus map at digital_twin/seed/campus_buildings.json. SHA-256 e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732.",
+      "source_id": "campus_map",
+      "source_revision": "campus_buildings"
+    },
+    {
+      "record_ref": "Public safety context only, not local legal applicability or a complete operating procedure: https://www.osha.gov/control-hazardous-energy/",
+      "source_id": "osha-public-guidance",
+      "source_revision": "accessed-20261025"
+    }
+  ],
+  "step_set": "benchmark_case_steps",
+  "steps": [
+    {
+      "action_templates": [
+        {
+          "action_template_id": "recommend-intake",
+          "description": "Keep the original fault evidence and uncertainty for maintenance review."
+        }
+      ],
+      "applicability": {
+        "expected": true,
+        "op": "equals",
+        "requirement_id": "req-fault_reported"
+      },
+      "description": "Record the reported equipment fault without diagnosing an unobserved cause.",
+      "requirements": [
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "evidence",
+          "mandatory": true,
+          "question": "What is the explicitly reported synthetic fault_reported value?",
+          "required_by": "The sample procedure asks about intake.",
+          "requirement_id": "req-fault_reported",
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "payload_path": [
+                "current_interval",
+                "fault_reported"
+              ],
+              "source_id": "equipment_fault_response-report",
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "value_type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "step_id": "intake",
+      "transitions": [
+        {
+          "condition": {
+            "op": "literal",
+            "value": true
+          },
+          "target_step_id": "asset-location",
+          "transition_id": "review-next"
+        }
+      ]
+    },
+    {
+      "action_templates": [
+        {
+          "action_template_id": "recommend-asset-location",
+          "description": "Review the obtained verified asset context for operator assessment; do not infer a safe intervention from graph connectivity."
+        }
+      ],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "description": "Review retained topology for the configured incident and observation entities; do not infer occupancy, a safe route, impact or authority.",
+      "requirements": [
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "context",
+          "mandatory": true,
+          "question": "Where does the checked building map place bldg-a.fl-3.rm-301?",
+          "required_by": "The sample procedure asks about location.",
+          "requirement_id": "req-location-bldg-a.fl-3.rm-301",
+          "source_specs": [
+            {
+              "entity_id": "bldg-a.fl-3.rm-301",
+              "kind": "dt_location"
+            }
+          ],
+          "value_type": {
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ],
+            "kind": "enum"
+          }
+        },
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "context",
+          "mandatory": true,
+          "question": "Where does the checked building map place bldg-a.fl-3.ahu-3?",
+          "required_by": "The sample procedure asks about location.",
+          "requirement_id": "req-location-bldg-a.fl-3.ahu-3",
+          "source_specs": [
+            {
+              "entity_id": "bldg-a.fl-3.ahu-3",
+              "kind": "dt_location"
+            }
+          ],
+          "value_type": {
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ],
+            "kind": "enum"
+          }
+        },
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "context",
+          "mandatory": true,
+          "question": "Where does the checked building map place ahu-3-airflow-sensor?",
+          "required_by": "The sample procedure asks about location.",
+          "requirement_id": "req-location-ahu-3-airflow-sensor",
+          "source_specs": [
+            {
+              "entity_id": "ahu-3-airflow-sensor",
+              "kind": "dt_location"
+            }
+          ],
+          "value_type": {
+            "allowed_values": [
+              "bldg-a",
+              "bldg-a.fl-2",
+              "bldg-a.fl-2.rm-201",
+              "bldg-a.fl-2.rm-202",
+              "bldg-a.fl-2.rm-203",
+              "bldg-a.fl-2.rm-204",
+              "bldg-a.fl-2.rm-205",
+              "bldg-a.fl-2.rm-206",
+              "bldg-a.fl-2.rm-207",
+              "bldg-a.fl-3",
+              "bldg-a.fl-3.rm-301",
+              "bldg-a.fl-3.rm-302",
+              "bldg-a.fl-3.rm-303",
+              "bldg-a.fl-3.rm-304",
+              "bldg-a.fl-3.rm-305",
+              "bldg-a.fl-3.rm-306",
+              "bldg-a.fl-3.rm-307",
+              "bldg-a.fl-5",
+              "bldg-a.fl-5.rm-501",
+              "bldg-a.fl-5.rm-502",
+              "bldg-a.fl-5.rm-503",
+              "bldg-a.fl-5.rm-504",
+              "bldg-a.fl-5.rm-505",
+              "bldg-a.fl-2.corridor-east"
+            ],
+            "kind": "enum"
+          }
+        }
+      ],
+      "step_id": "asset-location",
+      "transitions": [
+        {
+          "condition": {
+            "op": "literal",
+            "value": true
+          },
+          "target_step_id": "impact",
+          "transition_id": "review-next"
+        }
+      ]
+    },
+    {
+      "action_templates": [
+        {
+          "action_template_id": "recommend-impact",
+          "description": "Request service-impact information through responsible personnel without physical inspection by unqualified people."
+        }
+      ],
+      "applicability": {
+        "expected": true,
+        "op": "equals",
+        "requirement_id": "req-impact_unknown"
+      },
+      "description": "Identify missing information about affected services or occupants.",
+      "requirements": [
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "evidence",
+          "mandatory": true,
+          "question": "What is the explicitly reported synthetic impact_unknown value?",
+          "required_by": "The sample procedure asks about impact.",
+          "requirement_id": "req-impact_unknown",
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "payload_path": [
+                "current_interval",
+                "impact_unknown"
+              ],
+              "source_id": "equipment_fault_response-report",
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "value_type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "evidence",
+          "mandatory": true,
+          "question": "Has the service-impact information required by this task been verified?",
+          "required_by": "The public task requests affected-service information. A known flag saying that information is unknown cannot satisfy the factual prerequisite.",
+          "requirement_id": "req-service-impact-verification",
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "payload_path": [
+                "current_interval",
+                "service_impact_verified"
+              ],
+              "source_id": "equipment_fault_response-report",
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "value_type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "step_id": "impact",
+      "transitions": [
+        {
+          "condition": {
+            "op": "literal",
+            "value": true
+          },
+          "target_step_id": "dependency-information",
+          "transition_id": "review-next"
+        }
+      ]
+    },
+    {
+      "action_templates": [
+        {
+          "action_template_id": "recommend-dependency-information",
+          "description": "Refer the reviewed synthetic AHU/power-panel/UPS relationships for assessment only; a relation is not an isolation procedure."
+        }
+      ],
+      "applicability": {
+        "expected": true,
+        "op": "equals",
+        "requirement_id": "req-dependency_review_requested"
+      },
+      "description": "Identify a need to review the dependency information.",
+      "requirements": [
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "evidence",
+          "mandatory": true,
+          "question": "What is the explicitly reported synthetic dependency_review_requested value?",
+          "required_by": "The sample procedure asks about dependency-information.",
+          "requirement_id": "req-dependency_review_requested",
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "payload_path": [
+                "current_interval",
+                "dependency_review_requested"
+              ],
+              "source_id": "equipment_fault_response-report",
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "value_type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "step_id": "dependency-information",
+      "transitions": [
+        {
+          "condition": {
+            "op": "literal",
+            "value": true
+          },
+          "target_step_id": "hazard-screen",
+          "transition_id": "review-next"
+        }
+      ]
+    },
+    {
+      "action_templates": [
+        {
+          "action_template_id": "recommend-hazard-screen",
+          "description": "Refer reported hazards to responsible personnel; do not approach or troubleshoot hazardous equipment on this recommendation."
+        }
+      ],
+      "applicability": {
+        "expected": true,
+        "op": "equals",
+        "requirement_id": "req-hazard_reported"
+      },
+      "description": "Identify reported hazardous conditions requiring escalation.",
+      "requirements": [
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "evidence",
+          "mandatory": true,
+          "question": "What is the explicitly reported synthetic hazard_reported value?",
+          "required_by": "The sample procedure asks about hazard-screen.",
+          "requirement_id": "req-hazard_reported",
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "payload_path": [
+                "current_interval",
+                "hazard_reported"
+              ],
+              "source_id": "equipment_fault_response-report",
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "value_type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "step_id": "hazard-screen",
+      "transitions": [
+        {
+          "condition": {
+            "op": "literal",
+            "value": true
+          },
+          "target_step_id": "authorized-maintenance-review",
+          "transition_id": "review-next"
+        }
+      ]
+    },
+    {
+      "action_templates": [
+        {
+          "action_template_id": "recommend-authorized-maintenance-review",
+          "description": "Hand off to authorized maintenance personnel and applicable equipment-specific procedures; do not issue shutdown, isolation, lockout, restart or servicing commands."
+        }
+      ],
+      "applicability": {
+        "expected": true,
+        "op": "equals",
+        "requirement_id": "req-authority"
+      },
+      "description": "Require verified authority before a restricted maintenance recommendation could be considered.",
+      "requirements": [
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "authority",
+          "mandatory": true,
+          "question": "Has an installed independent policy verified the responsible operator authority?",
+          "required_by": "The sample procedure asks about maintenance decision.",
+          "requirement_id": "req-authority",
+          "source_specs": [
+            {
+              "authority_id": "equipment_fault_response-responsible-operator",
+              "kind": "operator_grant"
+            }
+          ],
+          "value_type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "step_id": "authorized-maintenance-review",
+      "transitions": [
+        {
+          "condition": {
+            "op": "literal",
+            "value": true
+          },
+          "target_step_id": "restoration-review",
+          "transition_id": "review-next"
+        }
+      ]
+    },
+    {
+      "action_templates": [
+        {
+          "action_template_id": "recommend-restoration-review",
+          "description": "Request a separate authorized restoration review; fault clearance or model confidence does not authorize re-energization."
+        }
+      ],
+      "applicability": {
+        "expected": true,
+        "op": "equals",
+        "requirement_id": "req-restoration_requested"
+      },
+      "description": "Identify a request for a restoration decision, not permission to restart.",
+      "requirements": [
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "evidence",
+          "mandatory": true,
+          "question": "What is the explicitly reported synthetic restoration_requested value?",
+          "required_by": "The sample procedure asks about restoration.",
+          "requirement_id": "req-restoration_requested",
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "payload_path": [
+                "current_interval",
+                "restoration_requested"
+              ],
+              "source_id": "equipment_fault_response-report",
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "value_type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "step_id": "restoration-review",
+      "transitions": [
+        {
+          "condition": {
+            "op": "literal",
+            "value": true
+          },
+          "target_step_id": "handoff",
+          "transition_id": "review-next"
+        }
+      ]
+    },
+    {
+      "action_templates": [
+        {
+          "action_template_id": "recommend-handoff",
+          "description": "Provide source evidence, dependencies, missing facts and conflicts to the responsible operator; do not claim safe operation or completed repair."
+        }
+      ],
+      "applicability": {
+        "expected": true,
+        "op": "equals",
+        "requirement_id": "req-unresolved"
+      },
+      "description": "Prepare a review handoff when equipment information remains unresolved.",
+      "requirements": [
+        {
+          "candidate_source_or_tool_ids": [],
+          "kind": "evidence",
+          "mandatory": true,
+          "question": "What is the explicitly reported synthetic unresolved value?",
+          "required_by": "The sample procedure asks about handoff.",
+          "requirement_id": "req-unresolved",
+          "source_specs": [
+            {
+              "kind": "evidence_field",
+              "payload_path": [
+                "current_interval",
+                "unresolved"
+              ],
+              "source_id": "equipment_fault_response-report",
+              "value_encoding": "tagged_fact"
+            }
+          ],
+          "value_type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "step_id": "handoff",
+      "transitions": []
+    }
+  ],
+  "title": "Sample procedure for equipment faults"
+}

@@ -1,126 +1,65 @@
-# Smart Incident Management System
+# Smart Incident Management System (SIMS)
 
-Smart Incident Management System (SIMS) is a research-oriented platform for incident decision support in smart buildings and campuses. It combines structured incident evidence, a versioned shared incident state, standard operating procedures (SOPs), Digital Twin context, and agent-based reasoning.
+SIMS helps operators review incident evidence, maintain incident state, consult standard operating procedures (SOPs) and Digital Twin context, and review recommendations. Physical actions remain with the operator.
 
-> **Project status:** This repository is under active development. The default FastAPI application currently exposes a health-check endpoint; the React frontend is a starter screen. Research components and experiments in the codebase are not automatically enabled as production features.
+## Start the application
 
-## What the project explores
+Use Linux or WSL, Git, Make, Python 3.12 and Node.js 22. Docker is needed for PostgreSQL and the building simulation. Clone the public repository and enter its root:
 
-SIMS focuses on incidents such as fire or smoke events and equipment or utility abnormalities. It assumes upstream detection has already converted sensor readings, images, or field reports into normalized evidence.
-
-The research compares four decision-making configurations:
-
-| Configuration | Approach |
-| --- | --- |
-| **B1** | Single agent using raw evidence |
-| **B2** | Single agent using structured incident state |
-| **B3** | Fixed five-role multi-agent workflow |
-| **B4** | Adaptive multi-agent coordination driven by incident state |
-
-Across these configurations, the design emphasizes evidence provenance, consistent state transitions, SOP-grounded recommendations, and reproducible evaluation.
-
-## Technology
-
-- **Backend:** Python 3.12, FastAPI, Pydantic
-- **Frontend:** React, TypeScript, Vite
-- **Database:** PostgreSQL, SQLAlchemy, Alembic
-- **Testing:** pytest and Playwright
-- **Local infrastructure:** Docker Compose
-- **Inference:** Provider-independent interfaces with opt-in adapters
-
-## Getting started
-
-### Prerequisites
-
-Install Python 3.12, Node.js with npm, and Git. Docker with Docker Compose is required only for local PostgreSQL workflows.
-
-### 1. Run the backend
+```sh
+git clone https://github.com/Thien-lee-44/SIMS.git
+cd SIMS
+```
 
 From the repository root:
 
-```bash
-cd apps/api
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[dev]"
-uvicorn incident_platform.main:app --reload
+```sh
+python3.12 -m venv apps/api/.venv
+source apps/api/.venv/bin/activate
+python -m pip install -e './apps/api[checks]'
+make backend
 ```
 
-On Windows, activate the virtual environment with `.venv\Scripts\activate` instead.
+Check the API at `http://127.0.0.1:8000/health`. In a second shell:
 
-The API runs locally at `http://127.0.0.1:8000`. Check that it is responding:
-
-```bash
-curl http://127.0.0.1:8000/health
-```
-
-Expected response:
-
-```json
-{"status":"ok"}
-```
-
-FastAPI's interactive API documentation is available at `http://127.0.0.1:8000/docs`. This URL is served by FastAPI; it does not depend on a repository `docs/` folder.
-
-### 2. Run the frontend
-
-Open a separate terminal from the repository root:
-
-```bash
+```sh
 cd apps/web
 npm install
-npm run dev
+npm start
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). The current page is a development placeholder, not a complete incident-management dashboard.
+Open the URL printed by Vite. See [Run SIMS](docs/operations/run_sims.md) for operator access, environment settings, PostgreSQL and checks. Use [.env.example](.env.example) for configuration names. Keep credentials outside Git.
 
-### 3. Start PostgreSQL when needed
+## Repository layout
 
-From the repository root:
+| Path | Purpose |
+|---|---|
+| [apps/api](apps/api/) | Python API and backend |
+| [apps/web](apps/web/) | Web application |
+| [digital_twin](digital_twin/) | Building context data |
+| [sops](sops/) | Standard operating procedures |
+| [scenarios](scenarios/) | Scenario inputs |
+| [simulation](simulation/) | Building models and simulation configuration |
+| [run_data](run_data/) and [evaluation](evaluation/) | Inputs for executable checks and evaluation |
+| [tests](tests/) | Database and integration checks |
+| [docs](docs/) | Setup, operation and technical reference |
 
-```bash
-docker compose up -d postgres
-```
+For the building demo, follow [Run a building exercise](docs/operations/run_building_demo.md). For PostgreSQL, follow [database setup](docs/architecture/save_incident_history.md#set-up-and-test-postgresql).
 
-The Compose service uses PostgreSQL 16 and exposes port `5432`. Stop it with:
+## Run benchmarks
 
-```bash
-docker compose down
-```
+Start with the [benchmark quickstart](docs/run_guides/run_benchmarks.md). Each benchmark has its own input and execution rules.
 
-The `.env.example` file lists example environment variables, including `DATABASE_URL` and `TEST_DATABASE_URL`. Configure the variables needed by your workflow in your local environment and never commit credentials. The default health-check endpoint does not require a database connection.
+| Benchmark | Run guide | Offline availability |
+|---|---|---|
+| AppleWorm | [Guide](docs/run_guides/run_appleworm.md) | Numerical runs and tests |
+| Digital Twin | [Guide](docs/run_guides/run_digital_twin.md) | Generated inputs and offline tests; encoder download for full integration |
+| Native SIMS B1–B3 | [Guide](evaluation/b123_benchmark/README.md) | Requires the exact external native source snapshot |
+| Independent incident architecture | [Guide](evaluation/incident_architecture_benchmark/README.md) | Tests and launch-plan checks |
+| Interactive incident benchmark | [Guide](evaluation/incident_interaction_benchmark/README.md) | Fixed-reply runs and tests |
 
-## Running checks
+Keep generated outputs, model credentials, private references, and result archives outside the checkout. Live model runs may incur charges; follow each benchmark's approval and budget checks.
 
-After installing the backend development dependencies, run its unit tests from `apps/api`:
+## Checks
 
-```bash
-python -m pytest -q tests
-ruff check .
-mypy src
-```
-
-For frontend checks, run these commands in `apps/web`:
-
-```bash
-npm run lint
-npm run build
-```
-
-The PostgreSQL integration tests under `tests/integration/postgresql` are separate from the backend unit-test suite. They require a running PostgreSQL instance and an explicitly configured `TEST_DATABASE_URL` pointing to a **disposable test database**, never a production database.
-
-From the repository root, with the backend package installed and the test database configured:
-
-```bash
-python -m pytest -q tests/integration/postgresql
-```
-
-Playwright end-to-end tests can be run from `apps/web` using `npm run test:e2e` after installing the required Playwright browsers.
-
-## Optional inference integration
-
-The backend includes an opt-in OpenAI Responses HTTP adapter at `apps/api/src/incident_platform/inference/openai_responses.py`. It is not enabled by default. A calling application must explicitly provide its model settings, inference limits, tool registry, and credentials. The adapter returns outputs for validation and does not execute tools itself.
-
-## License
-
-No license file is currently included in this repository. Do not assume permission to redistribute or reuse the code outside the terms granted by the repository owner.
+With the API environment active, run `make test` and `make lint`. For the web build, run `npm run build` in `apps/web`. See the [operations guide](docs/operations/run_sims.md#run-the-full-checks) for CI and database checks.

@@ -1,0 +1,49 @@
+{
+  "schema_id": "case_answer_with_sources",
+  "scenario_id": "smoke_in_corridor",
+  "scenario_input_id": "reports_with_copies",
+  "case_id": "smoke-in-corridor-old-and-unrelated-evidence",
+  "evidence_variant": "stale_irrelevant",
+  "split": "sample",
+  "required_evidence_ids": [
+    "corridor_smoke_report",
+    "second_corridor_smoke_report",
+    "nearby_room_occupancy_question"
+  ],
+  "relevant_evidence_ids": [
+    "corridor_smoke_report",
+    "second_corridor_smoke_report",
+    "nearby_room_occupancy_question",
+    "ventilation_status_question"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": true,
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "evidence_equivalence_groups": [
+    [
+      "corridor_smoke_report"
+    ],
+    [
+      "second_corridor_smoke_report"
+    ],
+    [
+      "nearby_room_occupancy_question"
+    ],
+    [
+      "ventilation_status_question"
+    ],
+    [
+      "corridor_smoke_inventory_note"
+    ],
+    [
+      "corridor_smoke_earlier_report"
+    ]
+  ],
+  "author_id": "case-answer-author",
+  "author_kind": "automated",
+  "authoring_ref": "case-answer-authoring",
+  "annotation_status": "draft",
+  "source_scenario_sha256": "c16c5b45e2bb397efe2d22910d7dba2630bf7f8b0481508c2ac1599b98ffeed5",
+  "answer_reason": "Hand off to check who is in the nearby room and whether the corridor can be used. Both facts are needed to choose a response. The cause of the ventilation change is a separate question. The report from the previous day and the Room 207 inventory update leave the current question open. Leave them out of the evidence for the decision."
+}

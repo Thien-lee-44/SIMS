@@ -1,0 +1,65 @@
+{
+  "action_rubric_source": "data/rubrics/weak_cooling.json",
+  "allowed_action_step_ids": [
+    "equipment_fault_response::case_specific_steps::location_weak_cooling"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Ask for current airflow so staff can choose a response to the cooling problem. The reports still leave it unclear. The controller check and approval for service are separate questions. A report from the same time and place contradicts the first two reports. Keep the conflict open while asking for the facts needed to respond.",
+  "answer_source": "data/upstream/evaluation/expected_answers/weak_cooling/conflicting_reports.json",
+  "author_kind": "automated",
+  "base_id": "weak_cooling",
+  "case_id": "weak_cooling.conflicting",
+  "condition": "conflicting",
+  "evidence_equivalence_groups": [
+    [
+      "airflow_question"
+    ],
+    [
+      "controller_status_question"
+    ],
+    [
+      "cooling_degradation_conflicting_report"
+    ],
+    [
+      "warm_room_report"
+    ],
+    [
+      "weak_cooling_report"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "primary-observation-conflict",
+      "evidence_ids_a": [
+        "cooling_degradation_conflicting_report"
+      ],
+      "evidence_ids_b": [
+        "weak_cooling_report",
+        "warm_room_report"
+      ]
+    }
+  ],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "52d3f8631058c30aa31589f6fb3102b0bd3e6b94e34c98480a3be748cfdad6dd",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "weak_cooling_report",
+    "warm_room_report",
+    "airflow_question",
+    "controller_status_question",
+    "cooling_degradation_conflicting_report"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "weak_cooling_report",
+    "warm_room_report",
+    "airflow_question",
+    "cooling_degradation_conflicting_report"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "5ce5590a433e9ce7027aed2f888318f61147892414823493dfa1007072b6c8ab",
+  "split": "development"
+}

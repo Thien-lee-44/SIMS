@@ -5,27 +5,27 @@ from typing import Literal
 
 from incident_platform.contracts.artifact_references import (
     DtContextArtifactRef,
-    DtSnapshotRef,
     EvaluationRef,
+    MapReference,
 )
-from incident_platform.digital_twin.context_ports import ContextPolicyProvider
+from incident_platform.digital_twin.context_interfaces import ContextPolicyProvider
 from incident_platform.digital_twin.context_service import ContextService
 from incident_platform.persistence.associations import DatabaseSopSources, artifact_identity
-from incident_platform.persistence.errors import PersistenceError
+from incident_platform.persistence.errors import OBSERVATION_SOURCE_MISMATCH, PersistenceError
 from incident_platform.persistence.observation_records import SourceObservationReceipt
 from incident_platform.persistence.records import source_document
 from incident_platform.sop.evaluation_sources import EvidenceSourceRef, SopSourceRef
-from incident_platform.sop.source_context import RetainedEvaluationHistory
+from incident_platform.sop.source_interfaces import SavedEvaluationHistory
 from incident_platform.state.binding import StateBinding
 
 
-class _OwnedPorts:
+class _ReceiptSources:
     def __init__(
         self,
         receipts: tuple[SourceObservationReceipt, ...],
         basis: StateBinding,
         state: bytes,
-        snapshots: dict[tuple[str, str], bytes],
+        map_bytes_by_revision: dict[tuple[str, str], bytes],
     ) -> None:
         self._documents = tuple(
             (
@@ -35,7 +35,7 @@ class _OwnedPorts:
             for r in receipts
         )
         self._basis = StateBinding.model_validate(source_document(basis))
-        self._state, self._snapshots = bytes(state), dict(snapshots)
+        self._state, self._map_bytes_by_revision = bytes(state), dict(map_bytes_by_revision)
 
     def load(self, reference: EvaluationRef) -> bytes | None:
         expected = EvaluationRef.model_validate(source_document(reference))
@@ -49,17 +49,17 @@ class _OwnedPorts:
         expected = StateBinding.model_validate(source_document(binding))
         return self._state if expected == self._basis else None
 
-    def load_snapshot(self, reference: DtSnapshotRef) -> bytes | None:
-        expected = DtSnapshotRef.model_validate(source_document(reference))
-        return self._snapshots.get((expected.dt_snapshot_id, expected.dt_snapshot_version))
+    def load_map(self, reference: MapReference) -> bytes | None:
+        expected = MapReference.model_validate(source_document(reference))
+        return self._map_bytes_by_revision.get((expected.map_id, expected.map_revision))
 
 
 class _CombinedSopSources:
     def __init__(self, readers: tuple[DatabaseSopSources, ...]) -> None:
         self._readers = readers
-        self.resolver_id, self.resolver_rules_version = (
+        self.resolver_id, self.source_rules = (
             readers[0].resolver_id,
-            readers[0].resolver_rules_version,
+            readers[0].source_rules,
         )
 
     @staticmethod
@@ -67,7 +67,7 @@ class _CombinedSopSources:
         present = tuple(v for v in values if v is not None)
         if len(set(present)) > 1:
             raise PersistenceError(
-                "OBSERVATION_SOURCE_MISMATCH", "inconsistent installed source views"
+                OBSERVATION_SOURCE_MISMATCH, "inconsistent installed source views"
             )
         return present[0] if present else None
 
@@ -79,15 +79,14 @@ class _CombinedSopSources:
         expected = EvidenceSourceRef.model_validate(source_document(reference))
         return self._same(tuple(r.evidence_json(expected) for r in self._readers))
 
-    def history_for(self, state: StateBinding) -> RetainedEvaluationHistory:
+    def history_for(self, state: StateBinding) -> SavedEvaluationHistory:
         return self._readers[0].history_for(state)
 
 
 class VerifiedObservationView:
-    """Store factory result; receipts record provenance, not ongoing freshness.
+    """Read the sources that were checked at one state revision.
 
-    A caller must reload for each fresh verification operation and independently
-    check current State after awaits. Historical views stay bound to original n.
+    Read them again for each new check and confirm the current state after a wait.
     """
 
     def __init__(
@@ -96,7 +95,7 @@ class VerifiedObservationView:
         receipts: tuple[SourceObservationReceipt, ...],
         basis: StateBinding,
         state: bytes,
-        snapshots: dict[tuple[str, str], bytes],
+        map_bytes_by_revision: dict[tuple[str, str], bytes],
         readers: tuple[DatabaseSopSources, ...],
         position: Literal["current", "historical"],
         policy: ContextPolicyProvider | None,
@@ -106,12 +105,12 @@ class VerifiedObservationView:
         self.receipt_ids = tuple(r.receipt_id for r in receipts)
         self.basis = StateBinding.model_validate(source_document(basis))
         self.position_at_read = position
-        self.evaluation_owner = _OwnedPorts(receipts, basis, state, snapshots)
+        self.evaluation_reader = _ReceiptSources(receipts, basis, state, map_bytes_by_revision)
         self.sop_reader = _CombinedSopSources(readers) if readers else None
         self.context_service = None
         if policy is not None:
             self.context_service = ContextService(
-                sources=self.evaluation_owner,
+                sources=self.evaluation_reader,
                 policy=policy,
                 clock=clock,
                 new_context_id=new_context_id,

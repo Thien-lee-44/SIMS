@@ -13,6 +13,7 @@ build/
 # Node
 node_modules/
 apps/web/dist/
+*.tsbuildinfo
 
 # Environment / secrets
 .env
@@ -29,11 +30,21 @@ apps/web/dist/
 .coverage
 htmlcov/
 
-# Experiment output
+# Run output goes outside the checkout or in these ignored folders.
 artifacts/
 results/
+# Digital Twin experiment state and public encoder downloads.
+.state/
+cache/
 *.parquet
+# Existing reports here stay tracked. Keep newly generated run records out of Git.
+/run_data/past_runs/*
 
-# Local databases / storage
+# Database files and file storage
 *.db
 .minio/
+
+# Local frontend skill reports and copied runtime assets
+/.taste-skill/
+/apps/web/public/assets/taste/
+/skills-lock.json

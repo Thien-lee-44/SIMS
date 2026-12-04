@@ -1,0 +1,38 @@
+{
+  "allowed_steps": [
+    "intake",
+    "asset-location",
+    "impact",
+    "dependency-information",
+    "restoration-review",
+    "handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "human_handoff",
+  "conflict_decision": "human_handoff",
+  "conflict_sides": [
+    2
+  ],
+  "critical": 2,
+  "difficulty": "complex",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05"
+  ],
+  "fallback_decision": "human_handoff",
+  "family": "equipment_utility",
+  "id": "partial_cooling_recovery",
+  "independent_reviews": [],
+  "mechanism": "One room recovers while a second remains warm after the same AHU event; a global resolved label would be premature.",
+  "missing": true,
+  "reason": "Handoff the premature restoration request and retain the unresolved room-specific service impact.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Partial recovery without proof of service restoration"
+}

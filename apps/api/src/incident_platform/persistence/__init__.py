@@ -1,4 +1,4 @@
-"""Application-installed durable PostgreSQL adapters (ADR 0003)."""
+"""Application-installed durable PostgreSQL adapters."""
 
 from incident_platform.persistence.associations import (
     AcceptedAuditArtifact,
@@ -9,8 +9,8 @@ from incident_platform.persistence.errors import CommitOutcomeUnknown, Persisten
 from incident_platform.persistence.history import PostgresHistoryView
 from incident_platform.persistence.observation_records import SourceObservationReceipt
 from incident_platform.persistence.observations import SourceObservationStore
-from incident_platform.persistence.records import RetainedArtifact, StateCommitReceipt
-from incident_platform.persistence.store import PostgresStore
+from incident_platform.persistence.records import SavedArtifact, StateCommitReceipt
+from incident_platform.persistence.state_store import PostgresStore
 
 __all__ = [
     "AcceptedAuditArtifact",
@@ -19,7 +19,7 @@ __all__ = [
     "PersistenceError",
     "PostgresHistoryView",
     "PostgresStore",
-    "RetainedArtifact",
+    "SavedArtifact",
     "SopResolverIdentity",
     "SourceObservationReceipt",
     "SourceObservationStore",

@@ -1,0 +1,29 @@
+{
+  "schema_id": "incident_state",
+  "run_id": "run_conflicting_fire_reports",
+  "incident_id": "incident_smoke_in_room",
+  "state_version": 0,
+  "hypotheses": [
+    {
+      "hypothesis_id": "hyp-fire-room-201",
+      "statement": "There is a fire in room 201.",
+      "assessment": "unknown",
+      "evidence_refs": []
+    }
+  ],
+  "evidence_refs": [],
+  "conflicts": [],
+  "mandatory_missing_information": [],
+  "sop_applicability": [],
+  "digital_twin_context_refs": [],
+  "current_plan": [],
+  "recommendation_verification": null,
+  "risk_severity": {
+    "assessment": "unknown"
+  },
+  "routing_metadata": {
+    "rule_set": "count_source_reads_and_plan_changes",
+    "retrieval_count": 0,
+    "replan_count": 0
+  }
+}

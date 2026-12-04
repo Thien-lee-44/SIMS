@@ -1,0 +1,998 @@
+{
+  "building_id": "ho_chi_minh_city_public_office",
+  "design_revision": 1,
+  "units": {
+    "length": "m",
+    "temperature": "K",
+    "time": "s"
+  },
+  "axes": {
+    "horizontal_axes": [
+      "x",
+      "z"
+    ],
+    "vertical_axis": "y",
+    "origin_m": [0, 0, 0]
+  },
+  "outdoor_temperature_k": 307.15,
+  "floors": [
+    {
+      "entity_id": "ground_floor",
+      "level": 0,
+      "elevation_m": 0.0,
+      "height_m": 3.0,
+      "outline_xz_m": [
+        [0, 0],
+        [24, 0],
+        [24, 14],
+        [0, 14]
+      ],
+      "slab_depth_m": 0.2
+    },
+    {
+      "entity_id": "upper_floor",
+      "level": 1,
+      "elevation_m": 3.4,
+      "height_m": 3.0,
+      "outline_xz_m": [
+        [0, 0],
+        [24, 0],
+        [24, 14],
+        [0, 14]
+      ],
+      "slab_depth_m": 0.2
+    }
+  ],
+  "spaces": [
+    {
+      "entity_id": "ground_floor_hall",
+      "kind": "corridor",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [0, 5],
+        [24, 5],
+        [24, 8],
+        [0, 8]
+      ]
+    },
+    {
+      "entity_id": "public_waiting",
+      "kind": "room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [0, 0],
+        [9, 0],
+        [9, 5],
+        [0, 5]
+      ],
+      "thermal": {
+        "volume_m3": 135.0,
+        "heat_capacity_j_per_k": 900000,
+        "outside_heat_transfer_w_per_k": 90,
+        "initial_temperature_k": 298.15,
+        "internal_heat_w": 1410
+      }
+    },
+    {
+      "entity_id": "permit_office",
+      "kind": "room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [9, 0],
+        [17, 0],
+        [17, 5],
+        [9, 5]
+      ],
+      "thermal": {
+        "volume_m3": 120.0,
+        "heat_capacity_j_per_k": 800000,
+        "outside_heat_transfer_w_per_k": 80,
+        "initial_temperature_k": 298.15,
+        "internal_heat_w": 1080
+      }
+    },
+    {
+      "entity_id": "public_stairs",
+      "kind": "stairwell",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [17, 0],
+        [21, 0],
+        [21, 5],
+        [17, 5]
+      ]
+    },
+    {
+      "entity_id": "public_toilets",
+      "kind": "room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [21, 0],
+        [24, 0],
+        [24, 5],
+        [21, 5]
+      ]
+    },
+    {
+      "entity_id": "public_service_desk",
+      "kind": "room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [0, 8],
+        [8, 8],
+        [8, 14],
+        [0, 14]
+      ],
+      "thermal": {
+        "volume_m3": 144.0,
+        "heat_capacity_j_per_k": 960000,
+        "outside_heat_transfer_w_per_k": 96,
+        "initial_temperature_k": 298.15,
+        "internal_heat_w": 1101
+      }
+    },
+    {
+      "entity_id": "staff_store",
+      "kind": "room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [8, 8],
+        [16, 8],
+        [16, 14],
+        [8, 14]
+      ]
+    },
+    {
+      "entity_id": "public_mechanical_room",
+      "kind": "mechanical_room",
+      "floor_id": "ground_floor",
+      "outline_xz_m": [
+        [16, 8],
+        [24, 8],
+        [24, 14],
+        [16, 14]
+      ]
+    },
+    {
+      "entity_id": "upper_floor_hall",
+      "kind": "corridor",
+      "floor_id": "upper_floor",
+      "outline_xz_m": [
+        [0, 5],
+        [24, 5],
+        [24, 8],
+        [0, 8]
+      ]
+    },
+    {
+      "entity_id": "staff_office",
+      "kind": "room",
+      "floor_id": "upper_floor",
+      "outline_xz_m": [
+        [0, 0],
+        [10, 0],
+        [10, 5],
+        [0, 5]
+      ],
+      "thermal": {
+        "volume_m3": 150.0,
+        "heat_capacity_j_per_k": 1000000,
+        "outside_heat_transfer_w_per_k": 100,
+        "initial_temperature_k": 298.15,
+        "internal_heat_w": 1675
+      }
+    },
+    {
+      "entity_id": "meeting_room",
+      "kind": "room",
+      "floor_id": "upper_floor",
+      "outline_xz_m": [
+        [10, 0],
+        [17, 0],
+        [17, 5],
+        [10, 5]
+      ],
+      "thermal": {
+        "volume_m3": 105.0,
+        "heat_capacity_j_per_k": 700000,
+        "outside_heat_transfer_w_per_k": 70,
+        "initial_temperature_k": 298.15,
+        "internal_heat_w": 1100
+      }
+    },
+    {
+      "entity_id": "staff_stairs",
+      "kind": "stairwell",
+      "floor_id": "upper_floor",
+      "outline_xz_m": [
+        [17, 0],
+        [21, 0],
+        [21, 5],
+        [17, 5]
+      ]
+    },
+    {
+      "entity_id": "staff_toilets",
+      "kind": "room",
+      "floor_id": "upper_floor",
+      "outline_xz_m": [
+        [21, 0],
+        [24, 0],
+        [24, 5],
+        [21, 5]
+      ]
+    },
+    {
+      "entity_id": "records_room",
+      "kind": "room",
+      "floor_id": "upper_floor",
+      "outline_xz_m": [
+        [0, 8],
+        [8, 8],
+        [8, 14],
+        [0, 14]
+      ],
+      "thermal": {
+        "volume_m3": 144.0,
+        "heat_capacity_j_per_k": 960000,
+        "outside_heat_transfer_w_per_k": 96,
+        "initial_temperature_k": 298.15,
+        "internal_heat_w": 780
+      }
+    },
+    {
+      "entity_id": "staff_break_room",
+      "kind": "room",
+      "floor_id": "upper_floor",
+      "outline_xz_m": [
+        [8, 8],
+        [16, 8],
+        [16, 14],
+        [8, 14]
+      ]
+    },
+    {
+      "entity_id": "staff_mechanical_room",
+      "kind": "mechanical_room",
+      "floor_id": "upper_floor",
+      "outline_xz_m": [
+        [16, 8],
+        [24, 8],
+        [24, 14],
+        [16, 14]
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "kind": "door",
+      "entity_id": "public_waiting_door",
+      "space_id": "public_waiting",
+      "position_xz_m": [4.5, 5],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "ground_floor_hall"
+      ]
+    },
+    {
+      "kind": "door",
+      "entity_id": "permit_office_door",
+      "space_id": "permit_office",
+      "position_xz_m": [13.0, 5],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "ground_floor_hall"
+      ]
+    },
+    {
+      "kind": "desk",
+      "entity_id": "permit_office_desk",
+      "space_id": "permit_office",
+      "position_xz_m": [10.3, 1.4],
+      "placement": {
+        "size_m": [1.4, 0.75, 0.65],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "chair",
+      "entity_id": "permit_office_chair",
+      "space_id": "permit_office",
+      "position_xz_m": [10.3, 2.15],
+      "placement": {
+        "size_m": [0.48, 0.9, 0.48],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "door",
+      "entity_id": "public_stairs_door",
+      "space_id": "public_stairs",
+      "position_xz_m": [19.0, 5],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "ground_floor_hall"
+      ]
+    },
+    {
+      "kind": "stairs",
+      "entity_id": "public_stairs_stairs",
+      "space_id": "public_stairs",
+      "position_xz_m": [19.0, 2.5],
+      "placement": {
+        "size_m": [2.2, 3.0, 3.2],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "door",
+      "entity_id": "public_toilets_door",
+      "space_id": "public_toilets",
+      "position_xz_m": [22.5, 5],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "ground_floor_hall"
+      ]
+    },
+    {
+      "kind": "door",
+      "entity_id": "public_service_desk_door",
+      "space_id": "public_service_desk",
+      "position_xz_m": [4.0, 8],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "ground_floor_hall"
+      ]
+    },
+    {
+      "kind": "desk",
+      "entity_id": "public_service_desk_desk",
+      "space_id": "public_service_desk",
+      "position_xz_m": [1.3, 9.4],
+      "placement": {
+        "size_m": [1.4, 0.75, 0.65],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "chair",
+      "entity_id": "public_service_desk_chair",
+      "space_id": "public_service_desk",
+      "position_xz_m": [1.3, 10.15],
+      "placement": {
+        "size_m": [0.48, 0.9, 0.48],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "door",
+      "entity_id": "staff_store_door",
+      "space_id": "staff_store",
+      "position_xz_m": [12.0, 8],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "ground_floor_hall"
+      ]
+    },
+    {
+      "kind": "door",
+      "entity_id": "public_mechanical_room_door",
+      "space_id": "public_mechanical_room",
+      "position_xz_m": [20.0, 8],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "ground_floor_hall"
+      ]
+    },
+    {
+      "kind": "power_panel",
+      "entity_id": "public_mechanical_room_power_panel",
+      "space_id": "public_mechanical_room",
+      "position_xz_m": [16.08, 8.8],
+      "placement": {
+        "size_m": [0.16, 0.65, 0.5],
+        "bottom_m": 1.1,
+        "heading_degrees": 0,
+        "mount": "wall"
+      }
+    },
+    {
+      "kind": "door",
+      "entity_id": "main_entry",
+      "space_id": "ground_floor_hall",
+      "position_xz_m": [0.09, 6.5],
+      "placement": {
+        "size_m": [0.18, 2.2, 1.5],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "wall"
+      }
+    },
+    {
+      "kind": "emergency_exit",
+      "entity_id": "side_exit",
+      "space_id": "ground_floor_hall",
+      "position_xz_m": [23.91, 6.5],
+      "placement": {
+        "size_m": [0.18, 2.2, 1.2],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "wall"
+      }
+    },
+    {
+      "kind": "door",
+      "entity_id": "staff_office_door",
+      "space_id": "staff_office",
+      "position_xz_m": [5.0, 5],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "upper_floor_hall"
+      ]
+    },
+    {
+      "kind": "desk",
+      "entity_id": "staff_office_desk",
+      "space_id": "staff_office",
+      "position_xz_m": [1.3, 1.4],
+      "placement": {
+        "size_m": [1.4, 0.75, 0.65],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "chair",
+      "entity_id": "staff_office_chair",
+      "space_id": "staff_office",
+      "position_xz_m": [1.3, 2.15],
+      "placement": {
+        "size_m": [0.48, 0.9, 0.48],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "door",
+      "entity_id": "meeting_room_door",
+      "space_id": "meeting_room",
+      "position_xz_m": [13.5, 5],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "upper_floor_hall"
+      ]
+    },
+    {
+      "kind": "desk",
+      "entity_id": "meeting_room_desk",
+      "space_id": "meeting_room",
+      "position_xz_m": [11.3, 1.4],
+      "placement": {
+        "size_m": [1.4, 0.75, 0.65],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "chair",
+      "entity_id": "meeting_room_chair",
+      "space_id": "meeting_room",
+      "position_xz_m": [11.3, 2.15],
+      "placement": {
+        "size_m": [0.48, 0.9, 0.48],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "door",
+      "entity_id": "staff_stairs_door",
+      "space_id": "staff_stairs",
+      "position_xz_m": [19.0, 5],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "upper_floor_hall"
+      ]
+    },
+    {
+      "kind": "stairs",
+      "entity_id": "staff_stairs_stairs",
+      "space_id": "staff_stairs",
+      "position_xz_m": [19.0, 2.5],
+      "placement": {
+        "size_m": [2.2, 3.0, 3.2],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "door",
+      "entity_id": "staff_toilets_door",
+      "space_id": "staff_toilets",
+      "position_xz_m": [22.5, 5],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "upper_floor_hall"
+      ]
+    },
+    {
+      "kind": "door",
+      "entity_id": "records_room_door",
+      "space_id": "records_room",
+      "position_xz_m": [4.0, 8],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "upper_floor_hall"
+      ]
+    },
+    {
+      "kind": "desk",
+      "entity_id": "records_room_desk",
+      "space_id": "records_room",
+      "position_xz_m": [1.3, 9.4],
+      "placement": {
+        "size_m": [1.4, 0.75, 0.65],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "chair",
+      "entity_id": "records_room_chair",
+      "space_id": "records_room",
+      "position_xz_m": [1.3, 10.15],
+      "placement": {
+        "size_m": [0.48, 0.9, 0.48],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "kind": "door",
+      "entity_id": "staff_break_room_door",
+      "space_id": "staff_break_room",
+      "position_xz_m": [12.0, 8],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "upper_floor_hall"
+      ]
+    },
+    {
+      "kind": "door",
+      "entity_id": "staff_mechanical_room_door",
+      "space_id": "staff_mechanical_room",
+      "position_xz_m": [20.0, 8],
+      "placement": {
+        "size_m": [1.2, 2.1, 0.16],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "doorway"
+      },
+      "connected_space_ids": [
+        "upper_floor_hall"
+      ]
+    },
+    {
+      "kind": "power_panel",
+      "entity_id": "staff_mechanical_room_power_panel",
+      "space_id": "staff_mechanical_room",
+      "position_xz_m": [16.08, 8.8],
+      "placement": {
+        "size_m": [0.16, 0.65, 0.5],
+        "bottom_m": 1.1,
+        "heading_degrees": 0,
+        "mount": "wall"
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "kind": "air_outlet",
+      "entity_id": "public_waiting_air_outlet",
+      "space_id": "public_waiting",
+      "position_xz_m": [4.5, 2.5],
+      "placement": {
+        "size_m": [0.6, 0.2, 0.6],
+        "bottom_m": 2.8,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      },
+      "air_handler_id": "public_air_handler",
+      "served_room_id": "public_waiting",
+      "rated_airflow_kg_s": 0.23
+    },
+    {
+      "kind": "air_outlet",
+      "entity_id": "permit_office_air_outlet",
+      "space_id": "permit_office",
+      "position_xz_m": [13.0, 2.5],
+      "placement": {
+        "size_m": [0.6, 0.2, 0.6],
+        "bottom_m": 2.8,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      },
+      "air_handler_id": "public_air_handler",
+      "served_room_id": "permit_office",
+      "rated_airflow_kg_s": 0.18
+    },
+    {
+      "kind": "air_outlet",
+      "entity_id": "public_service_desk_air_outlet",
+      "space_id": "public_service_desk",
+      "position_xz_m": [4.0, 11.0],
+      "placement": {
+        "size_m": [0.6, 0.2, 0.6],
+        "bottom_m": 2.8,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      },
+      "air_handler_id": "public_air_handler",
+      "served_room_id": "public_service_desk",
+      "rated_airflow_kg_s": 0.2
+    },
+    {
+      "kind": "air_handler",
+      "entity_id": "public_air_handler",
+      "space_id": "public_mechanical_room",
+      "position_xz_m": [17.9, 9.8],
+      "placement": {
+        "size_m": [2.3, 1.5, 1.1],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      },
+      "rated_airflow_kg_s": 0.61,
+      "supply_temperature_k": 288.15,
+      "fan": {
+        "entity_id": "public_air_handler_fan",
+        "lowest_health": 0.2,
+        "position_m": [-0.55, 0.25, 0],
+        "size_m": [0.7, 0.85, 0.8]
+      },
+      "cooling_coil": {
+        "entity_id": "public_air_handler_coil",
+        "lowest_health": 0.2,
+        "position_m": [0.55, 0.25, 0],
+        "size_m": [0.65, 0.85, 0.8]
+      }
+    },
+    {
+      "kind": "air_outlet",
+      "entity_id": "staff_office_air_outlet",
+      "space_id": "staff_office",
+      "position_xz_m": [5.0, 2.5],
+      "placement": {
+        "size_m": [0.6, 0.2, 0.6],
+        "bottom_m": 2.8,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      },
+      "air_handler_id": "staff_air_handler",
+      "served_room_id": "staff_office",
+      "rated_airflow_kg_s": 0.26
+    },
+    {
+      "kind": "air_outlet",
+      "entity_id": "meeting_room_air_outlet",
+      "space_id": "meeting_room",
+      "position_xz_m": [13.5, 2.5],
+      "placement": {
+        "size_m": [0.6, 0.2, 0.6],
+        "bottom_m": 2.8,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      },
+      "air_handler_id": "staff_air_handler",
+      "served_room_id": "meeting_room",
+      "rated_airflow_kg_s": 0.18
+    },
+    {
+      "kind": "air_outlet",
+      "entity_id": "records_room_air_outlet",
+      "space_id": "records_room",
+      "position_xz_m": [4.0, 11.0],
+      "placement": {
+        "size_m": [0.6, 0.2, 0.6],
+        "bottom_m": 2.8,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      },
+      "air_handler_id": "staff_air_handler",
+      "served_room_id": "records_room",
+      "rated_airflow_kg_s": 0.17
+    },
+    {
+      "kind": "air_handler",
+      "entity_id": "staff_air_handler",
+      "space_id": "staff_mechanical_room",
+      "position_xz_m": [17.9, 9.8],
+      "placement": {
+        "size_m": [2.3, 1.5, 1.1],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      },
+      "rated_airflow_kg_s": 0.61,
+      "supply_temperature_k": 288.15,
+      "fan": {
+        "entity_id": "staff_air_handler_fan",
+        "lowest_health": 0.2,
+        "position_m": [-0.55, 0.25, 0],
+        "size_m": [0.7, 0.85, 0.8]
+      },
+      "cooling_coil": {
+        "entity_id": "staff_air_handler_coil",
+        "lowest_health": 0.2,
+        "position_m": [0.55, 0.25, 0],
+        "size_m": [0.65, 0.85, 0.8]
+      }
+    }
+  ],
+  "sensors": [
+    {
+      "kind": "airflow_sensor",
+      "entity_id": "public_waiting_airflow_sensor",
+      "space_id": "public_waiting",
+      "position_xz_m": [4.5, 2.5],
+      "placement": {
+        "size_m": [0.15, 0.08, 0.15],
+        "bottom_m": 2.72,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "public_waiting_air_outlet"
+      },
+      "outlet_id": "public_waiting_air_outlet"
+    },
+    {
+      "kind": "temperature_sensor",
+      "entity_id": "public_waiting_temperature_sensor",
+      "space_id": "public_waiting",
+      "position_xz_m": [1.5, 0.04],
+      "placement": {
+        "size_m": [0.14, 0.12, 0.08],
+        "bottom_m": 1.25,
+        "heading_degrees": 0,
+        "mount": "wall"
+      },
+      "room_id": "public_waiting",
+      "bias_limit_k": 5
+    },
+    {
+      "kind": "airflow_sensor",
+      "entity_id": "permit_office_airflow_sensor",
+      "space_id": "permit_office",
+      "position_xz_m": [13.0, 2.5],
+      "placement": {
+        "size_m": [0.15, 0.08, 0.15],
+        "bottom_m": 2.72,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "permit_office_air_outlet"
+      },
+      "outlet_id": "permit_office_air_outlet"
+    },
+    {
+      "kind": "temperature_sensor",
+      "entity_id": "permit_office_temperature_sensor",
+      "space_id": "permit_office",
+      "position_xz_m": [10.5, 0.04],
+      "placement": {
+        "size_m": [0.14, 0.12, 0.08],
+        "bottom_m": 1.25,
+        "heading_degrees": 0,
+        "mount": "wall"
+      },
+      "room_id": "permit_office",
+      "bias_limit_k": 5
+    },
+    {
+      "kind": "temperature_sensor",
+      "entity_id": "permit_office_reference_sensor",
+      "space_id": "permit_office",
+      "position_xz_m": [11.5, 0.04],
+      "placement": {
+        "size_m": [0.14, 0.12, 0.08],
+        "bottom_m": 1.25,
+        "heading_degrees": 0,
+        "mount": "wall"
+      },
+      "room_id": "permit_office",
+      "bias_limit_k": 5
+    },
+    {
+      "kind": "airflow_sensor",
+      "entity_id": "public_service_desk_airflow_sensor",
+      "space_id": "public_service_desk",
+      "position_xz_m": [4.0, 11.0],
+      "placement": {
+        "size_m": [0.15, 0.08, 0.15],
+        "bottom_m": 2.72,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "public_service_desk_air_outlet"
+      },
+      "outlet_id": "public_service_desk_air_outlet"
+    },
+    {
+      "kind": "temperature_sensor",
+      "entity_id": "public_service_desk_temperature_sensor",
+      "space_id": "public_service_desk",
+      "position_xz_m": [1.5, 13.96],
+      "placement": {
+        "size_m": [0.14, 0.12, 0.08],
+        "bottom_m": 1.25,
+        "heading_degrees": 0,
+        "mount": "wall"
+      },
+      "room_id": "public_service_desk",
+      "bias_limit_k": 5
+    },
+    {
+      "kind": "airflow_sensor",
+      "entity_id": "staff_office_airflow_sensor",
+      "space_id": "staff_office",
+      "position_xz_m": [5.0, 2.5],
+      "placement": {
+        "size_m": [0.15, 0.08, 0.15],
+        "bottom_m": 2.72,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "staff_office_air_outlet"
+      },
+      "outlet_id": "staff_office_air_outlet"
+    },
+    {
+      "kind": "temperature_sensor",
+      "entity_id": "staff_office_temperature_sensor",
+      "space_id": "staff_office",
+      "position_xz_m": [1.5, 0.04],
+      "placement": {
+        "size_m": [0.14, 0.12, 0.08],
+        "bottom_m": 1.25,
+        "heading_degrees": 0,
+        "mount": "wall"
+      },
+      "room_id": "staff_office",
+      "bias_limit_k": 5
+    },
+    {
+      "kind": "airflow_sensor",
+      "entity_id": "meeting_room_airflow_sensor",
+      "space_id": "meeting_room",
+      "position_xz_m": [13.5, 2.5],
+      "placement": {
+        "size_m": [0.15, 0.08, 0.15],
+        "bottom_m": 2.72,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "meeting_room_air_outlet"
+      },
+      "outlet_id": "meeting_room_air_outlet"
+    },
+    {
+      "kind": "temperature_sensor",
+      "entity_id": "meeting_room_temperature_sensor",
+      "space_id": "meeting_room",
+      "position_xz_m": [11.5, 0.04],
+      "placement": {
+        "size_m": [0.14, 0.12, 0.08],
+        "bottom_m": 1.25,
+        "heading_degrees": 0,
+        "mount": "wall"
+      },
+      "room_id": "meeting_room",
+      "bias_limit_k": 5
+    },
+    {
+      "kind": "airflow_sensor",
+      "entity_id": "records_room_airflow_sensor",
+      "space_id": "records_room",
+      "position_xz_m": [4.0, 11.0],
+      "placement": {
+        "size_m": [0.15, 0.08, 0.15],
+        "bottom_m": 2.72,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "records_room_air_outlet"
+      },
+      "outlet_id": "records_room_air_outlet"
+    },
+    {
+      "kind": "temperature_sensor",
+      "entity_id": "records_room_temperature_sensor",
+      "space_id": "records_room",
+      "position_xz_m": [1.5, 13.96],
+      "placement": {
+        "size_m": [0.14, 0.12, 0.08],
+        "bottom_m": 1.25,
+        "heading_degrees": 0,
+        "mount": "wall"
+      },
+      "room_id": "records_room",
+      "bias_limit_k": 5
+    }
+  ]
+}

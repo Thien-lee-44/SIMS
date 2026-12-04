@@ -1,53 +1,66 @@
-"""Parallel source-assessment v2 wires, not State mutation or output acceptance."""
+"""Record facts found when checking a case procedure."""
 
 from typing import Annotated, Literal, Self
 
 from pydantic import AfterValidator, Field, StrictBool, model_validator
 from pydantic_core import PydanticCustomError
 
-from incident_platform.contracts.artifact_references import DtContextArtifactRef
+from incident_platform.contracts.artifact_references import (
+    DtContextArtifactRef,
+    JsonFormat,
+    Sha256Algorithm,
+)
 from incident_platform.contracts.fields import StableId, reject_duplicates
+from incident_platform.contracts.map_check_codes import CONTEXT_UNUSABLE
+from incident_platform.contracts.procedure_check_codes import (
+    KNOWN_VALUE,
+    SOURCE_CONFLICT,
+    SOURCE_EXPLICIT_UNKNOWN,
+    SOURCE_MISSING,
+    SOURCE_POLICY_UNAVAILABLE,
+)
 from incident_platform.contracts.raw_evidence import Digest, RawEvidenceScope, RawRecord
 from incident_platform.contracts.text import NonBlankText
 from incident_platform.digital_twin.query_model import GraphQuery
 from incident_platform.digital_twin.raw_context import RawDtContextRef
 from incident_platform.sop.evaluation_sources import (
+    SOURCE_FACT_UNKNOWN,
     DtAttributeRef,
     EvidenceFieldRef,
     EvidenceSourceRef,
     Truth,
 )
-from incident_platform.sop.location_definition import SopSourceRefV2
-from incident_platform.sop.raw_sources import RawFactSource
+from incident_platform.sop.location_definition import CaseProcedureRef
+from incident_platform.sop.raw_evaluation import RawFactSource, SopCheckHashFields, SopCheckKind
 from incident_platform.state.binding import StateBinding
 
 Ids = Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
 StepIds = Annotated[tuple[StableId, ...], Field(min_length=1), AfterValidator(reject_duplicates)]
 
 
-class RawContextClaimV2(RawRecord):
+class RawCaseContextClaim(RawRecord):
     context: RawDtContextRef
     query: GraphQuery
 
 
-class StateContextClaimV2(RawRecord):
+class StateCaseContextClaim(RawRecord):
     context: DtContextArtifactRef
     query: GraphQuery
 
 
-class RawSourceSelectionV2(RawRecord):
+class RawCaseSourceSelection(RawRecord):
     scope: RawEvidenceScope
-    sop: SopSourceRefV2
+    sop: CaseProcedureRef
     step_ids: StepIds
-    contexts: tuple[RawContextClaimV2, ...]
+    contexts: tuple[RawCaseContextClaim, ...]
 
 
-class StateSourceSelectionV2(RawRecord):
+class StateCaseSourceSelection(RawRecord):
     state: StateBinding
-    sop: SopSourceRefV2
+    sop: CaseProcedureRef
     step_ids: StepIds
     evidence_sources: tuple[EvidenceSourceRef, ...]
-    contexts: tuple[StateContextClaimV2, ...]
+    contexts: tuple[StateCaseContextClaim, ...]
 
 
 class LocationSourceRef(RawRecord):
@@ -59,7 +72,7 @@ class LocationSourceRef(RawRecord):
     candidate_entity_ids: Ids
 
 
-class FactFindingV2(RawRecord):
+class CaseFactFinding(RawRecord):
     requirement_id: StableId
     status: Literal["known", "unknown", "missing", "conflicted"]
     value: StrictBool | NonBlankText | None
@@ -81,32 +94,30 @@ class FactFindingV2(RawRecord):
         if self.status == "known" and (not self.source_refs or self.conflict_refs):
             raise ValueError("known requires sources and no unresolved State conflict")
         reasons = {
-            "known": {"KNOWN_VALUE"},
-            "missing": {"SOURCE_MISSING"},
-            "conflicted": {"SOURCE_CONFLICT"},
-            "unknown": {"SOURCE_EXPLICIT_UNKNOWN", "CONTEXT_UNUSABLE", "SOURCE_POLICY_UNAVAILABLE"},
+            "known": {KNOWN_VALUE},
+            "missing": {SOURCE_MISSING},
+            "conflicted": {SOURCE_CONFLICT},
+            SOURCE_FACT_UNKNOWN: {SOURCE_EXPLICIT_UNKNOWN, CONTEXT_UNUSABLE, SOURCE_POLICY_UNAVAILABLE},
         }
         if self.reason_code not in reasons[self.status]:
             raise ValueError("fact status and reason disagree")
         return self
 
 
-class StepFindingV2(RawRecord):
+class CaseStepFinding(RawRecord):
     step_id: StableId
-    requirements: tuple[FactFindingV2, ...]
+    requirements: tuple[CaseFactFinding, ...]
     predicate_result: Truth
     mandatory_unknown: Ids
     applicability: Literal["applicable", "not_applicable", "unknown"]
     transition_results: tuple[tuple[StableId, Truth], ...]
 
 
-class RawSopEvaluationV2(RawRecord):
-    schema_id: Literal["raw_sop_evaluation"]
-    schema_version: Literal["2.0.0"]
+class RawCaseSopEvaluation(RawRecord):
+    schema_id: Literal[SopCheckKind.EVIDENCE_LOCATION]
     evaluation_id: StableId
-    evaluator_rules_version: Literal["raw-sop-source-facts-r2"]
-    selection: RawSourceSelectionV2
-    steps: tuple[StepFindingV2, ...]
+    selection: RawCaseSourceSelection
+    steps: tuple[CaseStepFinding, ...]
 
     @model_validator(mode="after")
     def _raw_only(self) -> Self:
@@ -126,13 +137,11 @@ class RawSopEvaluationV2(RawRecord):
         return self
 
 
-class SopEvaluationV2(RawRecord):
-    schema_id: Literal["sop_evaluation"]
-    schema_version: Literal["2.0.0"]
+class StateCaseSopEvaluation(RawRecord):
+    schema_id: Literal[SopCheckKind.STATE_LOCATION]
     evaluation_id: StableId
-    evaluator_rules_version: Literal["sop-source-assessment-r2"]
-    selection: StateSourceSelectionV2
-    steps: tuple[StepFindingV2, ...]
+    selection: StateCaseSourceSelection
+    steps: tuple[CaseStepFinding, ...]
 
     @model_validator(mode="after")
     def _state_only(self) -> Self:
@@ -150,21 +159,19 @@ class SopEvaluationV2(RawRecord):
         return self
 
 
-class RawEvaluationRefV2(RawRecord):
-    schema_id: Literal["raw_sop_evaluation"]
-    schema_version: Literal["2.0.0"]
+class RawCaseEvaluationRef(RawRecord):
+    schema_id: Literal[SopCheckKind.EVIDENCE_LOCATION]
     evaluation_id: StableId
     artifact_sha256: Digest
-    hash_algorithm: Literal["sha-256"]
-    canonicalization_id: Literal["plan04-jcs-rfc8785-v1"]
-    projection_id: Literal["raw-sop-evaluation-document-r2"]
+    hash_algorithm: Sha256Algorithm
+    json_format: JsonFormat
+    hash_fields: Literal[SopCheckHashFields.DOCUMENT]
 
 
-class EvaluationRefV2(RawRecord):
-    schema_id: Literal["sop_evaluation"]
-    schema_version: Literal["2.0.0"]
+class StateCaseEvaluationRef(RawRecord):
+    schema_id: Literal[SopCheckKind.STATE_LOCATION]
     evaluation_id: StableId
     artifact_sha256: Digest
-    hash_algorithm: Literal["sha-256"]
-    canonicalization_id: Literal["plan04-jcs-rfc8785-v1"]
-    projection_id: Literal["sop-evaluation-document-r2"]
+    hash_algorithm: Sha256Algorithm
+    json_format: JsonFormat
+    hash_fields: Literal[SopCheckHashFields.DOCUMENT]

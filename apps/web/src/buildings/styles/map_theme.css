@@ -1,0 +1,235 @@
+/* Shared application colours. */
+/* The Building workspace uses the same surfaces, text and accent as the rest of the app. */
+.sims-app .building-workspace {
+  --workspace-surface: var(--site-surface);
+  --workspace-border: var(--site-line);
+  --workspace-muted: var(--site-muted);
+  background: var(--site-bg);
+  color: var(--site-ink);
+}
+.sims-app .building-workspace :is(.map-header, .map-panel, .object-list, .inspector, .viewport-heading, .inspector-heading, .inspector-top, .view-footer, .replay, .object-list .panel-heading) { background: var(--site-surface); border-color: var(--site-line); color: var(--site-ink); }
+.sims-app .building-workspace :is(.map-header h1, .explorer-heading h2, .viewport-heading h2, .inspector-heading h2, .selected-object h3, .object-property dd, .reading strong, .replay-time output, .view-status strong) { color: var(--site-ink); }
+.sims-app .building-workspace :is(.workspace-eyebrow, .workspace-description, .workspace-summary > div > span, .object-property dt, .view-status span, .inspector-empty, .replay-time, .run-targets, .run-choice) { color: var(--site-muted); }
+.sims-app .building-workspace :is(.view-actions, .selected-object, .reading, .related-objects .object-button, .workspace-files > summary, .workspace-files > .file-actions, .filter-options, .id-value) { background: var(--site-hover); color: var(--site-ink); border-color: var(--site-line); }
+.sims-app .building-workspace :is(.view-actions button, .floor-choice select, .object-search, .object-search input, .filter-options select, .mobile-map-tools button) { background: var(--site-surface); color: var(--site-ink); border-color: var(--site-field-line); }
+.sims-app .building-workspace :is(.object-button, .floor-button, .room-group > summary, .details-button, .object-filter > summary, .reading, .reading span, .reading code, .view-actions button) { color: var(--site-ink); }
+.sims-app .building-workspace :is(.object-button, .floor-button, .room-group > summary, .view-actions button, .details-button):hover { background: var(--site-hover); }
+.sims-app .building-workspace :is(.floor-button[aria-pressed="true"], .mobile-map-tools button[aria-expanded="true"]) { background: var(--site-selected); color: var(--site-accent); border-color: var(--site-accent); }
+.sims-app .building-workspace :is(.fan-actions button, .practice-actions button, .id-value button) { color: var(--site-accent); border-color: var(--site-field-line); }
+.sims-app .building-workspace :is(.fan-actions button, .practice-actions button) { background: var(--site-selected); }
+.sims-app .building-workspace .selected-icon { background: var(--site-selected); color: var(--site-accent); }
+.sims-app .building-workspace .selected-object small { background: var(--site-selected); color: var(--site-accent); }
+.sims-app .building-workspace .object-search input::placeholder { color: var(--site-muted); }
+.sims-app .building-workspace :is(.inspector-body h3, .workspace-summary strong, .building-path strong) { color: var(--site-ink); }
+.sims-app .building-workspace :is(.floor-choice, .floor-button small, .room-group small, .workspace-summary strong > span, .inspector-body h3 small, .building-path, .building-path span) { color: var(--site-muted); }
+.sims-app .building-workspace :is(.property-icon, .coordinates summary, .object-details dt) { color: var(--site-muted); border-color: var(--site-line); }
+.sims-app .building-workspace :is(.map-view, .map-layout, .map-page) { color: var(--site-ink); }
+.sims-app .building-workspace .map-view { background: var(--site-surface); }
+.sims-app .building-workspace :is(.open-scene, .filter-options, .reading-history button, .object-filter > summary) { background: var(--site-surface); color: var(--site-ink); border-color: var(--site-field-line); }
+.sims-app .building-workspace :is(.open-scene, .reading-history button, .object-filter > summary):hover { background: var(--site-hover); }
+.sims-app .building-workspace :is(.room-group, .overview-rooms) { border-color: var(--site-line); }
+.sims-app .building-workspace .object-button[aria-pressed="true"] { background: var(--site-selected); color: var(--site-ink); box-shadow: none; }
+.sims-app .building-workspace .object-button:focus-visible { outline: none; box-shadow: none; background: var(--site-selected); }
+.sims-app .building-workspace .object-list .object-button:is([aria-pressed="true"], :focus-visible) { background: var(--site-selected); }
+.object-button > span { flex: 1; min-width: 0; }
+.sims-app .building-workspace :is(.explorer-heading > span, .object-search > .map-icon, .object-filter > summary, .property-icon) { color: var(--site-muted); }
+.sims-app .building-workspace .map-icon { color: var(--site-icon); }
+.sims-app .building-workspace :is(.object-button, .selected-icon) .map-icon:is([data-icon="furniture"], [data-icon="chair"]) { color: var(--icon-furniture); }
+.sims-app .building-workspace :is(.object-button, .selected-icon) .map-icon:is([data-icon="temperature"], [data-icon="humidity"], [data-icon="smoke"]) { color: var(--icon-sensor); }
+.sims-app .building-workspace :is(.object-button, .selected-icon) .map-icon:is([data-icon="fan"], [data-icon="air"], [data-icon="coil"], [data-icon="equipment"]) { color: var(--icon-air); }
+.sims-app .building-workspace :is(.object-button, .selected-icon) .map-icon:is([data-icon="alarm"], [data-icon="fault"]) { color: var(--icon-safety); }
+.sims-app .building-workspace :is(.object-button, .selected-icon) .map-icon:is([data-icon="power"], [data-icon="light"]) { color: var(--icon-power); }
+.sims-app .building-workspace .object-button .alarm-icon { color: var(--icon-safety); }
+.sims-app .building-workspace .object-button .marked-icon { color: var(--icon-power); }
+/* Fixed icon slots distinguish category silhouettes without moving a selected row. */
+.sims-app .building-workspace .object-button > .map-icon:first-child { flex: 0 0 22px; width: 22px; height: 22px; padding: 3px; border: 1px solid transparent; border-radius: 3px; }
+.sims-app .building-workspace .object-button > .map-icon:is([data-icon="temperature"], [data-icon="humidity"], [data-icon="smoke"]) { border-color: var(--icon-sensor); border-radius: 50%; }
+.sims-app .building-workspace .object-button > .map-icon:is([data-icon="fan"], [data-icon="air"], [data-icon="coil"], [data-icon="equipment"]) { background: var(--site-header); color: #ffffff; border-color: var(--site-line); }
+.sims-app .building-workspace .object-button > .map-icon:is([data-icon="alarm"], [data-icon="fault"]) { background: #ff6633; color: #211d1a; }
+.sims-app .building-workspace .object-button > .map-icon:is([data-icon="power"], [data-icon="light"]) { color: var(--icon-power); border-color: var(--icon-power); }
+
+.sims-app .building-workspace :is(.view-actions, .mobile-map-tools, .fan-actions, .practice-actions) button { background: var(--site-button); color: var(--site-button-ink); border-color: var(--site-button-line); }
+.sims-app .building-workspace :is(.view-actions, .mobile-map-tools, .fan-actions, .practice-actions) button:hover { background: var(--site-button-hover); }
+.sims-app .building-workspace .view-actions :is(button[aria-pressed="true"], button[aria-checked="true"]) { background: var(--site-button-active); color: var(--site-button-active-ink); border-color: var(--site-button-line); }
+.sims-app .building-workspace .view-actions .view-choice-trigger > span > span { color: inherit; }
+.sims-app .building-workspace .view-choice-popup button:not([aria-checked="true"]) { background: var(--site-surface); color: var(--site-ink); }
+.sims-app .building-workspace .view-choice-popup button:not([aria-checked="true"]):hover { background: var(--site-hover); }
+.sims-app .building-workspace :is(.view-actions, .mobile-map-tools, .fan-actions, .practice-actions, .building-pin) button .map-icon,
+.sims-app .building-workspace .building-pin .map-icon { color: inherit; }
+.sims-app[data-theme] .building-workspace :is(.map-header, .viewport-heading, .explorer-heading, .inspector-heading) { background: var(--site-header); color: #ffffff; border-color: var(--site-line); }
+.sims-app .building-workspace :is(.map-header h1, .viewport-heading h2, .explorer-heading h2, .inspector-heading h2, .workspace-summary strong) { color: #ffffff; }
+.sims-app .building-workspace :is(.map-header .workspace-eyebrow, .map-header .workspace-description, .map-header .building-map-choice, .workspace-summary > div > span, .viewport-heading > span, .explorer-heading > span, .inspector-heading .workspace-eyebrow) { color: #ffffff; }
+.sims-app .building-workspace .map-header .workspace-summary strong > span { color: #ffffff; }
+.sims-app .building-workspace :is(.map-header, .viewport-heading, .explorer-heading, .inspector-heading) > div > .map-icon { color: #ffffff; }
+.sims-app .building-workspace .inspector-heading .details-button { color: #ffffff; }
+.sims-app .building-workspace .inspector-heading .details-button .map-icon { color: inherit; }
+.sims-app[data-theme] .building-workspace .workspace-files > summary { background: #ffffff; color: #00336e; border-color: #cccccc; }
+.sims-app .building-workspace .workspace-files > summary .map-icon { color: inherit; }
+.sims-app .building-workspace .object-filter > summary { background: var(--site-button); color: var(--site-button-ink); border: 1px solid var(--site-button-line); }
+.sims-app .building-workspace .object-filter > summary .map-icon { color: inherit; }
+.sims-app .building-workspace .three-map-tools .map-icon { color: inherit; }
+.sims-app .building-workspace .three-map-tools .view-choice-popup [aria-checked="true"] { background: var(--site-button-active); color: var(--site-button-active-ink); }
+.sims-app .building-workspace .three-map-tools .view-choice-trigger strong { font-size: 13px; }
+.sims-app .building-workspace .three-map-tools .view-choice-trigger > span > span { color: inherit; font-size: 12px; }
+.sims-app .building-workspace .selected-object { border-color: var(--site-field-line); }
+.sims-app .building-workspace .view-actions .view-choice-popup button { border: 0; }
+.sims-app .building-workspace :is(.view-actions button, .site-theme):disabled { opacity: 1; color: var(--site-muted); background: var(--site-bg); border-color: var(--site-line); }
+.sims-app .building-workspace :is(.object-property dt, .selected-object small, .floor-button small, .room-group small, .view-status span, .view-choice-trigger > span > span) { font-size: 12px; }
+.sims-app .building-workspace .view-choice-trigger strong { font-size: 13px; }
+
+.sims-app .building-workspace .run-panel { background: var(--site-surface); color: var(--site-ink); border-color: var(--site-line); box-shadow: none; }
+.sims-app .building-workspace .run-settings label, .sims-app .building-workspace :is(.run-meta, .run-message) { color: var(--site-muted); }
+.sims-app .building-workspace .run-settings select, .sims-app .building-workspace .run-buttons button { background: var(--site-surface); color: var(--site-ink); border-color: var(--site-field-line); }
+.sims-app .building-workspace .run-buttons button:first-child { background: var(--site-accent); border-color: var(--site-accent); color: var(--site-accent-ink); }
+.sims-app .building-workspace .run-state, .sims-app .building-workspace .run-analysis { background: var(--site-hover); color: var(--site-ink); }
+.sims-app[data-theme="dark"] .building-workspace .run-state:is(.run-state-running, .run-state-starting) { background: #193d65; color: #78baff; }
+.sims-app[data-theme="dark"] .building-workspace .run-state-failed { background: #452a20; color: #ff906b; }
+.sims-app[data-theme="dark"] .building-workspace .run-message[role="alert"] { color: #ff906b; }
+
+
+.sims-app[data-theme="dark"] .building-workspace .workspace-files > summary { background: var(--site-button); color: var(--site-ink); border-color: var(--site-button-line); }
+.floor-plan {
+  --plan-paper: var(--map-paper);
+  --plan-grid: #cccccc;
+  --plan-wall: #00336e;
+  --plan-room: var(--map-room);
+  --plan-circulation: #aab5c2;
+  --plan-ink: var(--map-ink);
+  --plan-muted: #525252;
+  --plan-hover: var(--map-hover);
+  --plan-selection: var(--map-selection);
+  --plan-selected-fill: var(--map-selected-fill);
+  --plan-door: var(--map-door);
+  --plan-sensor: var(--map-sensor);
+  --plan-equipment: var(--map-equipment);
+  --plan-alarm: var(--map-alarm);
+  --plan-changed: var(--map-alarm);
+  --plan-reading: var(--map-sensor);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--plan-paper);
+  color: var(--plan-ink);
+}
+.sims-app[data-theme="dark"] .floor-plan {
+  --plan-paper: var(--map-paper);
+  --plan-grid: #27364a;
+  --plan-wall: #b8c8db;
+  --plan-room: var(--map-room);
+  --plan-circulation: #424e60;
+  --plan-ink: var(--map-ink);
+  --plan-muted: #b3bfcc;
+  --plan-hover: var(--map-hover);
+  --plan-selection: var(--map-selection);
+  --plan-selected-fill: var(--map-selected-fill);
+  --plan-door: var(--map-door);
+  --plan-sensor: var(--map-sensor);
+  --plan-equipment: var(--map-equipment);
+  --plan-alarm: var(--map-alarm);
+  --plan-changed: var(--map-alarm);
+  --plan-reading: var(--map-sensor);
+}
+.floor-plan-selection {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  height: 64px;
+  border-block-end: 1px solid var(--plan-grid);
+  background: var(--plan-room);
+  font-size: .79rem;
+  overflow-wrap: anywhere;
+}
+.floor-plan-selection div { display: grid; min-width: 0; gap: 2px; }
+.floor-plan-selection div:last-child { text-align: right; }
+.floor-plan-selection :is(strong, span) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.floor-plan-selection strong { font-weight: 650; }
+.floor-plan-selection span, .floor-plan-selection p { color: var(--plan-muted); font-size: .75rem; }
+.floor-plan-key { flex: 0 0 auto; padding: 8px 10px; border-top: 1px solid var(--plan-grid); background: var(--plan-room); }
+.floor-plan-key h3 { margin-bottom: 6px; font-size: .75rem; }
+.floor-plan-key ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 7px 10px; margin: 0; padding: 0; list-style: none; }
+.floor-plan-key li { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .75rem; line-height: 18px; }
+.plan-key-symbols { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 1px; min-width: 22px; min-height: 22px; }
+.plan-key-symbols > span { display: inline-flex; align-items: center; justify-content: center; }
+.plan-key-symbols .map-symbol-icon { display: block; width: 22px; height: 22px; }
+.floor-plan-key li[data-key="equipment"] .map-symbol-icon { width: 16px; height: 22px; }
+.plan-key-swatch { flex: 0 0 14px; width: 14px; height: 14px; border: 2px solid var(--plan-wall); border-radius: 2px; }
+.plan-key-swatch[data-category="room"] { background: var(--plan-room); }
+.plan-key-swatch[data-category="circulation"] { background: var(--plan-circulation); }
+.plan-key-swatch[data-category="selected"] { border: 2px solid var(--plan-selection); background: var(--plan-selected-fill); }
+.floor-plan-quick-floors { display: flex; flex: 0 0 auto; overflow: auto; gap: 6px; padding: 0 10px 6px; }
+.floor-plan-quick-floors button, .plan-zoom button { border: 1px solid var(--site-button-line, #0b203c); border-radius: 4px; background: var(--site-button, #263f5d); color: var(--site-button-ink, #fff); min-height: 36px; padding: 4px 10px; font-size: .73rem; white-space: nowrap; }
+.floor-plan-quick-floors button:hover, .plan-zoom button:hover { background: var(--site-button-hover, #36577e); }
+.plan-zoom { display: flex; align-items: center; gap: 4px; }
+.plan-zoom output { color: var(--plan-muted); font-size: .7rem; min-width: 38px; text-align: center; }
+.plan-zoom button:disabled { opacity: .45; cursor: default; }
+.floor-plan-drawings {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  padding: 0 10px 10px;
+}
+.floor-plan-single { display: flex; overflow: hidden; }
+.floor-plan-single > .floor-plan-card { flex: 1; min-height: 0; }
+.floor-plan-single .floor-plan-heading { flex: 0 0 auto; }
+.floor-plan-card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--plan-grid);
+  border-radius: 7px;
+  background: var(--plan-room);
+}
+.floor-plan-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; padding: 2px 3px 7px; }
+.floor-plan-heading h3 { font-size: .82rem; }
+.floor-plan-heading span { color: var(--plan-muted); font-size: .69rem; }
+.floor-plan-drawing {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 45vh, 520px);
+  border: 1px solid var(--plan-grid);
+  border-radius: 4px;
+  background: var(--plan-paper);
+}
+.floor-plan-single .floor-plan-drawing { flex: 1 1 0; min-height: 0; height: 0; }
+.floor-plan-drawing[data-zoomed="true"] { touch-action: none; cursor: grab; }
+.floor-plan-drawing[data-zoomed="true"]:active { cursor: grabbing; }
+.floor-plan-drawing:focus { outline: none; }
+.floor-plan-drawing:focus-visible { box-shadow: inset 0 0 0 2px var(--plan-selection); }
+.floor-plan-overview .floor-plan-card:has(.floor-plan-drawing:focus-within) { border-color: var(--plan-selection); }
+@media (max-width: 650px) {
+  .floor-plan-quick-floors button, .plan-zoom button { min-height: 44px; min-width: 44px; }
+}
+/* Use the geometry for focus because the browser outline can cover the SVG drawing. */
+.floor-plan-target { cursor: pointer; }
+.floor-plan-target:focus { outline: none; }
+.floor-plan-target .plan-outline { fill: var(--plan-room); stroke: var(--plan-wall); stroke-width: 1.75px; }
+.floor-plan-target[data-category="floor"] .plan-outline { fill: var(--plan-paper); stroke-width: 2px; }
+.floor-plan-target[data-category="circulation"] .plan-outline { fill: var(--plan-circulation); }
+.floor-plan-target .plan-outline[data-status="alarm"] { stroke: var(--plan-alarm); stroke-width: 2px; }
+.floor-plan-target:hover .plan-outline { fill: var(--plan-hover); stroke: var(--plan-alarm); stroke-dasharray: 5px 3px; }
+.floor-plan-drawing[data-hover-object="true"] .floor-plan-target[data-category="room"]:not([aria-pressed="true"]):not(:focus-visible):hover .plan-outline { fill: var(--plan-room); stroke: var(--plan-wall); stroke-dasharray: none; }
+.floor-plan-drawing[data-hover-object="true"] .floor-plan-target[data-category="circulation"]:not([aria-pressed="true"]):not(:focus-visible):hover .plan-outline { fill: var(--plan-circulation); stroke: var(--plan-wall); stroke-dasharray: none; }
+.floor-plan-target[aria-pressed="true"] .plan-outline { fill: var(--plan-selected-fill); stroke: var(--plan-selection); stroke-width: 3px; }
+.floor-plan-target[aria-pressed="true"]:hover .plan-outline { stroke-dasharray: none; }
+.floor-plan-target[aria-pressed="true"] .plan-outline[data-status="alarm"] { stroke: var(--plan-alarm); }
+.floor-plan-target:focus-visible .plan-outline { stroke: var(--plan-selection); stroke-width: 3px; stroke-dasharray: 5px 3px; }
+.plan-grid { stroke: var(--plan-grid); stroke-width: 1px; }
+.plan-door-opening { stroke: var(--plan-paper); }
+.plan-object-footprint { fill: var(--plan-equipment); fill-opacity: .12; stroke: var(--plan-equipment); stroke-width: .8px; }
+.plan-object-footprint:is([data-icon="furniture"], [data-icon="chair"], [data-icon="camera"]) { fill: var(--plan-room); fill-opacity: .8; stroke: var(--plan-ink); }
+.plan-object-footprint:is([data-icon="power"], [data-icon="light"], [data-icon="alarm"]) { fill: var(--map-power); fill-opacity: .18; stroke: var(--plan-alarm); }
+.plan-object-footprint[data-category="door"] { fill: none; stroke: var(--plan-door); }
+.plan-object-footprint[data-hovered="true"] { fill: var(--map-hover); fill-opacity: .6; stroke: var(--map-hover-stroke); stroke-width: 1.25px; }
+.plan-object-footprint[data-selected="true"] { fill: var(--plan-selected-fill); fill-opacity: .5; stroke: var(--plan-selection); stroke-width: 1.5px; stroke-dasharray: 4px 2px; }
+.floor-plan-empty { padding: 10px; color: var(--site-muted, #52676d); font-size: .79rem; text-align: center; }

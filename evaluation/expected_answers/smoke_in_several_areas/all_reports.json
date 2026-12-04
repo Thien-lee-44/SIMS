@@ -1,0 +1,53 @@
+{
+  "schema_id": "case_answer_with_sources",
+  "scenario_id": "smoke_in_several_areas",
+  "scenario_input_id": "reports_with_copies",
+  "case_id": "smoke-in-several-areas-complete-evidence",
+  "evidence_variant": "clean",
+  "split": "sample",
+  "required_evidence_ids": [
+    "room_smoke_alarm",
+    "second_room_smoke_alarm",
+    "remote_room_smoke_report",
+    "next_room_occupancy_question",
+    "sensor_location_question"
+  ],
+  "relevant_evidence_ids": [
+    "room_smoke_alarm",
+    "second_room_smoke_alarm",
+    "remote_room_smoke_report",
+    "next_room_occupancy_question",
+    "sensor_location_question",
+    "ventilation_and_smoke_question"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": true,
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "evidence_equivalence_groups": [
+    [
+      "room_smoke_alarm"
+    ],
+    [
+      "second_room_smoke_alarm"
+    ],
+    [
+      "remote_room_smoke_report"
+    ],
+    [
+      "next_room_occupancy_question"
+    ],
+    [
+      "sensor_location_question"
+    ],
+    [
+      "ventilation_and_smoke_question"
+    ]
+  ],
+  "author_id": "case-answer-author",
+  "author_kind": "automated",
+  "authoring_ref": "case-answer-authoring",
+  "annotation_status": "draft",
+  "source_scenario_sha256": "524f76c40d3ac909dbd1ba7c53d7e2b0f25e320f66a7fcdabfbd886bb7dfa46f",
+  "answer_reason": "Hand off to check who is in Room 502 and find the location of the unclear sensor report. Both facts matter for choosing a response across the affected areas. Finding a common cause is a separate question."
+}

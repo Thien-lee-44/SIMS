@@ -1,0 +1,45 @@
+{
+  "action_rubric_source": "data/rubrics/smoke_in_corridor.json",
+  "allowed_action_step_ids": [
+    "smoke_response::case_specific_steps::intake_smoke_in_corridor",
+    "smoke_response::case_specific_steps::location_smoke_in_corridor"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Hand off to check who is in the nearby room and whether the corridor can be used. Both facts are needed to choose a response. The cause of the ventilation change is a separate question. One supporting report arrived later. Its reading and observation time stayed the same.",
+  "answer_source": "data/upstream/evaluation/expected_answers/smoke_in_corridor/late_reports.json",
+  "author_kind": "automated",
+  "base_id": "smoke_in_corridor",
+  "case_id": "smoke_in_corridor.delayed",
+  "condition": "delayed",
+  "evidence_equivalence_groups": [
+    [
+      "corridor_smoke_report"
+    ],
+    [
+      "nearby_room_occupancy_question"
+    ],
+    [
+      "ventilation_status_question"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "0081c28368385391b3e4204ba03b54d4e2e6961f775429419e0c23dd0c74e371",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "corridor_smoke_report",
+    "nearby_room_occupancy_question",
+    "ventilation_status_question"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "corridor_smoke_report",
+    "nearby_room_occupancy_question"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "dcb5c54ada33e1bd24fbfb2621a9d3f3abe674a0ceef8f40cf94c5d8f22c1b79",
+  "split": "development"
+}

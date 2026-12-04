@@ -1,4 +1,4 @@
-"""Shared immutable JSON values for validated contract objects."""
+"""JSON values that stay unchanged after validation."""
 
 from collections.abc import Iterator, Mapping
 from types import MappingProxyType
@@ -7,22 +7,22 @@ from typing import Self, cast
 from pydantic import GetCoreSchemaHandler, JsonValue
 from pydantic_core import CoreSchema, PydanticCustomError, core_schema
 
+from incident_platform.contracts.errors import INVALID_JSON_VALUE
 from incident_platform.contracts.strict_json import MAX_JSON_DEPTH, find_json_value_problem
 
-type FrozenJsonValue = (
-    None | bool | int | float | str | tuple[FrozenJsonValue, ...] | FrozenJsonObject
+type ReadOnlyJsonValue = (
+    None | bool | int | float | str | tuple[ReadOnlyJsonValue, ...] | ReadOnlyJsonObject
 )
 
 
 def find_raw_tuple_problem(value: object, depth: int = 1) -> str | None:
-    """Reject caller-supplied tuples before Pydantic can coerce them to arrays.
+    """Reject tuples before Pydantic can read them as JSON arrays.
 
-    Tuples represent arrays only after a JSON document has passed validation and
-    been frozen. Accepting a raw tuple would make Python-only input broader than
-    the serialized contract.
+    A tuple can hold an array after the reader has checked it and made a read-only
+    copy. Inputs must use JSON lists.
     """
     if depth > MAX_JSON_DEPTH:
-        return None  # The shared depth check reports this deterministically.
+        return None  # The depth check reports values nested too deeply.
     if isinstance(value, tuple):
         return "tuple is not a JSON value"
     if isinstance(value, list):
@@ -38,37 +38,37 @@ def find_raw_tuple_problem(value: object, depth: int = 1) -> str | None:
     return None
 
 
-def freeze_json_value(value: object) -> FrozenJsonValue:
-    """Detach and recursively freeze a validated JSON tree."""
-    if isinstance(value, FrozenJsonObject):
+def copy_read_only_json(value: object) -> ReadOnlyJsonValue:
+    """Make a read-only copy of checked JSON values."""
+    if isinstance(value, ReadOnlyJsonObject):
         return value
     if isinstance(value, Mapping):
-        return FrozenJsonObject(value)
+        return ReadOnlyJsonObject(value)
     if isinstance(value, (list, tuple)):
-        return tuple(freeze_json_value(item) for item in value)
+        return tuple(copy_read_only_json(item) for item in value)
     return cast(None | bool | int | float | str, value)
 
 
-def thaw_json_value(value: object) -> JsonValue:
-    """Return a detached, serialization-ready JSON tree."""
+def copy_plain_json(value: object) -> JsonValue:
+    """Copy JSON values into objects and lists that the writer can save."""
     if isinstance(value, Mapping):
-        return {key: thaw_json_value(item) for key, item in value.items()}
+        return {key: copy_plain_json(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
-        return [thaw_json_value(item) for item in value]
+        return [copy_plain_json(item) for item in value]
     return cast(JsonValue, value)
 
 
-class FrozenJsonObject(Mapping[str, FrozenJsonValue]):
+class ReadOnlyJsonObject(Mapping[str, ReadOnlyJsonValue]):
     """Deeply immutable JSON object that remains copyable and picklable."""
 
     __slots__ = ("_items",)
 
     def __init__(self, items: Mapping[str, object]) -> None:
         self._items = MappingProxyType(
-            {key: freeze_json_value(item) for key, item in items.items()}
+            {key: copy_read_only_json(item) for key, item in items.items()}
         )
 
-    def __getitem__(self, key: str) -> FrozenJsonValue:
+    def __getitem__(self, key: str) -> ReadOnlyJsonValue:
         return self._items[key]
 
     def __iter__(self) -> Iterator[str]:
@@ -78,7 +78,7 @@ class FrozenJsonObject(Mapping[str, FrozenJsonValue]):
         return len(self._items)
 
     def __repr__(self) -> str:
-        return f"FrozenJsonObject({dict(self._items)!r})"
+        return f"ReadOnlyJsonObject({dict(self._items)!r})"
 
     def __copy__(self) -> Self:
         return self
@@ -86,26 +86,26 @@ class FrozenJsonObject(Mapping[str, FrozenJsonValue]):
     def __deepcopy__(self, memo: dict[int, object]) -> Self:
         return self
 
-    def __reduce__(self) -> tuple[type["FrozenJsonObject"], tuple[dict[str, FrozenJsonValue]]]:
-        return (FrozenJsonObject, (dict(self._items),))
+    def __reduce__(self) -> tuple[type["ReadOnlyJsonObject"], tuple[dict[str, ReadOnlyJsonValue]]]:
+        return (ReadOnlyJsonObject, (dict(self._items),))
 
     def to_dict(self) -> dict[str, JsonValue]:
-        return {key: thaw_json_value(item) for key, item in self.items()}
+        return {key: copy_plain_json(item) for key, item in self.items()}
 
     @classmethod
     def __get_pydantic_core_schema__(
         cls, source: object, handler: GetCoreSchemaHandler
     ) -> CoreSchema:
-        # Direct use is the EvidenceRecord field. Scenario embeds the same runtime
-        # class through its own Annotated Mapping because its document depth differs.
-        def as_json(value: object) -> FrozenJsonObject:
+        # EvidenceRecord uses this class directly. The scenario reader uses a
+        # different nesting limit for the same data.
+        def as_json(value: object) -> ReadOnlyJsonObject:
             if not isinstance(value, Mapping):
                 raise PydanticCustomError("dict_type", "Input should be a valid dictionary")
             try:
-                return validate_and_freeze_json_object(value, document_depth=3)
+                return check_and_copy_json_object(value, document_depth=3)
             except (TypeError, ValueError) as exc:
                 raise PydanticCustomError(
-                    "INVALID_JSON_VALUE", "{problem}", {"problem": str(exc)}
+                    INVALID_JSON_VALUE, "{problem}", {"problem": str(exc)}
                 ) from exc
 
         json_object_schema = handler.generate_schema(dict[str, JsonValue])
@@ -118,20 +118,19 @@ class FrozenJsonObject(Mapping[str, FrozenJsonValue]):
         )
 
 
-def validate_and_freeze_json_object(
+def check_and_copy_json_object(
     value: object, *, document_depth: int, reject_raw_tuples: bool = True
-) -> FrozenJsonObject:
-    """Validate an object at its enclosing document position, then freeze it.
+) -> ReadOnlyJsonObject:
+    """Check a JSON object at its position in the document and make a read-only copy.
 
-    The depth budget starts at the artifact root, not at each independently
-    validated field. This keeps a model valid when it is embedded in its declared
-    wire envelope.
+    Count nested levels from the top of the document so objects inside other
+    fields follow the same limit.
     """
-    raw: object = value.to_dict() if isinstance(value, FrozenJsonObject) else value
+    raw: object = value.to_dict() if isinstance(value, ReadOnlyJsonObject) else value
     problem = find_raw_tuple_problem(raw) if reject_raw_tuples else None
     problem = problem or find_json_value_problem(raw, document_depth)
     if problem is not None:
         raise ValueError(problem)
     if not isinstance(raw, dict):
         raise TypeError("expected a JSON object")
-    return FrozenJsonObject(cast(dict[str, JsonValue], raw))
+    return ReadOnlyJsonObject(cast(dict[str, JsonValue], raw))

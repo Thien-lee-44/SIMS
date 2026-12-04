@@ -1,0 +1,18 @@
+{
+  "step_seconds": 300,
+  "duration_seconds": 7200,
+  "controls": [
+    {
+      "entity_id": "training_air_handler_fan",
+      "quantity": "fan_health",
+      "time_seconds": 1800,
+      "value": 0.4
+    },
+    {
+      "entity_id": "training_air_handler_fan",
+      "quantity": "fan_health",
+      "time_seconds": 5400,
+      "value": 1
+    }
+  ]
+}

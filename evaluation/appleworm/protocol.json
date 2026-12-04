@@ -1,0 +1,130 @@
+{
+  "kind": "appleworm_comparison_settings",
+  "purpose": "Repeat the two-step method and matched research rankings reported in the AppleWorm supplement.",
+  "study_source": {
+    "protocol_sha256": "9d4af759b7e61f670494d71d49ca28c3b106f64ac39a93b04779d2edf149b19d",
+    "specified_at_utc": "2026-12-01T06:26:40.115863+00:00",
+    "previous_repository_commit": "15396d3df2c292c861c0069bd779f76d42eb147b"
+  },
+  "designs": [
+    {
+      "name": "furnished_office",
+      "sha256": "1280ac08520fbebc09a5138949f6a686873e37d0688c438ea69e3056ea0b4247",
+      "model_index": 1,
+      "role": "original_reference_layout"
+    },
+    {
+      "name": "da_nang_training_centre",
+      "sha256": "e550c68cc1f37a81a7a70f29282521c9ac2cbb9dc59819950281dcd08df48427",
+      "model_index": 0,
+      "role": "original_reference_layout"
+    },
+    {
+      "name": "simulated_holdout",
+      "sha256": "747290efb7ab50c89c123302a8b7e8ee583cda3b22d880eff8137e8fbd2f0f39",
+      "model_index": 2,
+      "role": "new_structural_stress_layout"
+    }
+  ],
+  "seeds": {
+    "test_cli_base": 2026120500,
+    "normal_calibration_cli_base": 2026120300,
+    "bootstrap": 2026120599,
+    "signature_bank": "Original seed510032 + model_index*100 + handler; original model_index0 DaNang,1 furnished,2 newchild.90 paths per original kind except all outlets =450 per handler.",
+    "pairing": "Physical parameters and forecast draw fixed across all four worlds; same standard normal and uniform draws re-expressed under each rho/missing condition. Distinct hashed component streams prevent random-draw-order coupling.",
+    "test_seed_formula": "For each component (physical, forecast, noise, missing), use the first eight bytes of SHA-256 over the fixed seed text and case identity. The existing seed text and opaque case IDs stay the same so the study inputs match."
+  },
+  "cohort": {
+    "layouts": [
+      "furnished_office",
+      "da_nang_training_centre",
+      "simulated_holdout"
+    ],
+    "handlers_per_layout": 3,
+    "physical_mechanisms": [
+      "normal",
+      "fan",
+      "all outlets",
+      "one outlet",
+      "cooling",
+      "temperature sensor"
+    ],
+    "whole_episodes_per_mechanism_per_handler": 4,
+    "independent_generated_physical_episodes": 216,
+    "fault_episodes": 180,
+    "normal_episodes": 36,
+    "paired_observation_worlds_per_episode": 4,
+    "budgets": [
+      4,
+      6,
+      8
+    ],
+    "primary_selectors": 5,
+    "repeated_world_rows": 864,
+    "planned_selector_rows": 12960,
+    "independence_unit": "One generated physical trajectory; worlds, budgets and policies are paired versions, not extra independent incidents.",
+    "exclusions": "No exclusions for detection failure, no physical source signal, ended faults, missing data, poor posterior fit, wrong answer, abstention or CPU timeout. Numerical data-construction failure is logged as a cohort-generation failure, not silently replaced.",
+    "new_layout_scope": "The supplied structural test layout moves one outlet in the Da Nang design. Its Digital Twin, physical fault signatures and healthy calibration are known before the test. Test fault labels do not tune a method. All three layouts use the same RC model family."
+  },
+  "budgets": [
+    4,
+    6,
+    8
+  ],
+  "deadline_seconds": 600,
+  "source_cutoff": 0.75,
+  "sensitivity_source_cutoff": 0.9,
+  "room_watch_threshold": 0.2,
+  "costs": {
+    "wrong": 1.0,
+    "unsure": 0.25,
+    "point_read": 0.015,
+    "wait_per_second": 6e-05
+  },
+  "worlds": {
+    "baseline": {
+      "rho": 0.1,
+      "missing_probability": 0.11,
+      "persistent_loss_probability": 0.0
+    },
+    "correlation_only": {
+      "rho": 0.8,
+      "missing_probability": 0.11,
+      "persistent_loss_probability": 0.0
+    },
+    "missing": {
+      "rho": 0.1,
+      "missing_probability": 0.23,
+      "persistent_loss_probability": 0.32
+    },
+    "both": {
+      "rho": 0.8,
+      "missing_probability": 0.23,
+      "persistent_loss_probability": 0.32
+    }
+  },
+  "source_classes": [
+    "normal",
+    "common_airflow_loss",
+    "one_outlet_loses_airflow",
+    "weak_cooling",
+    "sensor_bias"
+  ],
+  "information": {
+    "automatic_history_seconds": -300,
+    "candidate_seconds": [
+      0,
+      300,
+      600
+    ],
+    "dropped_sample_uses_budget": true,
+    "truth_is_separate": true,
+    "future_controls_available": false
+  },
+  "interpretation": [
+    "Independent simulated episodes: 216; repeated method/condition/budget records are not new incidents.",
+    "The same two-step stopping gate is shared by all five first-action rankings.",
+    "No model calls, BOPTEST sessions, continuous alarm detection, or four Ho Chi Minh City service cases are part of this run.",
+    "The application per-room one-step selector is a different method; these results do not measure that selector."
+  ]
+}

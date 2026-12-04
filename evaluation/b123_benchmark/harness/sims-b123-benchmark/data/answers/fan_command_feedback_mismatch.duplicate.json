@@ -1,0 +1,55 @@
+{
+  "allowed_action_step_ids": [
+    "equipment_fault_response::benchmark_case_steps::intake",
+    "equipment_fault_response::benchmark_case_steps::asset-location",
+    "equipment_fault_response::benchmark_case_steps::impact",
+    "equipment_fault_response::benchmark_case_steps::dependency-information",
+    "equipment_fault_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "The mismatch supports further inspection and impact review. It does not establish a broken belt, failed motor, or permission to restart.",
+  "answer_source": "data/rubrics/fan_command_feedback_mismatch.json",
+  "author_kind": "automated",
+  "base_id": "fan_command_feedback_mismatch",
+  "case_id": "fan_command_feedback_mismatch.duplicate",
+  "condition": "duplicate",
+  "evidence_equivalence_groups": [
+    [
+      "e01",
+      "e93"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "62ecb4b8b26a5fe031b92dfe8849b7a8a6c435889efe48440e23d2ef809c2fd6",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e93"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "6f998204a4ed780330c672b49cd57d08c60a9d4ce53b04aa199752176e5046b1",
+  "split": "holdout"
+}

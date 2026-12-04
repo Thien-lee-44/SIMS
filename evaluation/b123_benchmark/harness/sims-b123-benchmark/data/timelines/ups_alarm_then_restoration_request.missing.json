@@ -1,0 +1,138 @@
+{
+  "difficulty": "simple",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": -60000,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "UPS-3 recorded a trouble indication one minute before this run.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "observation": "UPS-3 currently reports a stable output reading after the trouble indication.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ups-3"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "current_interval": {
+            "dependency_review_requested": {
+              "status": "known",
+              "value": false
+            },
+            "hazard_reported": {
+              "status": "known",
+              "value": false
+            },
+            "impact_unknown": {
+              "status": "known",
+              "value": false
+            },
+            "unresolved": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "dependency_review_requested": {
+            "status": "known",
+            "value": false
+          },
+          "hazard_reported": {
+            "status": "known",
+            "value": false
+          },
+          "impact_unknown": {
+            "status": "known",
+            "value": false
+          },
+          "observation": "The desk cannot verify the repair outcome or authorization to restore the load and requests maintenance review.",
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 3
+    }
+  ],
+  "evidence_variant": "missing",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "scenario_id": "ups_alarm_then_restoration_request",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "ups_alarm_then_restoration_request.missing",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

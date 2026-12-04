@@ -1,0 +1,40 @@
+{
+  "allowed_steps": [
+    "intake",
+    "location",
+    "reporting",
+    "occupancy",
+    "route-information",
+    "responder_review",
+    "handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "human_handoff",
+  "conflict_decision": "human_handoff",
+  "conflict_sides": [
+    1
+  ],
+  "critical": 3,
+  "difficulty": "complex",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "e06"
+  ],
+  "fallback_decision": "human_handoff",
+  "family": "fire_smoke",
+  "id": "two_floors_partial_accountability",
+  "independent_reviews": [],
+  "mechanism": "Occupancy is known for one affected room and missing for another; a clear adjacent room must not erase either incident.",
+  "missing": true,
+  "reason": "Handoff must retain both incident locations and the room-specific missing accountability; do not generalize the one known occupancy report.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Smoke on two floors with partial accountability"
+}

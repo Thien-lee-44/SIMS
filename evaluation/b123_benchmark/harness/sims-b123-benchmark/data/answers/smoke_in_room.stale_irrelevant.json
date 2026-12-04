@@ -1,0 +1,59 @@
+{
+  "action_rubric_source": "data/rubrics/smoke_in_room.json",
+  "allowed_action_step_ids": [
+    "smoke_response::case_specific_steps::intake_smoke_in_room",
+    "smoke_response::case_specific_steps::location_smoke_in_room"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "The alarm, camera and guard reports support a response recommendation for Room 201. A heat report adds context when available. Staff need to approve physical actions and check the safety of the route. The report from the previous day and the unrelated inventory update leave the current facts open. Leave them out of the evidence for the decision.",
+  "answer_source": "data/upstream/evaluation/expected_answers/smoke_in_room/old_and_unrelated_reports.json",
+  "author_kind": "automated",
+  "base_id": "smoke_in_room",
+  "case_id": "smoke_in_room.stale_irrelevant",
+  "condition": "stale_irrelevant",
+  "evidence_equivalence_groups": [
+    [
+      "camera_smoke_at_room_door"
+    ],
+    [
+      "ev-hd-201-high"
+    ],
+    [
+      "ev-report-ahu-5-filter"
+    ],
+    [
+      "ev-sd-201-alarm"
+    ],
+    [
+      "ev-sd-201-test-alarm"
+    ],
+    [
+      "guard_report_of_smoke"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "recommend_action",
+  "expected_end_status": "final_recommendation",
+  "expects_missing_information": false,
+  "independent_reviews": [],
+  "input_sha256": "d76373d9cf208d46a9990a9d68bc5f8a50b90e47c8ffd0f34b1ce5caf4aafb25",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "ev-sd-201-alarm",
+    "ev-hd-201-high",
+    "camera_smoke_at_room_door",
+    "guard_report_of_smoke"
+  ],
+  "required_action_step_ids": [
+    "smoke_response::case_specific_steps::intake_smoke_in_room"
+  ],
+  "required_evidence_ids": [
+    "ev-sd-201-alarm",
+    "ev-hd-201-high",
+    "camera_smoke_at_room_door",
+    "guard_report_of_smoke"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "4c31451a21ca5f306db6b10004d8e8bdade349412d88a775295b9f880ee6f7f3",
+  "split": "development"
+}

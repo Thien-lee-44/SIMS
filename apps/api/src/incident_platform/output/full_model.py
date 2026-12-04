@@ -1,29 +1,40 @@
-"""Exact full structured_output2 wire; legacy pilot models stay unchanged."""
+"""Define incident output with evidence, SOP, and Digital Twin references."""
 
-from typing import TYPE_CHECKING, Annotated, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Final, Literal, Self
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 from incident_platform.contracts.artifact_references import DtContextArtifactRef, EvaluationRef
-from incident_platform.contracts.errors import ContractViolation, raise_violations
+from incident_platform.contracts.errors import (
+    INVALID_JSON_VALUE,
+    ContractViolation,
+    raise_violations,
+)
 from incident_platform.contracts.fields import StableId, reject_duplicates
-from incident_platform.contracts.source_snapshot import SourceSnapshotError, source_snapshot
+from incident_platform.contracts.reply_check_codes import (
+    DECISION_OUTCOME_MISMATCH,
+    DUPLICATE_COMPONENT_ID,
+    MISSING_MANDATORY_INFORMATION,
+    MISSING_PROPOSED_ACTION,
+    OUTPUT_BASIS_MISMATCH,
+)
+from incident_platform.contracts.source_copy import SourceCopyError, copy_source_values
 from incident_platform.contracts.text import NonBlankText
 from incident_platform.output.model import (
-    DECISION_TERMINAL_STATUS,
+    STATUS_FOR_RECOMMENDED_DECISION,
+    OutputKind,
     RecommendedDecision,
-    TerminalOutcome,
+    ReplyOutcome,
 )
 from incident_platform.sop.evaluation_sources import EvidenceSourceRef
 from incident_platform.state.binding import StateBinding
 from incident_platform.state.model import SopStepReference
 
 if TYPE_CHECKING:
-    from incident_platform.output.common_model import CommonStructuredOutput
-    from incident_platform.output.observed_model import ObservedStructuredOutput
+    from incident_platform.output.output_with_source_findings import ObservedStructuredOutput
+    from incident_platform.output.reference_output import CommonStructuredOutput
 
 
-FULL_OUTPUT_SCHEMA_VERSION = "2.0.0"
 ASSESSMENT_SUMMARY_CLAIM_ID = "assessment-summary"
 
 
@@ -34,14 +45,17 @@ class FullRecord(BaseModel):
     @classmethod
     def _original_attributes(cls, value: object) -> object:
         try:
-            return source_snapshot(value)
-        except SourceSnapshotError as exc:
+            return copy_source_values(value)
+        except SourceCopyError as exc:
             raise_violations(exc.violations)
         except AttributeError:
             raise_violations(
-                [ContractViolation("INVALID_JSON_VALUE", (), "source model metadata is unreadable")]
+                [ContractViolation(INVALID_JSON_VALUE, (), "source model metadata is unreadable")]
             )
         raise AssertionError("source rejection must raise")
+
+
+RAW_EVIDENCE_OUTPUT_BASIS: Final = "raw_evidence"
 
 
 class StateOutputBasis(FullRecord):
@@ -111,8 +125,7 @@ class FullMissingInformation(FullRecord):
 
 
 class FullStructuredOutput(FullRecord):
-    schema_id: Literal["structured_output"]
-    schema_version: Literal["2.0.0"]
+    schema_id: Literal[OutputKind.STATE]
     run_id: StableId
     incident_id: StableId
     basis: OutputBasis
@@ -121,7 +134,7 @@ class FullStructuredOutput(FullRecord):
     proposed_actions: tuple[FullAction, ...]
     unresolved_conflicts: tuple[FullConflict, ...]
     mandatory_missing_information: tuple[FullMissingInformation, ...]
-    terminal: TerminalOutcome
+    outcome: ReplyOutcome
 
     @model_validator(mode="after")
     def _wire_invariants(self) -> Self:
@@ -132,28 +145,28 @@ class FullStructuredOutput(FullRecord):
 def check_wire_invariants(
     output: "FullStructuredOutput | CommonStructuredOutput | ObservedStructuredOutput", *, raw_unresolved: bool = False,
 ) -> None:
-    """Shared structural semantics; each exact reader retains its own citation types."""
+    """Read the common fields and use the citation types for the selected format."""
     errors = []
     basis = output.basis.state if isinstance(output.basis, StateOutputBasis) else output.basis
     if (output.run_id, output.incident_id) != (basis.run_id, basis.incident_id):
         errors.append(
             ContractViolation(
-                "OUTPUT_BASIS_MISMATCH", ("basis",), "basis must bind this run and incident"
+                OUTPUT_BASIS_MISMATCH, ("basis",), "basis must bind this run and incident"
             )
         )
-    if output.terminal.status != DECISION_TERMINAL_STATUS[output.recommended_decision]:
+    if output.outcome.status != STATUS_FOR_RECOMMENDED_DECISION[output.recommended_decision]:
         errors.append(
             ContractViolation(
-                "DECISION_TERMINAL_MISMATCH",
-                ("terminal", "status"),
-                "decision and terminal differ",
+                DECISION_OUTCOME_MISMATCH,
+                ("outcome", "status"),
+                "decision and reply outcome differ",
             )
         )
     if output.recommended_decision == "recommend_action":
         if not output.proposed_actions:
             errors.append(
                 ContractViolation(
-                    "MISSING_PROPOSED_ACTION",
+                    MISSING_PROPOSED_ACTION,
                     ("proposed_actions",),
                     "final recommendation requires an action",
                 )
@@ -162,7 +175,7 @@ def check_wire_invariants(
             errors.append(
                 ContractViolation(
                     "FINAL_WITH_UNRESOLVED",
-                    ("terminal",),
+                    ("outcome",),
                     "final recommendation has unresolved items",
                 )
             )
@@ -172,7 +185,7 @@ def check_wire_invariants(
     ):
         errors.append(
             ContractViolation(
-                "MISSING_MANDATORY_INFORMATION",
+                MISSING_MANDATORY_INFORMATION,
                 ("mandatory_missing_information",),
                 "information outcome must name the need",
             )
@@ -191,7 +204,7 @@ def check_wire_invariants(
         if len(set(ids)) != len(ids):
             errors.append(
                 ContractViolation(
-                    "DUPLICATE_COMPONENT_ID", (name,), "component identities must be unique"
+                    DUPLICATE_COMPONENT_ID, (name,), "component identities must be unique"
                 )
             )
     claim_ids = [c.claim_id for c in output.assessment.claims] + [

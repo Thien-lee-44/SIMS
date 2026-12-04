@@ -1,0 +1,8 @@
+numpy==2.3.5
+matplotlib==3.10.8
+rdflib==7.5.0
+onnxruntime==1.23.2
+tokenizers==0.22.1
+pydantic==2.12.5
+rfc8785==0.1.4
+psutil==7.2.2

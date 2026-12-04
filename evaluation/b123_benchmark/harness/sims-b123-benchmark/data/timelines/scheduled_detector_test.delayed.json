@@ -1,0 +1,186 @@
+{
+  "difficulty": "simple",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sd-201",
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": -60000,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "observation": "The control log records an SD-201 test scheduled for the present minute. This is a test, not an evacuation or entry authorization.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": false
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sd-201",
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "observation": "SD-201 reports a test-state alarm. The device is in maintenance mode.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "observation": "The room observer reports no visible smoke in room 201 and no smell of burning at this time.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": false
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "current_interval": {
+            "current_test_schedule_match": {
+              "status": "known",
+              "value": true
+            },
+            "emergency_notice_still_needed": {
+              "status": "known",
+              "value": false
+            },
+            "occupancy_unknown": {
+              "status": "known",
+              "value": false
+            },
+            "responder_review_needed": {
+              "status": "known",
+              "value": false
+            },
+            "route_info_requested": {
+              "status": "known",
+              "value": false
+            },
+            "unresolved": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "emergency_notice_still_needed": {
+            "status": "known",
+            "value": false
+          },
+          "observation": "The control desk has matched this test signal to the scheduled test and reports no unresolved smoke observation.",
+          "occupancy_unknown": {
+            "status": "known",
+            "value": false
+          },
+          "responder_review_needed": {
+            "status": "known",
+            "value": false
+          },
+          "route_info_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": false
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 312000,
+      "sequence": 4
+    }
+  ],
+  "evidence_variant": "delayed",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "scenario_id": "scheduled_detector_test",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "scheduled_detector_test.delayed",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

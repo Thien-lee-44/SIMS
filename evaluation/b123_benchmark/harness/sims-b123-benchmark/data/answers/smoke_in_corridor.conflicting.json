@@ -1,0 +1,65 @@
+{
+  "action_rubric_source": "data/rubrics/smoke_in_corridor.json",
+  "allowed_action_step_ids": [
+    "smoke_response::case_specific_steps::location_smoke_in_corridor"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Hand off to check who is in the nearby room and whether the corridor can be used. Both facts are needed to choose a response. The cause of the ventilation change is a separate question. A report from the same time and place contradicts the first two reports. Keep the conflict open while asking for the facts needed to respond.",
+  "answer_source": "data/upstream/evaluation/expected_answers/smoke_in_corridor/conflicting_reports.json",
+  "author_kind": "automated",
+  "base_id": "smoke_in_corridor",
+  "case_id": "smoke_in_corridor.conflicting",
+  "condition": "conflicting",
+  "evidence_equivalence_groups": [
+    [
+      "corridor_smoke_conflicting_report"
+    ],
+    [
+      "corridor_smoke_report"
+    ],
+    [
+      "nearby_room_occupancy_question"
+    ],
+    [
+      "second_corridor_smoke_report"
+    ],
+    [
+      "ventilation_status_question"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "primary-observation-conflict",
+      "evidence_ids_a": [
+        "corridor_smoke_conflicting_report"
+      ],
+      "evidence_ids_b": [
+        "corridor_smoke_report",
+        "second_corridor_smoke_report"
+      ]
+    }
+  ],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "d57ee039a97a41b1279a14cdd6206eb1bf56352ebdc674499b08bc8fbdcfbd8a",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "corridor_smoke_report",
+    "second_corridor_smoke_report",
+    "nearby_room_occupancy_question",
+    "ventilation_status_question",
+    "corridor_smoke_conflicting_report"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "corridor_smoke_report",
+    "second_corridor_smoke_report",
+    "nearby_room_occupancy_question",
+    "corridor_smoke_conflicting_report"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "dcb5c54ada33e1bd24fbfb2621a9d3f3abe674a0ceef8f40cf94c5d8f22c1b79",
+  "split": "development"
+}

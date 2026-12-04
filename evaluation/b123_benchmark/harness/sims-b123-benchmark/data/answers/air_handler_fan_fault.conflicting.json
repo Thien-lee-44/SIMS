@@ -1,0 +1,69 @@
+{
+  "action_rubric_source": "data/rubrics/air_handler_fan_fault.json",
+  "allowed_action_step_ids": [
+    "equipment_fault_response::case_specific_steps::intake_air_handler_fan_fault",
+    "equipment_fault_response::case_specific_steps::location_air_handler_fan_fault"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "The fan fault and rising room temperatures support a response recommendation. The technician report adds support when available. Repair approval and equipment safety need separate checks. The normal airflow report contradicts the fan fault and the technician report. Ask for a check of airflow and keep the conflict open.",
+  "answer_source": "data/upstream/evaluation/expected_answers/air_handler_fan_fault/conflicting_reports.json",
+  "author_kind": "automated",
+  "base_id": "air_handler_fan_fault",
+  "case_id": "air_handler_fan_fault.conflicting",
+  "condition": "conflicting",
+  "evidence_equivalence_groups": [
+    [
+      "ev-ahu-3-airflow-normal"
+    ],
+    [
+      "ev-ahu-3-fan-fault"
+    ],
+    [
+      "room_temperature_reading"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "conflict-1",
+      "evidence_ids_a": [
+        "ev-ahu-3-airflow-normal"
+      ],
+      "evidence_ids_b": [
+        "ev-ahu-3-fan-fault"
+      ]
+    }
+  ],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "a85b776719c8ca871fd9225b728fdb7ff4c655f2fabaa0ac02f9b7acd6e638b6",
+  "official_score_available": false,
+  "reference_issue": {
+    "affected_metrics": [
+      "decision",
+      "missing_information",
+      "conflict",
+      "case_success"
+    ],
+    "code": "cross_quantity_discrepancy_not_adjudicated",
+    "content_score_available": false,
+    "handling": "Execute all selected configurations. Report validators, source validity, latency and cost; mark affected content scores unavailable rather than pass or fail. Keep every technical failure in its denominator.",
+    "reason": "The preserved reference treats fan-status=fault and airflow=normal as a contradiction although they measure different quantities; its rationale also cites a technician report unavailable at the 180-second checkpoint. The original labels are retained for provenance pending independent reference review.",
+    "technical_score_available": true
+  },
+  "relevant_evidence_ids": [
+    "ev-ahu-3-fan-fault",
+    "room_temperature_reading",
+    "ev-ahu-3-airflow-normal"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "ev-ahu-3-fan-fault",
+    "room_temperature_reading",
+    "ev-ahu-3-airflow-normal"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "83d1c46c7f255292b934357f2af830526d7b8690bb15618472c3f8a2c82ad8d8",
+  "split": "development"
+}
