@@ -1,0 +1,55 @@
+{
+  "allowed_action_step_ids": [
+    "smoke_response::benchmark_case_steps::intake",
+    "smoke_response::benchmark_case_steps::location",
+    "smoke_response::benchmark_case_steps::reporting",
+    "smoke_response::benchmark_case_steps::occupancy",
+    "smoke_response::benchmark_case_steps::route-information",
+    "smoke_response::benchmark_case_steps::responder_review",
+    "smoke_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Handoff must preserve the unresolved occupancy and route questions; adjacency alone is not proof that a route is safe.",
+  "answer_source": "data/rubrics/blocked_corridor_accountability.json",
+  "author_kind": "automated",
+  "base_id": "blocked_corridor_accountability",
+  "case_id": "blocked_corridor_accountability.clean",
+  "condition": "clean",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "1230a173d8bc1d560d46cfb9fe0263145fd643c541528de7ed3aecec78a491c1",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "f38c97b10934d987da263947ac2c96ee824d3fbd1ca1a375761fb887e7a3354c",
+  "split": "holdout"
+}

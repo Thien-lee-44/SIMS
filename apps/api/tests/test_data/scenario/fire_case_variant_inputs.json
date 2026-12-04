@@ -1,0 +1,118 @@
+{
+  "schema_id": "scenario_base",
+  "scenario_id": "test-fire-base",
+  "scenario_input_id": "sample-fire-timeline",
+  "incident_families": ["fire_smoke"],
+  "difficulty": "simple",
+  "split": "sample",
+  "events": [
+    {
+      "event_id": "deliver_smoke_report",
+      "sequence": 1,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 500,
+      "evidence_input": {
+        "evidence_id": "smoke_sensor_report",
+        "source_id": "sensor-smoke-a",
+        "modality": "sensor",
+        "observed_offset_ms": 0,
+        "entity_refs": ["room-a"],
+        "payload": {"reading": "test-smoke"},
+        "quality": {"note": "test-quality"},
+        "raw_ref": "raw:sensor-smoke-a/current_smoke",
+        "processing_steps": [{"operation": "recognition", "producer": "test-recognizer"}]
+      }
+    },
+    {
+      "event_id": "deliver_heat_report",
+      "sequence": 2,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 1500,
+      "evidence_input": {
+        "evidence_id": "high_heat_report",
+        "source_id": "sensor-heat-a",
+        "modality": "sensor",
+        "observed_offset_ms": 1000,
+        "entity_refs": ["room-a"],
+        "payload": {"reading": "test-heat-high"},
+        "raw_ref": "raw:sensor-heat-a/high_heat",
+        "processing_steps": [{"operation": "recognition", "producer": "test-recognizer"}]
+      }
+    },
+    {
+      "event_id": "deliver_staff_report",
+      "sequence": 3,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 60000,
+      "evidence_input": {
+        "evidence_id": "staff_report",
+        "source_id": "operator-report",
+        "modality": "field_report",
+        "observed_offset_ms": 2000,
+        "entity_refs": [],
+        "payload": {"text": "test-report"},
+        "raw_ref": "raw:operator-report/staff_report",
+        "processing_steps": [{"operation": "normalization", "producer": "test-normalizer"}]
+      }
+    }
+  ],
+  "reserve_evidence": [
+    {
+      "evidence_id": "normal_heat_report",
+      "source_id": "sensor-heat-b",
+      "modality": "sensor",
+      "observed_offset_ms": 1200,
+      "entity_refs": ["room-a"],
+      "payload": {"reading": "test-heat-normal"},
+      "raw_ref": "raw:sensor-heat-b/normal_heat",
+      "processing_steps": [{"operation": "recognition", "producer": "test-recognizer"}]
+    },
+    {
+      "evidence_id": "earlier_smoke_alarm",
+      "source_id": "sensor-smoke-a",
+      "modality": "sensor",
+      "observed_offset_ms": -3600000,
+      "entity_refs": ["room-a"],
+      "payload": {"reading": "test-old-alarm"},
+      "raw_ref": "raw:sensor-smoke-a/earlier_smoke",
+      "processing_steps": [{"operation": "recognition", "producer": "test-recognizer"}]
+    },
+    {
+      "evidence_id": "other_room_alarm",
+      "source_id": "sensor-smoke-z",
+      "modality": "sensor",
+      "observed_offset_ms": 1500,
+      "entity_refs": ["room-z"],
+      "payload": {"reading": "test-unrelated"},
+      "raw_ref": "raw:sensor-smoke-z/other_room_smoke",
+      "processing_steps": [{"operation": "recognition", "producer": "test-recognizer"}]
+    }
+  ],
+  "variants": {
+    "clean": {},
+    "missing": {"leave_out": ["high_heat_report"]},
+    "delayed": {"delay": [{"evidence_id": "smoke_sensor_report", "delay_ms": 90000}]},
+    "duplicate": {
+      "redeliver": [
+        {"evidence_id": "smoke_sensor_report", "after_ms": 0},
+        {"evidence_id": "smoke_sensor_report", "after_ms": 30000}
+      ]
+    },
+    "conflicting": {
+      "inject": [
+        {
+          "event_id": "deliver_normal_heat_report",
+          "evidence_id": "normal_heat_report",
+          "received_offset_ms": 1500,
+          "conflicts_with": ["high_heat_report"]
+        }
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {"event_id": "deliver_earlier_alarm", "evidence_id": "earlier_smoke_alarm", "received_offset_ms": 700, "flag": "stale"},
+        {"event_id": "deliver_other_room_alarm", "evidence_id": "other_room_alarm", "received_offset_ms": 2500, "flag": "irrelevant"}
+      ]
+    }
+  }
+}

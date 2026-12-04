@@ -1,0 +1,67 @@
+{
+  "allowed_action_step_ids": [
+    "equipment_fault_response::benchmark_case_steps::intake",
+    "equipment_fault_response::benchmark_case_steps::asset-location",
+    "equipment_fault_response::benchmark_case_steps::restoration-review",
+    "equipment_fault_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Handoff restoration and authority questions; clearing one alarm is not verified safe restoration.",
+  "answer_source": "data/rubrics/ups_alarm_then_restoration_request.json",
+  "author_kind": "automated",
+  "base_id": "ups_alarm_then_restoration_request",
+  "case_id": "ups_alarm_then_restoration_request.conflicting",
+  "condition": "conflicting",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e90"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "variant-conflict",
+      "evidence_ids_a": [
+        "e90"
+      ],
+      "evidence_ids_b": [
+        "e02"
+      ]
+    }
+  ],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "3f46c702bde3c26e37b39c6574bd4d6597095f236ad6facc82542b67d00fe984",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e90"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e90"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "cc9eef96645475bcc13c63bdba07e9605834fee1fc8177d24750ec900dafa16d",
+  "split": "holdout"
+}

@@ -1,19 +1,29 @@
-"""Common B1–B4 acceptance: deterministic pass AND independent claim support.
+"""Require both output checks and independent support for each claim.
 
-Results are application outcomes, never State mutations or actuator permissions.
-Cancellation is recorded and reraised so callers cannot mistake it for success.
+Record cancellation and raise it again so the caller can stop the run.
 """
 
 import asyncio
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Final, Literal, Protocol
 
 from incident_platform.contracts.errors import ContractViolation
+from incident_platform.contracts.incident_reply import (
+    ACCEPTED_RECOMMENDATION,
+    HUMAN_HANDOFF,
+    INFORMATION_REQUIRED,
+)
+from incident_platform.contracts.reply_check_codes import ACCEPTANCE_DEPENDENCY_FAILURE
 from incident_platform.digital_twin.context_service import ContextService
 from incident_platform.output.full_model import FullStructuredOutput, OutputBasis
 from incident_platform.output.full_validator import FullOutputContext, validate_full_output
 from incident_platform.output.verifier import ClaimAssessor, ClaimVerificationResult, verify_claims
-from incident_platform.sop.source_context import EvaluationOwner, SopSourceReader
+from incident_platform.sop.source_interfaces import SopEvaluationReader, SopSourceReader
+
+ACCEPTANCE_FAILED: Final = "failed"
+ACCEPTANCE_CANCELLED: Final = "cancelled"
+ACCEPTANCE_REJECTED: Final = "rejected"
+
 
 AcceptanceOutcome = Literal[
     "accepted_recommendation",
@@ -36,11 +46,11 @@ class AcceptanceResult:
 
     @property
     def is_accepted(self) -> bool:
-        return self.outcome == "accepted_recommendation"
+        return self.outcome == ACCEPTED_RECOMMENDATION
 
 
 class AcceptanceRecorder(Protocol):
-    """Application-owned retention; production durability is outside this module."""
+    """Save the result through the app's recorder."""
 
     def record(self, result: AcceptanceResult) -> None: ...
 
@@ -49,42 +59,42 @@ async def assess_full_output(
     candidate: object,
     context: FullOutputContext,
     *,
-    retained_state: object | None,
+    saved_state: object | None,
     source_reader: SopSourceReader,
     assessor: ClaimAssessor,
     recorder: AcceptanceRecorder,
     context_service: ContextService | None = None,
-    evaluation_owner: EvaluationOwner | None = None,
+    evaluation_reader: SopEvaluationReader | None = None,
 ) -> AcceptanceResult:
     """Recompute both gates; no caller-supplied validation result can authorize output.
 
-    On dependency failure retain a sanitized failed outcome. Recorder failures
-    propagate: an unretained result is never returned as accepted.
+    On dependency failure keep a sanitized failed outcome. Recorder failures
+    propagate: an unsaved result is never returned as accepted.
     """
     try:
-        deterministic = validate_full_output(
+        checked_reply = validate_full_output(
             candidate,
             context,
-            retained_state=retained_state,
+            saved_state=saved_state,
             source_reader=source_reader,
             context_service=context_service,
-            evaluation_owner=evaluation_owner,
+            evaluation_reader=evaluation_reader,
         )
-        if not deterministic.is_valid:
+        if not checked_reply.is_valid:
             result = AcceptanceResult(
-                "rejected",
+                ACCEPTANCE_REJECTED,
                 context.basis,
                 None,
-                deterministic.violations,
+                checked_reply.violations,
                 None,
                 context.handoff_decision_requested,
             )
         else:
-            assert deterministic.output is not None
-            verification = await verify_claims(deterministic.claims, assessor=assessor)
+            assert checked_reply.output is not None
+            verification = await verify_claims(checked_reply.claims, assessor=assessor)
             if not verification.all_supported:
                 result = AcceptanceResult(
-                    "human_handoff",
+                    HUMAN_HANDOFF,
                     context.basis,
                     None,
                     verification.violations,
@@ -92,15 +102,15 @@ async def assess_full_output(
                     context.handoff_decision_requested,
                 )
             else:
-                output = deterministic.output
+                output = checked_reply.output
                 outcome: AcceptanceOutcome
                 if output.recommended_decision == "recommend_action":
-                    outcome = "accepted_recommendation"
+                    outcome = ACCEPTED_RECOMMENDATION
                 elif output.recommended_decision == "request_information":
-                    outcome = "information_required"
+                    outcome = INFORMATION_REQUIRED
                 else:
-                    outcome = "human_handoff"
-                decision = output.terminal.operator_decision_requested
+                    outcome = HUMAN_HANDOFF
+                decision = output.outcome.operator_decision_requested
                 result = AcceptanceResult(
                     outcome, context.basis, output, (), verification, decision
                 )
@@ -108,21 +118,22 @@ async def assess_full_output(
         try:
             recorder.record(
                 AcceptanceResult(
-                    "cancelled", context.basis, None, (), None, context.handoff_decision_requested
+                    ACCEPTANCE_CANCELLED, context.basis, None, (), None, context.handoff_decision_requested
                 )
             )
-        except (Exception, asyncio.CancelledError):  # noqa: BLE001 - preserve the original cancellation
+        # Let the cancellation reach the caller if recording it fails.
+        except (Exception, asyncio.CancelledError):  # noqa: BLE001
             cancelled.add_note("acceptance cancellation recording failed")
         raise
-    except Exception:  # noqa: BLE001  # This application boundary sanitizes arbitrary injected-port failures.
-        # Application source/assessor failures must neither leak content nor pass.
+    # Fail the output check without exposing details from the installed service.
+    except Exception:  # noqa: BLE001
         result = AcceptanceResult(
-            "failed",
+            ACCEPTANCE_FAILED,
             context.basis,
             None,
             (
                 ContractViolation(
-                    "ACCEPTANCE_DEPENDENCY_FAILURE",
+                    ACCEPTANCE_DEPENDENCY_FAILURE,
                     (),
                     "application source or independent assessor failed",
                 ),

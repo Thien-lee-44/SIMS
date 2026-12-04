@@ -1,17 +1,21 @@
-"""Exact SOP v2 source declarations (ADR 0030); v1 readers remain unchanged."""
+"""Define case procedures that check location facts."""
 
 from collections.abc import Mapping
-from typing import Annotated, Literal, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import AfterValidator, Field, StrictBool, model_validator
 
-from incident_platform.contracts.artifact_references import ArtifactHash
-from incident_platform.contracts.envelope import check_envelope
+from incident_platform.contracts.artifact_references import (
+    JSON_FORMAT_RFC8785,
+    SHA256_ALGORITHM,
+    ArtifactHash,
+)
+from incident_platform.contracts.errors import NOT_AN_OBJECT
 from incident_platform.contracts.fields import StableId, reject_duplicates
 from incident_platform.contracts.raw_evidence import RawRecord, RawSourceError, raw_record_digest
 from incident_platform.contracts.strict_json import strict_json_loads
 from incident_platform.contracts.text import NonBlankText
-from incident_platform.sop.model import (
+from incident_platform.sop.definition_model import (
     BooleanValueType,
     CompoundPredicate,
     EnumValueType,
@@ -43,13 +47,13 @@ class LocationRequirement(RawRecord):
     candidate_source_or_tool_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
 
 
-RequirementV2 = SopRequirement | LocationRequirement
+CaseProcedureRequirement = SopRequirement | LocationRequirement
 
 
-class SopStepV2(RawRecord):
+class CaseProcedureStep(RawRecord):
     step_id: StableId
     description: NonBlankText
-    requirements: tuple[RequirementV2, ...]
+    requirements: tuple[CaseProcedureRequirement, ...]
     applicability: Predicate
     action_templates: tuple[SopActionTemplate, ...]
     transitions: tuple[SopTransition, ...]
@@ -64,13 +68,13 @@ class SopStepV2(RawRecord):
             if len(set(identities)) != len(identities):
                 raise ValueError("duplicate component identity in step")
         requirements = {r.requirement_id: r for r in self.requirements}
-        pending = [self.applicability, *(t.condition for t in self.transitions)]
-        while pending:
-            node = pending.pop()
+        nodes_to_check = [self.applicability, *(t.condition for t in self.transitions)]
+        while nodes_to_check:
+            node = nodes_to_check.pop()
             if isinstance(node, EqualsPredicate):
                 requirement = requirements.get(node.requirement_id)
                 if requirement is None:
-                    raise ValueError("predicate names unknown local requirement")
+                    raise ValueError("condition names a requirement outside this step")
                 value_type = requirement.value_type
                 if isinstance(value_type, BooleanValueType):
                     if type(node.expected) is not bool:
@@ -80,22 +84,21 @@ class SopStepV2(RawRecord):
                 ):
                     raise ValueError("predicate expected value outside declared vocabulary")
             elif isinstance(node, CompoundPredicate):
-                pending.extend(node.operands)
+                nodes_to_check.extend(node.operands)
             elif isinstance(node, NotPredicate):
-                pending.append(node.operand)
+                nodes_to_check.append(node.operand)
         return self
 
 
-class SopDefinitionV2(RawRecord):
-    schema_id: Literal["sop_definition"]
-    schema_version: Literal["2.0.0"]
+class CaseSourceProcedure(RawRecord):
+    schema_id: Literal["case_procedure"]
     sop_id: StableId
-    sop_data_version: StableId
+    step_set: StableId
     incident_family: Literal["fire_smoke", "equipment_utility"]
     title: NonBlankText
     description: NonBlankText
-    provenance: Annotated[tuple[SourceCitation, ...], Field(min_length=1)]
-    steps: Annotated[tuple[SopStepV2, ...], Field(min_length=1)]
+    sources: Annotated[tuple[SourceCitation, ...], Field(min_length=1)]
+    steps: Annotated[tuple[CaseProcedureStep, ...], Field(min_length=1)]
 
     @model_validator(mode="after")
     def _references(self) -> Self:
@@ -107,39 +110,40 @@ class SopDefinitionV2(RawRecord):
         return self
 
 
-class SopSourceRefV2(RawRecord):
-    schema_id: Literal["sop_definition"]
-    schema_version: Literal["2.0.0"]
+CASE_PROCEDURE_KIND: Final = "case_procedure"
+CASE_PROCEDURE_HASH_FIELDS_ID = "case_procedure_document"
+
+
+class CaseProcedureRef(RawRecord):
+    schema_id: Literal["case_procedure"]
     sop_id: StableId
-    sop_data_version: StableId
+    step_set: StableId
     artifact_hash: ArtifactHash
 
     @model_validator(mode="after")
-    def _projection(self) -> Self:
-        if self.artifact_hash.projection_id != "sop-definition-document-r2":
-            raise ValueError("SOP v2 requires its exact projection")
+    def _check_definition_hash(self) -> Self:
+        if self.artifact_hash.hash_fields != CASE_PROCEDURE_HASH_FIELDS_ID:
+            raise ValueError("SOP reference uses the wrong hash rule")
         return self
 
 
-def load_sop_definition_v2(raw: str | bytes) -> SopDefinitionV2:
+def load_case_source_procedure(raw: str | bytes) -> CaseSourceProcedure:
     document = strict_json_loads(raw)
     if not isinstance(document, Mapping):
-        raise RawSourceError("NOT_AN_OBJECT", "artifact must be a JSON object")
-    check_envelope(document, "sop_definition", frozenset({"2.0.0"}))
-    return SopDefinitionV2.model_validate(document)
+        raise RawSourceError(NOT_AN_OBJECT, "artifact must be a JSON object")
+    return CaseSourceProcedure.model_validate(document)
 
 
-def sop_reference_v2(sop: SopDefinitionV2) -> SopSourceRefV2:
-    checked = SopDefinitionV2.model_validate(sop)
-    return SopSourceRefV2(
-        schema_id="sop_definition",
-        schema_version="2.0.0",
+def case_procedure_reference(sop: CaseSourceProcedure) -> CaseProcedureRef:
+    checked = CaseSourceProcedure.model_validate(sop)
+    return CaseProcedureRef(
+        schema_id=CASE_PROCEDURE_KIND,
         sop_id=checked.sop_id,
-        sop_data_version=checked.sop_data_version,
+        step_set=checked.step_set,
         artifact_hash=ArtifactHash(
             value=raw_record_digest(checked),
-            hash_algorithm="sha-256",
-            canonicalization_id="plan04-jcs-rfc8785-v1",
-            projection_id="sop-definition-document-r2",
+            hash_algorithm=SHA256_ALGORITHM,
+            json_format=JSON_FORMAT_RFC8785,
+            hash_fields=CASE_PROCEDURE_HASH_FIELDS_ID,
         ),
     )

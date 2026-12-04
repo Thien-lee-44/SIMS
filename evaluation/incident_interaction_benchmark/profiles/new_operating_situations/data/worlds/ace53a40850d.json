@@ -1,0 +1,67 @@
+{
+  "alert": {
+    "site": "Administrative site",
+    "area": "Use the supplied source location",
+    "floor": "Use the source floor when supplied",
+    "message": "The fan drive power needs comparison with its documented speed test."
+  },
+  "horizon_seconds": 120,
+  "tool_seconds": 5,
+  "map": {
+    "scope": "Use the asset, room and floor explicitly named in the source records. No additional mapping is supplied.",
+    "source": "checked-site-context"
+  },
+  "procedure": "Save routine when actual speed and path permit the comparison and measured power is within tolerance. Save and hand off an unexplained departure, or request actual speed/an applicable profile when assumptions are missing. Do not infer a specific motor defect or change drive settings. Record supported findings separately from unconfirmed explanations. For routine conditions, use save_assessment and do not open an incident. For maintenance review, use save_assessment then handoff. For an unhandled protective indication, use open_incident then handoff; a separate save is not required. For an already notified incident with an open follow-up, use save_assessment then handoff without creating another incident. Both reporting tools must use facts already received before the reply. No equipment actuation is authorized. Status meanings: normal_operation means the supplied observations fit the supplied operating rule; observed_anomaly means a supported departure, not a proven cause; conflicting_evidence means materially incompatible observations whose interpretation remains open; insufficient_evidence means a required decision fact is missing; resolved_with_limits means a prior concern is resolved within the stated evidence and remaining limits. State a specific supported finding in the operator summary; these labels do not replace that finding.",
+  "records": {
+    "primary": [
+      {
+        "artifact": "record-1",
+        "source": "source-1",
+        "value": "Ground-floor supply fan F drew 8 kW at 1000 rpm in the reference test. Its present speed is 500 rpm. No mechanical inspection has been performed.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 0
+      }
+    ],
+    "comparison": [
+      {
+        "artifact": "record-2",
+        "source": "source-2",
+        "value": "Present measured electrical power is 1.1 kW; the air-path configuration is unchanged from the reference test.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 20
+      }
+    ],
+    "operating_context": [
+      {
+        "artifact": "record-3",
+        "source": "source-3",
+        "value": "The supplied empirical profile for this unchanged air path is P=8*(actual_rpm/1000)^3 kW, with comparison tolerance 0.3 kW. It is a model expectation, not an independent power measurement. The profile is not authorized for a changed air path or command-only speed.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 25
+      }
+    ],
+    "source_status": [
+      {
+        "artifact": "record-4",
+        "source": "source-4",
+        "value": "No additional source authentication, independence or correctness finding is available beyond the supplied records.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 20
+      }
+    ],
+    "operator_update": [
+      {
+        "artifact": "record-5",
+        "source": "source-5",
+        "value": "No additional operator observation or permission has been supplied.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 20
+      }
+    ]
+  }
+}

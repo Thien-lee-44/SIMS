@@ -1,37 +1,39 @@
-"""Immutable component models for ``incident_state@1.0.0``.
-
-The component boundary follows SDP v1.1 §4.3–§4.4 and ADR 0002. It models
-facts and explicit uncertainty only; delta application, persistence and hashing
-remain separate STATE issues.
-"""
+"""Incident facts, evidence links and questions that still need answers."""
 
 from collections import defaultdict
 from collections.abc import Mapping
-from typing import Annotated, Literal, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from incident_platform.contracts.errors import ContractViolation, raise_violations
 from incident_platform.contracts.fields import StableId, StateVersion, reject_duplicates
+from incident_platform.contracts.procedure_applicability import SOP_APPLICABILITY_UNKNOWN
+from incident_platform.contracts.procedure_check_codes import INVALID_RECORD_NOT_IN_CONFLICT
+from incident_platform.contracts.reply_check_codes import (
+    CROSS_RUN_EVIDENCE_REFERENCE,
+    DUPLICATE_COMPONENT_ID,
+)
 from incident_platform.contracts.strict_json import MAX_SAFE_INTEGER
 from incident_platform.contracts.text import NonBlankText
+from incident_platform.digital_twin.result_status import MAP_RESOLVED
+from incident_platform.state.change_error_codes import CIRCULAR_RESOLUTION_BASIS
 
-INCIDENT_STATE_SCHEMA_ID = "incident_state"
-INCIDENT_STATE_SCHEMA_VERSION = "1.0.0"
-SUPPORTED_INCIDENT_STATE_SCHEMA_VERSIONS = frozenset({INCIDENT_STATE_SCHEMA_VERSION})
+type IncidentStateKind = Literal["incident_state"]
+INCIDENT_STATE_KIND: IncidentStateKind = "incident_state"
 
 RoutingCounter = Annotated[StrictInt, Field(ge=0, le=MAX_SAFE_INTEGER)]
 SopIdentity = tuple[str, str, str]
 DigitalTwinIdentity = tuple[str, str]
 
 
-class _FrozenModel(BaseModel):
+class _StateRecord(BaseModel):
     """Shared strict, immutable configuration for state contract components."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
 
 
-class EvidenceReference(_FrozenModel):
+class EvidenceReference(_StateRecord):
     """An EvidenceRecord identity scoped to the run that registered it."""
 
     run_id: StableId
@@ -41,15 +43,15 @@ class EvidenceReference(_FrozenModel):
 EvidenceReferenceSet = Annotated[tuple[EvidenceReference, ...], AfterValidator(reject_duplicates)]
 
 
-class SopStepReference(_FrozenModel):
+class SopStepReference(_StateRecord):
     sop_id: StableId
-    sop_data_version: StableId
+    step_set: StableId
     step_id: StableId
 
 
-class DigitalTwinReference(_FrozenModel):
-    dt_snapshot_id: StableId
-    dt_snapshot_version: StableId
+class DigitalTwinReference(_StateRecord):
+    map_id: StableId
+    map_revision: StableId
     entity_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
     relation_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
 
@@ -68,7 +70,10 @@ class DigitalTwinReference(_FrozenModel):
         return self
 
 
-class Hypothesis(_FrozenModel):
+HYPOTHESIS_UNASSESSED: Final = "unknown"
+
+
+class Hypothesis(_StateRecord):
     """A stated incident hypothesis and its current explicitly recorded assessment."""
 
     hypothesis_id: StableId
@@ -78,7 +83,7 @@ class Hypothesis(_FrozenModel):
 
     @model_validator(mode="after")
     def _require_evidence_for_assessment(self) -> Self:
-        if self.assessment != "unknown" and not self.evidence_refs:
+        if self.assessment != HYPOTHESIS_UNASSESSED and not self.evidence_refs:
             raise_violations(
                 [
                     ContractViolation(
@@ -91,26 +96,26 @@ class Hypothesis(_FrozenModel):
         return self
 
 
-class EvidenceResolutionBasis(_FrozenModel):
+class EvidenceResolutionBasis(_StateRecord):
     kind: Literal["evidence", "duplicate_or_invalid_record"]
     evidence_ref: EvidenceReference
 
 
-class SopResolutionBasis(_FrozenModel):
+class SopResolutionBasis(_StateRecord):
     kind: Literal["sop"]
     sop_id: StableId
-    sop_data_version: StableId
+    step_set: StableId
     step_id: StableId
 
 
-class DigitalTwinResolutionBasis(_FrozenModel):
+class DigitalTwinResolutionBasis(_StateRecord):
     kind: Literal["digital_twin"]
-    dt_snapshot_id: StableId
-    dt_snapshot_version: StableId
+    map_id: StableId
+    map_revision: StableId
     entity_id: StableId
 
 
-class OperatorResolutionBasis(_FrozenModel):
+class OperatorResolutionBasis(_StateRecord):
     kind: Literal["operator"]
     decision_id: StableId
 
@@ -124,7 +129,11 @@ ResolutionBasis = Annotated[
 ]
 
 
-class Conflict(_FrozenModel):
+CONFLICT_OPEN: Final = "unresolved"
+CONFLICT_RESOLVED: Final = "resolved"
+
+
+class Conflict(_StateRecord):
     """Incompatible propositions, their evidence, and optional recorded resolution basis."""
 
     conflict_id: StableId
@@ -138,7 +147,7 @@ class Conflict(_FrozenModel):
     @model_validator(mode="after")
     def _require_basis_for_resolution(self) -> Self:
         violations: list[ContractViolation] = []
-        if self.status == "resolved" and self.resolution_basis is None:
+        if self.status == CONFLICT_RESOLVED and self.resolution_basis is None:
             violations.append(
                 ContractViolation(
                     "MISSING_RESOLUTION_BASIS",
@@ -146,7 +155,7 @@ class Conflict(_FrozenModel):
                     "a resolved conflict requires an auditable basis",
                 )
             )
-        if self.status == "unresolved" and self.resolution_basis is not None:
+        if self.status == CONFLICT_OPEN and self.resolution_basis is not None:
             violations.append(
                 ContractViolation(
                     "UNEXPECTED_RESOLUTION_BASIS",
@@ -158,7 +167,7 @@ class Conflict(_FrozenModel):
         return self
 
 
-class MandatoryMissingInformation(_FrozenModel):
+class MandatoryMissingInformation(_StateRecord):
     """An unanswered condition that is mandatory for further automated progress."""
 
     missing_information_id: StableId
@@ -167,28 +176,28 @@ class MandatoryMissingInformation(_FrozenModel):
     candidate_source_or_tool_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
 
 
-class SopApplicability(_FrozenModel):
-    """The deterministic applicability result for one versioned SOP step."""
+class SopApplicability(_StateRecord):
+    """The result of checking whether a procedure step applies."""
 
     sop_id: StableId
-    sop_data_version: StableId
+    step_set: StableId
     step_id: StableId
     applicability: Literal["applicable", "not_applicable", "unknown"]
     reason: NonBlankText
 
 
-class DigitalTwinContextReference(_FrozenModel):
-    """One versioned Digital Twin context item linked to the state."""
+class DigitalTwinContextReference(_StateRecord):
+    """Link the incident state to an exact Digital Twin search result."""
 
-    dt_snapshot_id: StableId
-    dt_snapshot_version: StableId
+    map_id: StableId
+    map_revision: StableId
     entity_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
     relation_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
     resolution_status: Literal["resolved", "unresolved", "ambiguous", "stale"]
 
     @model_validator(mode="after")
     def _require_resolved_context_member(self) -> Self:
-        if self.resolution_status == "resolved" and not (self.entity_ids or self.relation_ids):
+        if self.resolution_status == MAP_RESOLVED and not (self.entity_ids or self.relation_ids):
             raise_violations(
                 [
                     ContractViolation(
@@ -201,7 +210,7 @@ class DigitalTwinContextReference(_FrozenModel):
         return self
 
 
-class PlanStep(_FrozenModel):
+class PlanStep(_StateRecord):
     """One ordered, proposed step in the current plan."""
 
     plan_step_id: StableId
@@ -213,7 +222,14 @@ class PlanStep(_FrozenModel):
     ]
 
 
-class RecommendationVerification(_FrozenModel):
+PLAN_SUPPORTED: Final = "supported"
+PLAN_UNCERTAIN: Final = "uncertain"
+
+
+PLAN_UNSUPPORTED: Final = "unsupported"
+
+
+class RecommendationVerification(_StateRecord):
     """The latest proposed recommendation and its independent verification result."""
 
     recommendation_id: StableId
@@ -223,7 +239,7 @@ class RecommendationVerification(_FrozenModel):
 
     @model_validator(mode="after")
     def _require_evidence_for_supported_recommendation(self) -> Self:
-        if self.verification_status == "supported" and not self.evidence_refs:
+        if self.verification_status == PLAN_SUPPORTED and not self.evidence_refs:
             raise_violations(
                 [
                     ContractViolation(
@@ -236,25 +252,27 @@ class RecommendationVerification(_FrozenModel):
         return self
 
 
-class RiskSeverity(_FrozenModel):
-    """Explicit v1 placeholder until a reviewed business-risk rule is available."""
+RISK_UNKNOWN: Final = "unknown"
+
+
+class RiskSeverity(_StateRecord):
+    """Risk stays unknown until the project defines a rule for it."""
 
     assessment: Literal["unknown"]
 
 
-class RoutingMetadata(_FrozenModel):
-    """Version/routing metadata without imposing unapproved B4 routing bounds."""
+class RoutingMetadata(_StateRecord):
+    """Record the selected routing rules and the counts used by them."""
 
-    rules_version: StableId
+    rule_set: StableId
     retrieval_count: RoutingCounter
     replan_count: RoutingCounter
 
 
-class IncidentState(_FrozenModel):
+class IncidentState(_StateRecord):
     """The authoritative, immutable knowledge-state shape for one incident version."""
 
-    schema_id: Literal["incident_state"]
-    schema_version: Literal["1.0.0"]
+    schema_id: IncidentStateKind
     run_id: StableId
     incident_id: StableId
     state_version: StateVersion
@@ -294,7 +312,7 @@ class IncidentState(_FrozenModel):
             if reference.run_id != self.run_id:
                 violations.append(
                     ContractViolation(
-                        "CROSS_RUN_EVIDENCE_REFERENCE",
+                        CROSS_RUN_EVIDENCE_REFERENCE,
                         ("evidence_refs", index, "run_id"),
                         "evidence reference run_id must match the IncidentState run_id",
                     )
@@ -368,7 +386,7 @@ def _append_duplicate_id_violations(
         if identifier in seen:
             violations.append(
                 ContractViolation(
-                    "DUPLICATE_COMPONENT_ID",
+                    DUPLICATE_COMPONENT_ID,
                     (location, index, field_name),
                     f"duplicate {field_name}",
                 )
@@ -381,20 +399,20 @@ def _append_duplicate_sop_step_violations(
 ) -> None:
     seen: set[tuple[str, str, str]] = set()
     for index, item in enumerate(items):
-        identifier = (item.sop_id, item.sop_data_version, item.step_id)
+        identifier = (item.sop_id, item.step_set, item.step_id)
         if identifier in seen:
             violations.append(
                 ContractViolation(
                     "DUPLICATE_SOP_STEP",
                     ("sop_applicability", index),
-                    "duplicate SOP version and step",
+                    "This procedure set already lists the same step.",
                 )
             )
         seen.add(identifier)
 
 
 def _sop_identity(item: SopApplicability | SopStepReference) -> SopIdentity:
-    return (item.sop_id, item.sop_data_version, item.step_id)
+    return (item.sop_id, item.step_set, item.step_id)
 
 
 def _index_digital_twin_context(
@@ -408,7 +426,7 @@ def _index_digital_twin_context(
         list[tuple[frozenset[str], frozenset[str], str]],
     ] = defaultdict(list)
     for item in contexts:
-        indexed[(item.dt_snapshot_id, item.dt_snapshot_version)].append(
+        indexed[(item.map_id, item.map_revision)].append(
             (frozenset(item.entity_ids), frozenset(item.relation_ids), item.resolution_status)
         )
     return dict(indexed)
@@ -444,7 +462,7 @@ def _append_sop_basis_violation(
     applicability: Mapping[SopIdentity, str],
     conflict_index: int,
 ) -> None:
-    identity = (basis.sop_id, basis.sop_data_version, basis.step_id)
+    identity = (basis.sop_id, basis.step_set, basis.step_id)
     if identity not in applicability:
         violations.append(
             ContractViolation(
@@ -467,7 +485,7 @@ def _append_dt_basis_violation(
     declared = any(
         basis.entity_id in entities
         for entities, _relations, _status in contexts.get(
-            (basis.dt_snapshot_id, basis.dt_snapshot_version), []
+            (basis.map_id, basis.map_revision), []
         )
     )
     if not declared:
@@ -475,7 +493,7 @@ def _append_dt_basis_violation(
             ContractViolation(
                 "UNDECLARED_DT_RESOLUTION_BASIS",
                 ("conflicts", conflict_index, "resolution_basis"),
-                "Digital Twin resolution basis must resolve to state DT context",
+                "The conflict decision must cite a Digital Twin result in the incident state.",
             )
         )
 
@@ -512,7 +530,7 @@ def _append_plan_context_violations(
         wanted_entities = set(dt_reference.entity_ids)
         wanted_relations = set(dt_reference.relation_ids)
         candidates = contexts.get(
-            (dt_reference.dt_snapshot_id, dt_reference.dt_snapshot_version), []
+            (dt_reference.map_id, dt_reference.map_revision), []
         )
         matching_statuses = {
             status
@@ -525,7 +543,7 @@ def _append_plan_context_violations(
                 ContractViolation(
                     "UNDECLARED_PLAN_DT_REFERENCE",
                     location,
-                    "plan DT reference must resolve to state DT context",
+                    "The plan must cite a Digital Twin result in the incident state.",
                 )
             )
         elif "resolved" not in matching_statuses:
@@ -548,15 +566,15 @@ def _append_conflict_evidence_basis_violation(
     if basis.kind == "evidence" and basis.evidence_ref in conflict_evidence:
         violations.append(
             ContractViolation(
-                "CIRCULAR_RESOLUTION_BASIS",
+                CIRCULAR_RESOLUTION_BASIS,
                 location,
-                "evidence that resolves a conflict must not be one of its own records",
+                "Use evidence outside the set of conflicting records to resolve the conflict.",
             )
         )
     if basis.kind == "duplicate_or_invalid_record" and basis.evidence_ref not in conflict_evidence:
         violations.append(
             ContractViolation(
-                "INVALID_RECORD_NOT_IN_CONFLICT",
+                INVALID_RECORD_NOT_IN_CONFLICT,
                 location,
                 "a duplicate or invalid record must be one of the conflict's records",
             )
@@ -566,12 +584,11 @@ def _append_conflict_evidence_basis_violation(
 def initial_state_violations(state: IncidentState) -> list[ContractViolation]:
     """Return rules specific to a version-zero replay root.
 
-    These rules intentionally remain outside the model: later trusted snapshots may
-    contain conclusions that were established by audited transitions.
+    A state saved after a change can include decisions from committed history.
     """
     violations: list[ContractViolation] = []
     for index, hypothesis in enumerate(state.hypotheses):
-        if hypothesis.assessment != "unknown":
+        if hypothesis.assessment != HYPOTHESIS_UNASSESSED:
             violations.append(
                 ContractViolation(
                     "INVALID_INITIAL_HYPOTHESIS_ASSESSMENT",
@@ -580,7 +597,7 @@ def initial_state_violations(state: IncidentState) -> list[ContractViolation]:
                 )
             )
     for index, conflict in enumerate(state.conflicts):
-        if conflict.status != "unresolved":
+        if conflict.status != CONFLICT_OPEN:
             violations.append(
                 ContractViolation(
                     "INVALID_INITIAL_CONFLICT_STATUS",
@@ -589,7 +606,7 @@ def initial_state_violations(state: IncidentState) -> list[ContractViolation]:
                 )
             )
     for index, applicability in enumerate(state.sop_applicability):
-        if applicability.applicability != "unknown":
+        if applicability.applicability != SOP_APPLICABILITY_UNKNOWN:
             violations.append(
                 ContractViolation(
                     "INVALID_INITIAL_SOP_APPLICABILITY",

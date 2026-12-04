@@ -1,0 +1,55 @@
+{
+  "action_rubric_source": "data/rubrics/power_and_cooling_faults.json",
+  "allowed_action_step_ids": [
+    "equipment_fault_response::case_specific_steps::intake_power_and_cooling_faults",
+    "equipment_fault_response::case_specific_steps::location_power_and_cooling_faults"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "The panel, UPS and air handler reports leave airflow and the effect on services unclear. Ask for both facts before choosing a response. The reports leave the cause and approval to isolate equipment open. One supporting report arrived later. Its reading and observation time stayed the same.",
+  "answer_source": "data/upstream/evaluation/expected_answers/power_and_cooling_faults/late_reports.json",
+  "author_kind": "automated",
+  "base_id": "power_and_cooling_faults",
+  "case_id": "power_and_cooling_faults.delayed",
+  "condition": "delayed",
+  "evidence_equivalence_groups": [
+    [
+      "air_handler_cooling_report"
+    ],
+    [
+      "airflow_and_service_question"
+    ],
+    [
+      "power_panel_fault_report"
+    ],
+    [
+      "remote_air_handler_report"
+    ],
+    [
+      "ups_fault_during_panel_fault"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "64cf1f4f1043eaf9ff840ad96f52bcb8bbcd38e3539c3aa7470410d6b8692a67",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "power_panel_fault_report",
+    "ups_fault_during_panel_fault",
+    "air_handler_cooling_report",
+    "airflow_and_service_question",
+    "remote_air_handler_report"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "power_panel_fault_report",
+    "ups_fault_during_panel_fault",
+    "air_handler_cooling_report",
+    "airflow_and_service_question"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "8f706696fa7c4ca17f037ab605aecc7a5875bee4f08b2c1be781b96164d6e293",
+  "split": "development"
+}

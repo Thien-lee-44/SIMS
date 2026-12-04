@@ -1,22 +1,19 @@
-"""Exact-version reader and exporter for `structured_output` artifacts (PLAN-04 §2.3)."""
+"""Read and write incident replies."""
 
 from collections.abc import Mapping
 from typing import cast
 
 from pydantic import JsonValue, ValidationError
 
-from incident_platform.contracts.envelope import check_envelope
 from incident_platform.contracts.errors import (
+    NOT_AN_OBJECT,
     ArtifactRejectedError,
     ContractViolation,
     violations_from_pydantic,
 )
+from incident_platform.contracts.reply_check_codes import MISSING_REPLY_OUTCOME
 from incident_platform.contracts.strict_json import strict_json_loads
-from incident_platform.output.model import (
-    STRUCTURED_OUTPUT_SCHEMA_ID,
-    SUPPORTED_STRUCTURED_OUTPUT_SCHEMA_VERSIONS,
-    StructuredOutput,
-)
+from incident_platform.output.model import OutputKind, StructuredOutput
 
 
 class StructuredOutputValidationError(ArtifactRejectedError):
@@ -28,35 +25,28 @@ class StructuredOutputValidationError(ArtifactRejectedError):
 
     def to_dict(self) -> dict[str, object]:
         return {
-            "schema_id": STRUCTURED_OUTPUT_SCHEMA_ID,
+            "schema_id": OutputKind.REPORT,
             "violations": [violation.to_dict() for violation in self.violations],
         }
 
 
 def parse_structured_output(artifact: object) -> StructuredOutput:
-    """Validate one document of an exact registered version.
-
-    Raises `EnvelopeError` for the envelope and `StructuredOutputValidationError` for
-    the content; the document is never repaired.
-    """
+    """Check the report fields and return any violations without changing the input."""
     if not isinstance(artifact, Mapping):
         raise StructuredOutputValidationError(
-            (ContractViolation("NOT_AN_OBJECT", (), "expected a JSON object"),)
+            (ContractViolation(NOT_AN_OBJECT, (), "expected a JSON object"),)
         )
-    check_envelope(
-        artifact, STRUCTURED_OUTPUT_SCHEMA_ID, SUPPORTED_STRUCTURED_OUTPUT_SCHEMA_VERSIONS
-    )
     try:
         return StructuredOutput.model_validate(artifact)
     except ValidationError as exc:
         violations = _named_violations(
-            violations_from_pydantic(exc), terminal_absent=artifact.get("terminal") is None
+            violations_from_pydantic(exc), outcome_absent=artifact.get("outcome") is None
         )
         raise StructuredOutputValidationError(tuple(violations)) from exc
 
 
 def load_structured_output_json(raw: str | bytes) -> StructuredOutput:
-    """Decode untrusted model text with the strict decoder, then validate it."""
+    """Read model text as JSON and check its reply fields."""
     return parse_structured_output(strict_json_loads(raw))
 
 
@@ -71,17 +61,17 @@ def dump_structured_output(output: StructuredOutput) -> dict[str, JsonValue]:
 
 
 def _named_violations(
-    violations: list[ContractViolation], *, terminal_absent: bool
+    violations: list[ContractViolation], *, outcome_absent: bool
 ) -> list[ContractViolation]:
-    """Give the #75 acceptance cases their own codes instead of generic Pydantic types."""
+    """Report a specific code for each output rule listed below."""
     named: list[ContractViolation] = []
     for violation in violations:
-        if violation.loc == ("terminal",) and terminal_absent:
+        if violation.loc == ("outcome",) and outcome_absent:
             named.append(
                 ContractViolation(
-                    "MISSING_TERMINAL_OUTCOME",
+                    MISSING_REPLY_OUTCOME,
                     violation.loc,
-                    "a structured output requires a terminal outcome",
+                    "a structured output requires a reply outcome",
                 )
             )
         elif violation.loc == ("recommended_decision",) and violation.code == "literal_error":
@@ -92,12 +82,12 @@ def _named_violations(
                     "the recommended decision is not in the closed vocabulary",
                 )
             )
-        elif violation.loc == ("terminal", "status") and violation.code == "literal_error":
+        elif violation.loc == ("outcome", "status") and violation.code == "literal_error":
             named.append(
                 ContractViolation(
-                    "UNKNOWN_TERMINAL_STATUS",
+                    "UNKNOWN_REPLY_STATUS",
                     violation.loc,
-                    "the terminal status is not in the closed vocabulary",
+                    "the reply status is not in the closed vocabulary",
                 )
             )
         else:

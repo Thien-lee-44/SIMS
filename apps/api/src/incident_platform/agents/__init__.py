@@ -1,1 +1,1 @@
-"""Application-owned fixed roles and workflow; provider frameworks own no State."""
+"""Choose and run the application roles. The application keeps the incident state."""

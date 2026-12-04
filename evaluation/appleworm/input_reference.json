@@ -1,0 +1,437 @@
+{
+  "kind": "appleworm_scientific_input_checks",
+  "files": [
+    {
+      "path": "training/da_nang_training_centre__h0.json",
+      "container": "object",
+      "fields": [
+        "choices",
+        "signature_rows",
+        "normal_calibration_rows",
+        "feature_noise_scales",
+        "candidate_mask"
+      ],
+      "sha256": "7a437bbff042528ac86cdc3de5f32fccb423edcdc693d3a1c6b1e58f4cb2b2e8"
+    },
+    {
+      "path": "training/da_nang_training_centre__h1.json",
+      "container": "object",
+      "fields": [
+        "choices",
+        "signature_rows",
+        "normal_calibration_rows",
+        "feature_noise_scales",
+        "candidate_mask"
+      ],
+      "sha256": "4d234f4b4f677f33b5d9ae61c417dbcdd72d32377a28cdc8a00ae244792915ec"
+    },
+    {
+      "path": "training/da_nang_training_centre__h2.json",
+      "container": "object",
+      "fields": [
+        "choices",
+        "signature_rows",
+        "normal_calibration_rows",
+        "feature_noise_scales",
+        "candidate_mask"
+      ],
+      "sha256": "dbe60b1d3c6f8197082ace0d078525685ca52d7300a11b1f228b81bd82a485c0"
+    },
+    {
+      "path": "training/furnished_office__h0.json",
+      "container": "object",
+      "fields": [
+        "choices",
+        "signature_rows",
+        "normal_calibration_rows",
+        "feature_noise_scales",
+        "candidate_mask"
+      ],
+      "sha256": "734fd36f8e5cf0bfb47af66db5ec268f2bc5f3a209e3f1d93977bacdfe9bab45"
+    },
+    {
+      "path": "training/furnished_office__h1.json",
+      "container": "object",
+      "fields": [
+        "choices",
+        "signature_rows",
+        "normal_calibration_rows",
+        "feature_noise_scales",
+        "candidate_mask"
+      ],
+      "sha256": "327a78818f873a1d78e6b5f3169a8473bbf31b5f9c0c1a7392ca1cd1e97d81db"
+    },
+    {
+      "path": "training/furnished_office__h2.json",
+      "container": "object",
+      "fields": [
+        "choices",
+        "signature_rows",
+        "normal_calibration_rows",
+        "feature_noise_scales",
+        "candidate_mask"
+      ],
+      "sha256": "b0b48fb56b56caa293d454278f0ddeaeec0bf5d138a384b4d6a22cf51feb7bbc"
+    },
+    {
+      "path": "training/simulated_holdout__h0.json",
+      "container": "object",
+      "fields": [
+        "choices",
+        "signature_rows",
+        "normal_calibration_rows",
+        "feature_noise_scales",
+        "candidate_mask"
+      ],
+      "sha256": "db95d2d4bc3a767aa76fd8af4d98f8e45b73d6dc5c1712ff104f55646af6c7e9"
+    },
+    {
+      "path": "training/simulated_holdout__h1.json",
+      "container": "object",
+      "fields": [
+        "choices",
+        "signature_rows",
+        "normal_calibration_rows",
+        "feature_noise_scales",
+        "candidate_mask"
+      ],
+      "sha256": "94c8722aa0c9ea396af5d243db93997c3e20a30865282a35557b226ce12be946"
+    },
+    {
+      "path": "training/simulated_holdout__h2.json",
+      "container": "object",
+      "fields": [
+        "choices",
+        "signature_rows",
+        "normal_calibration_rows",
+        "feature_noise_scales",
+        "candidate_mask"
+      ],
+      "sha256": "e09ce0e1d8c13672f35d0cd5397b4b2748e359e37b8f9117364144980e39364c"
+    },
+    {
+      "path": "cases/da_nang_training_centre__h0.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "world",
+        "values",
+        "history",
+        "context",
+        "group"
+      ],
+      "sha256": "a63bebacb59191549b4ef5a99dd2564dfd085ad9a9655d1ead8156f68748e41d"
+    },
+    {
+      "path": "cases/da_nang_training_centre__h1.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "world",
+        "values",
+        "history",
+        "context",
+        "group"
+      ],
+      "sha256": "38ebbb1690ee0755b4c6554b035aeb3b202d80eb8666e57d2c02b3913d30378c"
+    },
+    {
+      "path": "cases/da_nang_training_centre__h2.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "world",
+        "values",
+        "history",
+        "context",
+        "group"
+      ],
+      "sha256": "bcc66f794c69929e6f701e53d1a7f94e6281813c45383dcbc30c806d117d357d"
+    },
+    {
+      "path": "cases/furnished_office__h0.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "world",
+        "values",
+        "history",
+        "context",
+        "group"
+      ],
+      "sha256": "3834a1c1822c984c5aafc946d7ee8a2c152e61dded51b23d8a78598392d356e7"
+    },
+    {
+      "path": "cases/furnished_office__h1.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "world",
+        "values",
+        "history",
+        "context",
+        "group"
+      ],
+      "sha256": "34d6c046ff5d1a63cbe8c32c96db9c0057948224b2e858afb2fc3093143b24ae"
+    },
+    {
+      "path": "cases/furnished_office__h2.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "world",
+        "values",
+        "history",
+        "context",
+        "group"
+      ],
+      "sha256": "52c1f09a46551098b52641e51dde85ae6c3ac5bbf7c5b357e22f02b817f3dc4e"
+    },
+    {
+      "path": "cases/simulated_holdout__h0.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "world",
+        "values",
+        "history",
+        "context",
+        "group"
+      ],
+      "sha256": "9f64c1da7eb0c2014e156ba15cb0afebc36b962599af3b1bc6143273ff637d57"
+    },
+    {
+      "path": "cases/simulated_holdout__h1.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "world",
+        "values",
+        "history",
+        "context",
+        "group"
+      ],
+      "sha256": "54de22c9d04acdb5acae638a6b4805bdac7d09ad80b4426d5f21dc04adff4152"
+    },
+    {
+      "path": "cases/simulated_holdout__h2.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "world",
+        "values",
+        "history",
+        "context",
+        "group"
+      ],
+      "sha256": "896d75bb93c2e70ffa330cf4040eb8ab16e1932636a710fed4c27af7968dd7e7"
+    },
+    {
+      "path": "truth/da_nang_training_centre__h0.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "design",
+        "handler",
+        "mechanism",
+        "source",
+        "is_fault",
+        "normal_regime",
+        "rooms_by_step",
+        "impact_60s",
+        "onset_seconds",
+        "end_seconds",
+        "common_query_start_seconds",
+        "fault_applied_to_query_start_sample",
+        "sensor_bias_unobservable_in_query_window",
+        "sensor_bias_unobservable_in_passive_and_query_window",
+        "parameters"
+      ],
+      "sha256": "e988921926743d01911e7586218cd1e07c8e4c0b703b1ab5c8fc945d903174af"
+    },
+    {
+      "path": "truth/da_nang_training_centre__h1.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "design",
+        "handler",
+        "mechanism",
+        "source",
+        "is_fault",
+        "normal_regime",
+        "rooms_by_step",
+        "impact_60s",
+        "onset_seconds",
+        "end_seconds",
+        "common_query_start_seconds",
+        "fault_applied_to_query_start_sample",
+        "sensor_bias_unobservable_in_query_window",
+        "sensor_bias_unobservable_in_passive_and_query_window",
+        "parameters"
+      ],
+      "sha256": "13bee3244ef541f53123e8b8c781103710a33e07e387fa99aef0b0978d8c0686"
+    },
+    {
+      "path": "truth/da_nang_training_centre__h2.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "design",
+        "handler",
+        "mechanism",
+        "source",
+        "is_fault",
+        "normal_regime",
+        "rooms_by_step",
+        "impact_60s",
+        "onset_seconds",
+        "end_seconds",
+        "common_query_start_seconds",
+        "fault_applied_to_query_start_sample",
+        "sensor_bias_unobservable_in_query_window",
+        "sensor_bias_unobservable_in_passive_and_query_window",
+        "parameters"
+      ],
+      "sha256": "5f21528652ce2b5574b852975fbcde1c3ca504d0ea3e1936385289a670f48c59"
+    },
+    {
+      "path": "truth/furnished_office__h0.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "design",
+        "handler",
+        "mechanism",
+        "source",
+        "is_fault",
+        "normal_regime",
+        "rooms_by_step",
+        "impact_60s",
+        "onset_seconds",
+        "end_seconds",
+        "common_query_start_seconds",
+        "fault_applied_to_query_start_sample",
+        "sensor_bias_unobservable_in_query_window",
+        "sensor_bias_unobservable_in_passive_and_query_window",
+        "parameters"
+      ],
+      "sha256": "71fd7832608b63dbad6417ce666604fcc49b93a58f0f4c4b2b9ba5f2435b5d1b"
+    },
+    {
+      "path": "truth/furnished_office__h1.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "design",
+        "handler",
+        "mechanism",
+        "source",
+        "is_fault",
+        "normal_regime",
+        "rooms_by_step",
+        "impact_60s",
+        "onset_seconds",
+        "end_seconds",
+        "common_query_start_seconds",
+        "fault_applied_to_query_start_sample",
+        "sensor_bias_unobservable_in_query_window",
+        "sensor_bias_unobservable_in_passive_and_query_window",
+        "parameters"
+      ],
+      "sha256": "c493f27018cc94339262cbccd72c127742b3c16991352bb30d13930a548af463"
+    },
+    {
+      "path": "truth/furnished_office__h2.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "design",
+        "handler",
+        "mechanism",
+        "source",
+        "is_fault",
+        "normal_regime",
+        "rooms_by_step",
+        "impact_60s",
+        "onset_seconds",
+        "end_seconds",
+        "common_query_start_seconds",
+        "fault_applied_to_query_start_sample",
+        "sensor_bias_unobservable_in_query_window",
+        "sensor_bias_unobservable_in_passive_and_query_window",
+        "parameters"
+      ],
+      "sha256": "df5a3bf54e92694db9ac7a989e62f3dc7750e739c9d1d03fa0931733bfaef39d"
+    },
+    {
+      "path": "truth/simulated_holdout__h0.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "design",
+        "handler",
+        "mechanism",
+        "source",
+        "is_fault",
+        "normal_regime",
+        "rooms_by_step",
+        "impact_60s",
+        "onset_seconds",
+        "end_seconds",
+        "common_query_start_seconds",
+        "fault_applied_to_query_start_sample",
+        "sensor_bias_unobservable_in_query_window",
+        "sensor_bias_unobservable_in_passive_and_query_window",
+        "parameters"
+      ],
+      "sha256": "3b47e74fafee2d608484db725c042439c224d4a49f92ac072c7e2aeb14525582"
+    },
+    {
+      "path": "truth/simulated_holdout__h1.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "design",
+        "handler",
+        "mechanism",
+        "source",
+        "is_fault",
+        "normal_regime",
+        "rooms_by_step",
+        "impact_60s",
+        "onset_seconds",
+        "end_seconds",
+        "common_query_start_seconds",
+        "fault_applied_to_query_start_sample",
+        "sensor_bias_unobservable_in_query_window",
+        "sensor_bias_unobservable_in_passive_and_query_window",
+        "parameters"
+      ],
+      "sha256": "cbc2713547521f40d32f81a0f0c5f300533191c7da8ac3cada369e03ec2b62b0"
+    },
+    {
+      "path": "truth/simulated_holdout__h2.json",
+      "container": "list",
+      "fields": [
+        "case_id",
+        "design",
+        "handler",
+        "mechanism",
+        "source",
+        "is_fault",
+        "normal_regime",
+        "rooms_by_step",
+        "impact_60s",
+        "onset_seconds",
+        "end_seconds",
+        "common_query_start_seconds",
+        "fault_applied_to_query_start_sample",
+        "sensor_bias_unobservable_in_query_window",
+        "sensor_bias_unobservable_in_passive_and_query_window",
+        "parameters"
+      ],
+      "sha256": "c7c01d6a83b16bb301782ea5bdd68d49b046f5253d6a2a64b359bb9fc56e799d"
+    }
+  ]
+}

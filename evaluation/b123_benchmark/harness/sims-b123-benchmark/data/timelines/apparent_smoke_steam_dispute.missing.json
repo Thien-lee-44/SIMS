@@ -1,0 +1,112 @@
+{
+  "difficulty": "complex",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-204"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "An observer reports visible smoke-like aerosol in room 204.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-204"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "A second observer reports a burning smell in room 204 during the same interval.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-204"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "observation": "A maintenance worker attributes the aerosol to steam from recent cleaning and reports no burning smell during that same interval.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 3
+    }
+  ],
+  "evidence_variant": "missing",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "scenario_id": "apparent_smoke_steam_dispute",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "apparent_smoke_steam_dispute.missing",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

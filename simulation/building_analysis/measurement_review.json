@@ -1,0 +1,41 @@
+{
+  "schema_id": "sop_definition",
+  "sop_id": "building_measurement_review",
+  "step_set": "checked_measurement_and_equipment_review",
+  "incident_family": "equipment_utility",
+  "title": "Review building simulation measurements",
+  "description": "Exercise procedure authored for the building demonstration. It guides evidence review and does not identify an equipment fault or authorize changes to equipment.",
+  "sources": [
+    {
+      "source_id": "building_exercise_procedure",
+      "source_revision": "checked_measurement_follow_up",
+      "record_ref": "Building exercise procedure authored for simulation evidence review."
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "review_available_measurements",
+      "description": "Separate reports from people and measured sensor values. State the building, room, point, unit, observation time and available comparison evidence. Use only measurements already available to this incident. A control setting or room warming alone does not establish a fault. Explain contradictions and missing evidence without selecting an unsupported cause.",
+      "requirements": [],
+      "applicability": {
+        "op": "literal",
+        "value": true
+      },
+      "action_templates": [
+        {
+          "action_template_id": "request_measurement_check",
+          "description": "Use the point, unit and collection time already established by the checked record. Ask for that metadata only when it is missing or conflicting. Compare the reported measurement with an available independent reading of the same quantity at the same location and observation time. If a discrepancy is supported, request a further paired observation to check whether it persists; identify the actual available sensors and comparison needed. If the inconsistency persists, refer the readings and mapped sensor location for human inspection. Do not identify a faulty sensor without distinguishing evidence or change equipment controls."
+        },
+        {
+          "action_template_id": "review_equipment_links",
+          "description": "Review the checked building relationships and available measurements before proposing an equipment inspection. Do not change equipment controls."
+        },
+        {
+          "action_template_id": "inspect_supported_equipment_candidate",
+          "description": "When a source candidate is supported by measured comparisons and checked building links, ask an authorized operator to inspect the named component at its mapped location. Specify the read-only check and the result needed to distinguish the candidate from alternatives. Compare available demand, actual feedback and affected output measurements with matched operating references; if a signal or reference is unavailable, identify that missing check to collect rather than invent a value. If the check confirms a fault, refer the identified component and supporting readings to maintenance. This is a conditional human inspection and escalation, not authorization to change controls, and an algorithm estimate alone does not confirm a fault."
+        }
+      ],
+      "transitions": []
+    }
+  ]
+}

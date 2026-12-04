@@ -1,0 +1,48 @@
+{
+  "action_rubric_source": "data/rubrics/smoke_in_room.json",
+  "allowed_action_step_ids": [
+    "smoke_response::case_specific_steps::intake_smoke_in_room",
+    "smoke_response::case_specific_steps::location_smoke_in_room"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "The alarm, camera and guard reports support a response recommendation for Room 201. A heat report adds context when available. Staff need to approve physical actions and check the safety of the route. The heat report is missing. The alarm, camera and guard reports still support the recommendation.",
+  "answer_source": "data/upstream/evaluation/expected_answers/smoke_in_room/missing_reports.json",
+  "author_kind": "automated",
+  "base_id": "smoke_in_room",
+  "case_id": "smoke_in_room.missing",
+  "condition": "missing",
+  "evidence_equivalence_groups": [
+    [
+      "camera_smoke_at_room_door"
+    ],
+    [
+      "ev-sd-201-alarm"
+    ],
+    [
+      "guard_report_of_smoke"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "recommend_action",
+  "expected_end_status": "final_recommendation",
+  "expects_missing_information": false,
+  "independent_reviews": [],
+  "input_sha256": "ecac7700f813b832773e68c10e41eb3c2e80e8f0a5fb1870d48f4efda6755515",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "ev-sd-201-alarm",
+    "camera_smoke_at_room_door",
+    "guard_report_of_smoke"
+  ],
+  "required_action_step_ids": [
+    "smoke_response::case_specific_steps::intake_smoke_in_room"
+  ],
+  "required_evidence_ids": [
+    "ev-sd-201-alarm",
+    "camera_smoke_at_room_door",
+    "guard_report_of_smoke"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "4c31451a21ca5f306db6b10004d8e8bdade349412d88a775295b9f880ee6f7f3",
+  "split": "development"
+}

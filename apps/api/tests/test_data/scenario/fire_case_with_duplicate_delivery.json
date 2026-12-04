@@ -1,0 +1,62 @@
+{
+  "schema_id": "scenario_definition",
+  "scenario_id": "test-fire-minimal",
+  "scenario_input_id": "sample-fire-timeline",
+  "scenario_instance_id": "test-fire-minimal.duplicate",
+  "evidence_variant": "duplicate",
+  "incident_families": ["fire_smoke"],
+  "difficulty": "simple",
+  "split": "sample",
+  "events": [
+    {
+      "event_id": "deliver_smoke_report",
+      "sequence": 1,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 500,
+      "evidence_input": {
+        "evidence_id": "smoke_sensor_report",
+        "source_id": "sensor-smoke-a",
+        "modality": "sensor",
+        "observed_offset_ms": 0,
+        "entity_refs": ["room-a"],
+        "payload": {"reading": "test-value"},
+        "quality": {"note": "test-quality"},
+        "raw_ref": "raw:sensor-smoke-a/current_smoke",
+        "processing_steps": [{"operation": "recognition", "producer": "test-recognizer"}]
+      }
+    },
+    {
+      "event_id": "deliver_staff_report",
+      "sequence": 2,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 60000,
+      "evidence_input": {
+        "evidence_id": "staff_report",
+        "source_id": "operator-report",
+        "modality": "field_report",
+        "observed_offset_ms": 1000,
+        "entity_refs": [],
+        "payload": {"text": "test-report"},
+        "raw_ref": "raw:operator-report/staff_report",
+        "processing_steps": [{"operation": "normalization", "producer": "test-normalizer"}]
+      }
+    },
+    {
+      "event_id": "repeat_smoke_report",
+      "sequence": 3,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 60000,
+      "evidence_input": {
+        "evidence_id": "smoke_sensor_report",
+        "source_id": "sensor-smoke-a",
+        "modality": "sensor",
+        "observed_offset_ms": 0,
+        "entity_refs": ["room-a"],
+        "payload": {"reading": "test-value"},
+        "quality": {"note": "test-quality"},
+        "raw_ref": "raw:sensor-smoke-a/current_smoke",
+        "processing_steps": [{"operation": "recognition", "producer": "test-recognizer"}]
+      }
+    }
+  ]
+}

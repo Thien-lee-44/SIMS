@@ -1,29 +1,25 @@
-"""Opt-in, loopback-only Ollama chat adapter for the candidate Qwen3.5 profile.
-
-Protocol: https://docs.ollama.com/api/chat
-Model identity: https://docs.ollama.com/api/tags
-Runtime identity: https://docs.ollama.com/api/version
-
-Construction performs no I/O. Every invocation uses fresh stateless messages,
-verifies the installed runtime/model profile, and performs no hidden retries.
-"""
+"""Send requests to an Ollama server on this machine."""
 
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from hashlib import sha256
 from typing import Literal, NoReturn
 
 import httpx
-import rfc8785
 from pydantic import BaseModel, ConfigDict, JsonValue, RootModel, ValidationError, model_validator
 
+from incident_platform.common.content_hash import hash_bytes
+from incident_platform.common.json_bytes import write_stable_json
 from incident_platform.contracts.errors import ContractViolation
-from incident_platform.contracts.source_snapshot import source_snapshot
+from incident_platform.contracts.source_copy import copy_source_values
 from incident_platform.contracts.strict_json import InvalidJsonError, strict_json_loads
 from incident_platform.inference.model import (
+    INFERENCE_REQUEST_INVALID,
+    INVALID_ADAPTER_RESPONSE,
+    MODEL_OUTPUT_TOO_LARGE,
     SETTING_NAMES,
+    UNREGISTERED_TOOL_REQUEST,
     AdapterResponse,
     EffectiveSetting,
     GenerationSettings,
@@ -48,11 +44,11 @@ MODEL_NAME = "qwen3.5:9b-q4_K_M"
 MODEL_DIGEST = "sha256:56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90"
 OLLAMA_VERSION = "0.40.11"
 ENDPOINT = "http://127.0.0.1:11434"
-CODEC_VERSION = "ollama-qwen35-stateless-native-r1"
+CHAT_PATH = "/api/chat"
 
 
 class OllamaControls(BaseModel):
-    """Frozen local installation and per-call transport ceilings."""
+    """Set the token, size and time limits for an Ollama call."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
     num_ctx: PositiveInt
@@ -100,7 +96,7 @@ def _invalid(*location: str | int) -> NoReturn:
     raise InferenceRequestError(
         (
             ContractViolation(
-                "INVALID_REQUEST",
+                INFERENCE_REQUEST_INVALID,
                 location,
                 "request cannot be represented by the installed Ollama profile",
             ),
@@ -112,16 +108,16 @@ def _reject(
     metadata: AdapterResponse | None = None,
     code: Literal[
         "INVALID_ADAPTER_RESPONSE", "OUTPUT_TOO_LARGE", "UNREGISTERED_TOOL_REQUEST"
-    ] = "INVALID_ADAPTER_RESPONSE",
+    ] = INVALID_ADAPTER_RESPONSE,
 ) -> NoReturn:
     raise AdapterResponseRejected(code, metadata) from None
 
 
-def _scan_schema_references(value: object, root: Mapping[str, object]) -> None:
-    """Find identity/reference keywords even below dialect-specific containers."""
+def _check_schema_links(value: object, root: Mapping[str, object]) -> None:
+    """Check links even inside fields from other kinds of JSON Schema."""
     if isinstance(value, list):
         for child in value:
-            _scan_schema_references(child, root)
+            _check_schema_links(child, root)
         return
     if not isinstance(value, dict):
         return
@@ -142,32 +138,32 @@ def _scan_schema_references(value: object, root: Mapping[str, object]) -> None:
         if not isinstance(selected, (dict, bool)):
             _invalid("allowed_tools")
     for child in value.values():
-        _scan_schema_references(child, root)
+        _check_schema_links(child, root)
 
 
-def _local_schema(value: object, root: Mapping[str, object] | None = None) -> None:
-    """Reject any tool schema that could delegate resolution outside its own document."""
+def _check_tool_schema(value: object, root: Mapping[str, object] | None = None) -> None:
+    """Keep schema links inside the tool definition."""
     if isinstance(value, bool):
         return
     if not isinstance(value, dict):
         _invalid("allowed_tools")
     if root is None:
         root = value
-        _scan_schema_references(value, root)
+        _check_schema_links(value, root)
     for key in ("properties", "$defs", "definitions", "patternProperties", "dependentSchemas"):
         if key in value:
             children = value[key]
             if not isinstance(children, dict):
                 _invalid("allowed_tools")
             for child in children.values():
-                _local_schema(child, root)
+                _check_tool_schema(child, root)
     for key in ("allOf", "anyOf", "oneOf", "prefixItems"):
         if key in value:
             children = value[key]
             if not isinstance(children, list):
                 _invalid("allowed_tools")
             for child in children:
-                _local_schema(child, root)
+                _check_tool_schema(child, root)
     for key in (
         "items",
         "additionalProperties",
@@ -181,7 +177,7 @@ def _local_schema(value: object, root: Mapping[str, object] | None = None) -> No
         "unevaluatedItems",
     ):
         if key in value:
-            _local_schema(value[key], root)
+            _check_tool_schema(value[key], root)
 
 
 class OllamaChatAdapter:
@@ -196,7 +192,7 @@ class OllamaChatAdapter:
         controls: OllamaControls = CANDIDATE_CONTROLS,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        checked = OllamaControls.model_validate(source_snapshot(controls))
+        checked = OllamaControls.model_validate(copy_source_values(controls))
         if checked != CANDIDATE_CONTROLS:
             raise ValueError("controls do not match the candidate Ollama profile")
         self._registry = registry
@@ -216,15 +212,15 @@ class OllamaChatAdapter:
         definitions: dict[str, type[BaseModel]] = {}
         identities: list[dict[str, object]] = []
         for index, declaration in enumerate(
-            sorted(declarations, key=lambda item: (item.name, item.version))
+            sorted(declarations, key=lambda item: item.name)
         ):
             definition = self._registry.resolve(declaration)
             if definition is None:
                 _invalid("allowed_tools", index)
             try:
-                resolved = ToolDeclaration.model_validate(source_snapshot(definition.declaration))
-                inputs = ToolContract.model_validate(source_snapshot(definition.input_contract))
-                outputs = ToolContract.model_validate(source_snapshot(definition.output_contract))
+                resolved = ToolDeclaration.model_validate(copy_source_values(definition.declaration))
+                inputs = ToolContract.model_validate(copy_source_values(definition.input_contract))
+                outputs = ToolContract.model_validate(copy_source_values(definition.output_contract))
                 schema = definition.input_type.model_json_schema(mode="validation")
                 if (
                     resolved != declaration
@@ -233,13 +229,13 @@ class OllamaChatAdapter:
                     or schema.get("type") != "object"
                 ):
                     _invalid("allowed_tools", index)
-                _local_schema(schema)
+                _check_tool_schema(schema)
                 alias = f"tool_{index}"
                 aliases[alias] = resolved
                 definitions[alias] = definition.input_type
                 function = {
                     "name": alias,
-                    "description": f"{resolved.name} version {resolved.version}",
+                    "description": resolved.name,
                     "parameters": schema,
                 }
                 tools.append({"type": "function", "function": function})
@@ -255,20 +251,20 @@ class OllamaChatAdapter:
                 _invalid("allowed_tools", index)
         return tools, aliases, definitions, identities
 
-    def settings_version(
+    def settings_id(
         self, settings: GenerationSettings, allowed_tools: tuple[ToolDeclaration, ...] = ()
     ) -> str:
-        checked = GenerationSettings.model_validate(source_snapshot(settings))
+        checked = GenerationSettings.model_validate(copy_source_values(settings))
         _, _, _, identities = self._tools(allowed_tools)
-        return self._settings_version(checked, identities)
+        return self._settings_id(checked, identities)
 
-    def _settings_version(
+    def _settings_id(
         self, settings: GenerationSettings, identities: list[dict[str, object]]
     ) -> str:
         identity = RootModel[JsonValue].model_validate(
             {
-                "codec": CODEC_VERSION,
                 "endpoint": ENDPOINT,
+                "request_path": CHAT_PATH,
                 "ollama_version": OLLAMA_VERSION,
                 "model": MODEL.model_dump(mode="json"),
                 "format": None,
@@ -278,14 +274,14 @@ class OllamaChatAdapter:
                 "keep_alive": 0,
                 "controls": self._controls.model_dump(mode="json"),
                 "tools": identities,
-                "settings": settings.model_dump(mode="json", exclude={"settings_version"}),
+                "settings": settings.model_dump(mode="json", exclude={"settings_id"}),
             }
         )
-        return "ollama-qwen35-r1-sha256-" + sha256(rfc8785.dumps(identity.root)).hexdigest()
+        return "sha256-" + hash_bytes(write_stable_json(identity.root))
 
     def _payload(self, request: InferenceRequest) -> _Payload:
         try:
-            checked = InferenceRequest.model_validate(source_snapshot(request))
+            checked = InferenceRequest.model_validate(copy_source_values(request))
         except (ValidationError, ValueError, TypeError, AttributeError):
             _invalid()
         settings = checked.settings
@@ -302,8 +298,8 @@ class OllamaChatAdapter:
         ):
             _invalid()
         tools, aliases, definitions, identities = self._tools(checked.allowed_tools)
-        if settings.settings_version != self._settings_version(settings, identities):
-            _invalid("settings", "settings_version")
+        if settings.settings_id != self._settings_id(settings, identities):
+            _invalid("settings", "settings_id")
         payload: dict[str, object] = {
             "model": MODEL_NAME,
             "messages": [
@@ -356,11 +352,9 @@ class OllamaChatAdapter:
                 ).encode(),
             )
             _verify_profile(version, tags, show)
-            document = await self._json(client, "POST", "/api/chat", payload.raw)
-            # A preflight alone permits a mutable tag to drift while the chat is
-            # running. Recheck before releasing any untrusted completion. This is
-            # detection, not proof of which manifest served the request; ADR 0051
-            # keeps atomic model admission as a separate live-execution gate.
+            document = await self._json(client, "POST", CHAT_PATH, payload.raw)
+            # The model name can point to different files during a call.
+            # Check the current files again before returning the reply.
             version = await self._json(client, "GET", "/api/version")
             tags = await self._json(client, "GET", "/api/tags")
             show = await self._json(
@@ -391,11 +385,11 @@ class OllamaChatAdapter:
                     "identity",
                     "",
                 ):
-                    raise AdapterResponseRejected("INVALID_ADAPTER_RESPONSE")
+                    raise AdapterResponseRejected(INVALID_ADAPTER_RESPONSE)
                 body = bytearray()
                 async for chunk in response.aiter_bytes():
                     if len(body) + len(chunk) > self._controls.max_response_bytes:
-                        raise AdapterResponseRejected("OUTPUT_TOO_LARGE")
+                        raise AdapterResponseRejected(MODEL_OUTPUT_TOO_LARGE)
                     body.extend(chunk)
                 if not 200 <= response.status_code < 300:
                     raise ProviderError(
@@ -407,7 +401,7 @@ class OllamaChatAdapter:
         try:
             return strict_json_loads(bytes(body))
         except InvalidJsonError:
-            raise AdapterResponseRejected("INVALID_ADAPTER_RESPONSE") from None
+            raise AdapterResponseRejected(INVALID_ADAPTER_RESPONSE) from None
 
 
 def _verify_profile(version: object, tags: object, show: object) -> None:
@@ -496,7 +490,7 @@ def _response(document: object, payload: _Payload, controls: OllamaControls) -> 
                 and inputs.value + outputs.value > controls.num_ctx
             )
         ):
-            _reject(code="OUTPUT_TOO_LARGE")
+            _reject(code=MODEL_OUTPUT_TOO_LARGE)
         latency = (
             Measurement.unavailable("not-reported-by-provider")
             if duration.value is None
@@ -583,7 +577,7 @@ def _response(document: object, payload: _Payload, controls: OllamaControls) -> 
                 _reject(metadata)
             alias = function["name"]
             if alias not in payload.aliases:
-                raise AdapterResponseRejected("UNREGISTERED_TOOL_REQUEST", metadata)
+                raise AdapterResponseRejected(UNREGISTERED_TOOL_REQUEST, metadata)
             arguments = function["arguments"]
             if not isinstance(arguments, dict):
                 _reject(metadata)
@@ -592,7 +586,7 @@ def _response(document: object, payload: _Payload, controls: OllamaControls) -> 
             tools.append(
                 ToolRequest(
                     name=declaration.name,
-                    version=declaration.version,
+                    source_kind=declaration.source_kind,
                     arguments_json=json.dumps(
                         arguments,
                         ensure_ascii=False,

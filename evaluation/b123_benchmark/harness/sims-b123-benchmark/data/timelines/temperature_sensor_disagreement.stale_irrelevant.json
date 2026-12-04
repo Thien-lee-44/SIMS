@@ -1,0 +1,229 @@
+{
+  "difficulty": "medium",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ts-301",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "TS-301 reports a room 301 temperature of 33 degrees Celsius.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "observation": "A separately calibrated handheld instrument reports 24 degrees Celsius at the same point and time in room 301.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e91",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ts-301",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "e91",
+        "modality": "field_report",
+        "observed_offset_ms": -86400000,
+        "payload": {
+          "observation": "Archived test report from the previous day; it is not a current observation.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e91",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 8000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "observation": "The field observer reports room 301 occupants do not perceive unusual warmth; the sensor discrepancy has not been resolved.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_e92",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-5.rm-502"
+        ],
+        "evidence_id": "e92",
+        "modality": "field_report",
+        "observed_offset_ms": 20000,
+        "payload": {
+          "observation": "A completed filter replacement in a separate room has no report about the current observations.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e92",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 60000,
+      "sequence": 5
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ts-301",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "current_interval": {
+            "dependency_review_requested": {
+              "status": "known",
+              "value": false
+            },
+            "hazard_reported": {
+              "status": "known",
+              "value": false
+            },
+            "impact_unknown": {
+              "status": "known",
+              "value": true
+            },
+            "restoration_requested": {
+              "status": "known",
+              "value": false
+            },
+            "service_impact_verified": {
+              "reason": "The same received report explicitly marks service-impact information as unknown; no verified impact assessment is supplied.",
+              "status": "unknown"
+            },
+            "unresolved": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "dependency_review_requested": {
+            "status": "known",
+            "value": false
+          },
+          "hazard_reported": {
+            "status": "known",
+            "value": false
+          },
+          "impact_unknown": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The desk asks for source verification before deciding whether this is a cooling problem or a measurement problem.",
+          "restoration_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 6
+    }
+  ],
+  "evidence_variant": "stale_irrelevant",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "scenario_id": "temperature_sensor_disagreement",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "temperature_sensor_disagreement.stale_irrelevant",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

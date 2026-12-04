@@ -1,16 +1,7 @@
-"""Seed catalog under `scenarios/`: validated before any scenario is executed.
+"""Check all scenario files before a run can choose a case.
 
-Layout: `<family directory>/<scenario_id>/<scenario_version>.json`, each file one
-`scenario_base`. A new data version is a new file; published files are not edited
-(docs/architecture/scenario-contract.md §8).
-
-Symbolic links are never followed or read, so a catalog cannot pull in files from
-outside its root. Operational I/O failures (unreadable files or directories) are
-raised as OSError, separate from SeedCatalogError, which reports invalid content.
-
-`load_seed_catalog` returns a `ValidatedCatalog`, an immutable history snapshot.
-`select_catalog_release` projects explicit revisions without introducing new seeds,
-so both snapshots retain whole-catalog validation provenance.
+The scenario ID and input set ID give the installed file path.
+It rejects links and keeps file access errors separate from invalid case data.
 """
 
 import os
@@ -18,7 +9,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import Never, final
+from typing import Final, Never, final
 
 from incident_platform.contracts.errors import ArtifactRejectedError
 from incident_platform.scenario.loader import load_scenario_base_json
@@ -29,29 +20,25 @@ FAMILY_DIRECTORIES: Mapping[str, IncidentFamily] = {
     "fire": "fire_smoke",
     "equipment": "equipment_utility",
 }
-# Placeholder kept so empty family directories exist in git.
 IGNORED_FILE_NAMES = frozenset({".gitkeep"})
-
 
 @dataclass(frozen=True)
 class SeedScenario:
-    path: str  # relative to the catalog root, always with "/" separators
+    path: str  # Case path recorded in run artifacts
+    file_path: str  # File path relative to the installed catalog
     base: ScenarioBaseArtifact
 
 
-# Held only by this module: a snapshot built anywhere else is rejected.
+# Only the loader can issue a catalog it has checked.
 _LOADER_TOKEN = object()
 
 
 @final
 class ValidatedCatalog:
-    """Seeds of one catalog that `load_seed_catalog` validated together, in path order.
+    """A read-only list of checked scenario files in path order.
 
-    `load_seed_catalog` or its release selector creates one; every retained file passed layout,
-    family and cross-seed checks and every base generated all six conditions. It is
-    immutable, so a later failed load cannot alter a snapshot already in use. This
-    guards against passing an unvalidated collection by mistake; it is not a security
-    boundary against code that deliberately reaches into this module's private names.
+    A selected set keeps the checks from the full catalog, including the files
+    outside that set.
     """
 
     __slots__ = ("_by_identity", "_seeds")
@@ -60,11 +47,11 @@ class ValidatedCatalog:
 
     def __init__(self, seeds: tuple[SeedScenario, ...], *, _token: object = None) -> None:
         if _token is not _LOADER_TOKEN:
-            raise TypeError("a ValidatedCatalog requires catalog-module validation provenance")
+            raise TypeError("Load and check the catalog before using it.")
         object.__setattr__(self, "_seeds", seeds)
-        # A file's path must match its identity and an ID may live in only one family
-        # directory, so each (scenario_id, scenario_version) names exactly one seed.
-        by_identity = {(s.base.scenario_id, s.base.scenario_version): s for s in seeds}
+        # Each file path must match its ID, and each ID belongs to one family
+        # directory, so each (scenario_id, scenario_input_id) names exactly one seed.
+        by_identity = {(s.base.scenario_id, s.base.scenario_input_id): s for s in seeds}
         # Read-only view: the index must not drift from `seeds` after construction.
         object.__setattr__(self, "_by_identity", MappingProxyType(by_identity))
 
@@ -84,19 +71,19 @@ class ValidatedCatalog:
         return self
 
     def __reduce__(self) -> Never:
-        # Unpickling would rebuild a snapshot without validating it.
+        # Unpickling would rebuild the catalog outside the loader's checks.
         raise TypeError("a ValidatedCatalog cannot be pickled; load the catalog again")
 
     @property
     def seeds(self) -> tuple[SeedScenario, ...]:
         return self._seeds
 
-    def find(self, scenario_id: str, scenario_version: str) -> SeedScenario | None:
-        """The seed with exactly this identity; there is no "latest" (ADR 0008)."""
-        return self._by_identity.get((scenario_id, scenario_version))
+    def find(self, scenario_id: str, scenario_input_id: str) -> SeedScenario | None:
+        """Find the named input set for this scenario."""
+        return self._by_identity.get((scenario_id, scenario_input_id))
 
-    def versions(self, scenario_id: str) -> list[str]:
-        return sorted(version for sid, version in self._by_identity if sid == scenario_id)
+    def input_ids(self, scenario_id: str) -> list[str]:
+        return sorted(input_id for case_id, input_id in self._by_identity if case_id == scenario_id)
 
     def __iter__(self) -> Iterator[SeedScenario]:
         return iter(self._seeds)
@@ -127,18 +114,16 @@ class SeedCatalogError(ArtifactRejectedError):
         return {"problems": [p.to_dict() for p in self.problems]}
 
 
-def _layout_problems(relative: str, base: ScenarioBaseArtifact) -> list[CatalogProblem]:
-    parts = relative.split("/")
-    expected = [parts[0], base.scenario_id, f"{base.scenario_version}.json"]
-    if parts != expected:
+def _layout_problems(relative: str, recorded_path: str, base: ScenarioBaseArtifact) -> list[CatalogProblem]:
+    if relative != recorded_path:
         return [
             CatalogProblem(
                 relative,
                 "PATH_IDENTITY_MISMATCH",
-                {"expected_path": "/".join(expected)},
+                {"expected_path": recorded_path},
             )
         ]
-    family = FAMILY_DIRECTORIES[parts[0]]
+    family = FAMILY_DIRECTORIES[recorded_path.split("/")[0]]
     if family not in base.incident_families:
         return [
             CatalogProblem(
@@ -148,10 +133,6 @@ def _layout_problems(relative: str, base: ScenarioBaseArtifact) -> list[CatalogP
             )
         ]
     return []
-
-
-def _is_link(path: Path) -> bool:
-    return path.is_symlink() or path.is_junction()
 
 
 def _raise_os_error(error: OSError) -> None:
@@ -165,18 +146,18 @@ def _catalog_files(root: Path, problems: list[CatalogProblem]) -> list[tuple[str
     for directory, dirnames, filenames in os.walk(root, onerror=_raise_os_error):
         here = Path(directory)
         for name in list(dirnames):
-            if _is_link(here / name):
+            if (here / name).is_symlink():
                 dirnames.remove(name)
                 relative = (here / name).relative_to(root).as_posix()
                 problems.append(CatalogProblem(relative, "SYMLINK_NOT_ALLOWED", {}))
         for name in filenames:
             path = here / name
             relative = path.relative_to(root).as_posix()
-            if _is_link(path):
+            if path.is_symlink():
                 problems.append(CatalogProblem(relative, "SYMLINK_NOT_ALLOWED", {}))
             elif not path.is_file():
                 # A FIFO or device would block or mislead a reader.
-                problems.append(CatalogProblem(relative, "UNEXPECTED_FILE", {}))
+                problems.append(CatalogProblem(relative, UNEXPECTED_CATALOG_FILE, {}))
             elif name not in IGNORED_FILE_NAMES:
                 files.append((relative, path))
     return files
@@ -186,21 +167,22 @@ def load_seed_catalog(root: Path) -> ValidatedCatalog:
     """Validate every file under root and return the seeds in path order.
 
     All problems are collected and sorted by path (then code) before raising, so one
-    run reports every invalid file deterministically. A missing root is an error,
+    run reports every invalid file in path order. A missing root is an error,
     not an empty catalog: a mistyped path must not look like "no scenarios". Paths
     in problems are catalog-relative ("." is the root), so they can be exported.
     """
     # The no-links policy covers the root itself: is_dir() and os.walk() would follow
     # a linked root to whatever directory it points at.
-    if _is_link(root):
+    if root.is_symlink():
         raise SeedCatalogError((CatalogProblem(".", "SYMLINK_NOT_ALLOWED", {}),))
     if not root.is_dir():
         raise SeedCatalogError((CatalogProblem(".", "CATALOG_ROOT_NOT_FOUND", {}),))
     problems: list[CatalogProblem] = []
     seeds: list[SeedScenario] = []
+    file_paths: dict[str, str] = {}
     for relative, path in _catalog_files(root, problems):
         if path.suffix != ".json":
-            problems.append(CatalogProblem(relative, "UNEXPECTED_FILE", {}))
+            problems.append(CatalogProblem(relative, UNEXPECTED_CATALOG_FILE, {}))
             continue
         if relative.split("/")[0] not in FAMILY_DIRECTORIES:
             problems.append(
@@ -216,10 +198,18 @@ def load_seed_catalog(root: Path) -> ValidatedCatalog:
         except ArtifactRejectedError as exc:
             problems.append(CatalogProblem(relative, "INVALID_ARTIFACT", exc.to_dict()))
             continue
-        layout = _layout_problems(relative, base)
+        family = relative.split("/")[0]
+        recorded_path = f"{family}/{base.scenario_id}/{base.scenario_input_id}.json"
+        layout = _layout_problems(relative, recorded_path, base)
         problems.extend(layout)
         if not layout:
-            seeds.append(SeedScenario(relative, base))
+            if recorded_path in file_paths:
+                problems.append(CatalogProblem(relative, "DUPLICATE_SCENARIO_FILE", {
+                    "other_file": file_paths[recorded_path],
+                }))
+                continue
+            file_paths[recorded_path] = relative
+            seeds.append(SeedScenario(relative, relative, base))
 
     directories_by_id: dict[str, set[str]] = {}
     for seed in seeds:
@@ -239,7 +229,14 @@ def load_seed_catalog(root: Path) -> ValidatedCatalog:
     return ValidatedCatalog(tuple(sorted(seeds, key=lambda s: s.path)), _token=_LOADER_TOKEN)
 
 
-class ReleaseSelectionError(ArtifactRejectedError):
+SCENARIO_INPUT_NOT_FOUND: Final = "SCENARIO_INPUT_NOT_FOUND"
+UNEXPECTED_CATALOG_FILE: Final = "UNEXPECTED_FILE"
+
+
+SCENARIO_SELECTED_TWICE: Final = "SCENARIO_SELECTED_TWICE"
+
+
+class ScenarioInputSelectionError(ArtifactRejectedError):
     def __init__(self, code: str, detail: dict[str, object]) -> None:
         super().__init__(code)
         self.code = code
@@ -249,37 +246,33 @@ class ReleaseSelectionError(ArtifactRejectedError):
         return {"code": self.code, "detail": self.detail}
 
 
-def select_catalog_release(
+def select_scenario_inputs(
     catalog: ValidatedCatalog, selections: Sequence[tuple[str, str]],
 ) -> ValidatedCatalog:
-    """Select explicit revisions from a fully validated immutable history (ADR 0011).
-
-    The subset reuses validated seed objects; it cannot introduce caller-built seeds
-    or bypass validation of an unselected historical file.
-    """
+    """Select one named input set per scenario from the checked catalog."""
     if not isinstance(catalog, ValidatedCatalog):
-        raise TypeError("select_catalog_release needs a ValidatedCatalog")
+        raise TypeError("select_scenario_inputs needs a ValidatedCatalog")
     if isinstance(selections, (str, bytes)) or not isinstance(selections, Sequence):
-        raise TypeError("selections must be a sequence of (scenario_id, scenario_version) pairs")
+        raise TypeError("selections must be a sequence of (scenario_id, scenario_input_id) pairs")
     selected: list[SeedScenario] = []
     seen: set[str] = set()
     for selection in selections:
         if (not isinstance(selection, tuple) or len(selection) != 2
                 or not all(isinstance(value, str) for value in selection)):
-            raise TypeError("each selection must be a (scenario_id, scenario_version) string pair")
-        scenario_id, version = selection
+            raise TypeError("each selection must be a (scenario_id, scenario_input_id) string pair")
+        scenario_id, input_id = selection
         if scenario_id in seen:
-            raise ReleaseSelectionError("MULTIPLE_BASE_REVISIONS", {"scenario_id": scenario_id})
-        seed = catalog.find(scenario_id, version)
+            raise ScenarioInputSelectionError(SCENARIO_SELECTED_TWICE, {"scenario_id": scenario_id})
+        seed = catalog.find(scenario_id, input_id)
         if seed is None:
-            raise ReleaseSelectionError("RELEASE_SCENARIO_NOT_FOUND", {
-                "scenario_id": scenario_id, "scenario_version": version,
-                "available_versions": catalog.versions(scenario_id),
+            raise ScenarioInputSelectionError(SCENARIO_INPUT_NOT_FOUND, {
+                "scenario_id": scenario_id, "scenario_input_id": input_id,
+                "available_input_ids": catalog.input_ids(scenario_id),
             })
         seen.add(scenario_id)
         selected.append(seed)
     if len(catalog) and not selected:
-        raise ReleaseSelectionError("RELEASE_SELECTION_REQUIRED", {})
+        raise ScenarioInputSelectionError("SCENARIO_INPUT_SELECTION_REQUIRED", {})
     return ValidatedCatalog(tuple(sorted(selected, key=lambda seed: seed.path)), _token=_LOADER_TOKEN)
 
 
@@ -289,17 +282,17 @@ def coverage_matrix(
     """Instance IDs per family × condition cell; an empty tuple marks an uncovered cell.
 
     Validation already generated every condition of every base in the catalog, so the
-    IDs are derived here instead of generated again.
+    Build the expected IDs directly from the seed case and condition.
     """
     if not isinstance(catalog, ValidatedCatalog):
-        # Annotations are not enforced at runtime; derived IDs are only right for a
+        # Annotations are not enforced at runtime; generated IDs are only right for a
         # catalog that was validated as a whole.
         raise TypeError("coverage_matrix needs the catalog returned by load_seed_catalog")
     seen: set[str] = set()
     for seed in catalog:
         scenario_id = seed.base.scenario_id
         if scenario_id in seen:
-            raise ReleaseSelectionError("RELEASE_SELECTION_REQUIRED", {"scenario_id": scenario_id})
+            raise ScenarioInputSelectionError("SCENARIO_INPUT_SELECTION_REQUIRED", {"scenario_id": scenario_id})
         seen.add(scenario_id)
     matrix: dict[tuple[IncidentFamily, EvidenceVariant], list[str]] = {
         (family, condition): []
@@ -308,7 +301,7 @@ def coverage_matrix(
     }
     for seed in catalog:
         for condition in EVIDENCE_VARIANTS:
-            derived = instance_id(seed.base.scenario_id, condition)
+            case_id = instance_id(seed.base.scenario_id, condition)
             for family in seed.base.incident_families:
-                matrix[(family, condition)].append(derived)
+                matrix[(family, condition)].append(case_id)
     return {cell: tuple(ids) for cell, ids in matrix.items()}

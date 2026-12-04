@@ -1,0 +1,18 @@
+{
+  "step_seconds": 300,
+  "duration_seconds": 1200,
+  "controls": [
+    {
+      "entity_id": "ground_center_office_temperature",
+      "quantity": "temperature_bias",
+      "time_seconds": 300,
+      "value": 4
+    },
+    {
+      "entity_id": "ground_center_office_temperature",
+      "quantity": "temperature_bias",
+      "time_seconds": 900,
+      "value": 0
+    }
+  ]
+}

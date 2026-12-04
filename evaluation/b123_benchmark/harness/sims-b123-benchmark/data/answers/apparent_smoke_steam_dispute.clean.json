@@ -1,0 +1,63 @@
+{
+  "allowed_action_step_ids": [
+    "smoke_response::benchmark_case_steps::intake",
+    "smoke_response::benchmark_case_steps::location",
+    "smoke_response::benchmark_case_steps::reporting",
+    "smoke_response::benchmark_case_steps::responder_review",
+    "smoke_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Keep conflicting accounts and unresolved cause visible. A steam explanation is not independently verified clearance.",
+  "answer_source": "data/rubrics/apparent_smoke_steam_dispute.json",
+  "author_kind": "automated",
+  "base_id": "apparent_smoke_steam_dispute",
+  "case_id": "apparent_smoke_steam_dispute.clean",
+  "condition": "clean",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "authored-conflict-1",
+      "evidence_ids_a": [
+        "e03"
+      ],
+      "evidence_ids_b": [
+        "e02"
+      ]
+    }
+  ],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "6defe6ee091bdab8f10784cc74d40c1e27a6ca7c906ceede3a59cd64849fa80d",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "4c204044c0a88325a4d94df1fa44d014ffb0bd6c420175311ec44a370149f313",
+  "split": "holdout"
+}

@@ -1,4 +1,4 @@
-"""Validate history and selected coverage: `<root> [--select <id>=<revision>]...`.
+"""Check scenario files and show coverage for the chosen case set or file revisions.
 
 Prints a JSON report and exits 0 when every file is valid, 1 when any is invalid,
 2 on usage errors and 3 when the catalog cannot be read (an operational failure,
@@ -10,25 +10,25 @@ import json
 import sys
 from pathlib import Path
 
+from incident_platform.scenario.case_sets import select_case_set
 from incident_platform.scenario.catalog import (
-    ReleaseSelectionError,
+    ScenarioInputSelectionError,
     SeedCatalogError,
     coverage_matrix,
     load_seed_catalog,
-    select_catalog_release,
+    select_scenario_inputs,
 )
-from incident_platform.scenario.development_release import select_development_release
 
 
 def main(argv: list[str]) -> int:
-    named_release = len(argv) == 3 and argv[1] == "--development-release"
+    named_case_set = len(argv) == 3 and argv[1] == "--case-set"
     if (not argv or not Path(argv[0]).is_dir() or len(argv[1:]) % 2
-            or (not named_release and (
+            or (not named_case_set and (
                 any(flag != "--select" for flag in argv[1::2])
                 or any(value.count("=") != 1 or not all(value.split("=")) for value in argv[2::2])
             ))):
         print("usage: python -m incident_platform.scenario.validate <scenarios-directory> "
-              "[--select <scenario-id>=<revision>]... | --development-release <release-id>",
+              "[--select <scenario-id>=<input-id>]... | --case-set <standard-cases|extended-cases>",
               file=sys.stderr)
         return 2
     try:
@@ -41,19 +41,19 @@ def main(argv: list[str]) -> int:
         print(_to_json({"valid": False, "error": error}))
         return 3
     try:
-        if named_release:
-            catalog = select_development_release(catalog, release_id=argv[2])
+        if named_case_set:
+            catalog = select_case_set(catalog, name=argv[2])
         elif len(argv) > 1:
             selections = [(value.split("=", 1)[0], value.split("=", 1)[1])
                           for value in argv[2::2]]
-            catalog = select_catalog_release(catalog, selections)
+            catalog = select_scenario_inputs(catalog, selections)
         matrix = coverage_matrix(catalog)
-    except ReleaseSelectionError as exc:
+    except ScenarioInputSelectionError as exc:
         print(_to_json({"valid": False, "error": exc.to_dict()}))
         return 1
     report = {
         "valid": True,
-        "seeds": [seed.path for seed in catalog],
+        "seeds": [seed.file_path for seed in catalog],
         "coverage": [
             {"family": family, "condition": condition, "instances": list(ids)}
             for (family, condition), ids in matrix.items()

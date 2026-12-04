@@ -1,20 +1,16 @@
-"""Versioned IncidentState contract (STATE-01) and its StateDelta transitions (STATE-02)."""
+"""Read incident states, apply changes and check saved history."""
 
 from incident_platform.state.assembly import (
-    IncidentStateProjection,
+    IncidentStateView,
     create_initial_incident_state,
-    project_incident_state,
+    view_incident_state,
 )
-from incident_platform.state.canonical import (
-    STATE_CANONICALIZATION_ID,
-    STATE_HASH_ALGORITHM,
+from incident_platform.state.json_bytes import (
     IncidentStateHash,
-    canonical_incident_state_bytes,
+    incident_state_json_bytes,
     hash_incident_state,
 )
 from incident_platform.state.delta import (
-    STATE_DELTA_SCHEMA_ID,
-    STATE_DELTA_SCHEMA_VERSION,
     DeltaActor,
     DeltaReferences,
     StateChange,
@@ -31,11 +27,11 @@ from incident_platform.state.loader import (
     parse_incident_state,
 )
 from incident_platform.state.model import IncidentState
-from incident_platform.state.reconstruction import (
+from incident_platform.state.rebuild import (
     CommittedHistorySource,
     CommittedHistoryUnavailable,
-    CommittedSnapshotRecord,
-    StateReconstructionService,
+    CommittedSavedState,
+    StateRebuilder,
 )
 from incident_platform.state.replay import (
     ReplayResult,
@@ -43,79 +39,67 @@ from incident_platform.state.replay import (
     UncertaintyAudit,
     replay_state_deltas,
 )
-from incident_platform.state.snapshot import (
-    STATE_SNAPSHOT_SCHEMA_ID,
-    STATE_SNAPSHOT_SCHEMA_VERSION,
-    DeltaSnapshotCheckpoint,
-    InitialSnapshotCheckpoint,
-    SnapshotDeltaContract,
-    StateSnapshot,
-    StateSnapshotValidationError,
-    dump_state_snapshot,
-    load_state_snapshot_json,
-    parse_state_snapshot,
+from incident_platform.state.saved_state import (
+    DeltaStateCheckpoint,
+    InitialStateCheckpoint,
+    SavedIncidentState,
+    SavedStateDeltaRules,
+    SavedStateValidationError,
+    dump_saved_state,
+    load_saved_state_json,
+    parse_saved_state,
 )
-from incident_platform.state.snapshot_canonical import (
-    STATE_SNAPSHOT_PROJECTION_ID,
-    StateSnapshotHash,
-    canonical_state_snapshot_bytes,
-    hash_state_snapshot,
+from incident_platform.state.saved_state_hash import (
+    SavedStateHash,
+    hash_saved_state,
+    saved_state_hash_bytes,
 )
 from incident_platform.state.transition import (
-    TRANSITION_RULES_VERSION,
     StateTransitionError,
     StateVersionConflictError,
     apply_state_delta,
 )
 
 __all__ = [
-    "STATE_CANONICALIZATION_ID",
-    "STATE_DELTA_SCHEMA_ID",
-    "STATE_DELTA_SCHEMA_VERSION",
-    "STATE_HASH_ALGORITHM",
-    "STATE_SNAPSHOT_PROJECTION_ID",
-    "STATE_SNAPSHOT_SCHEMA_ID",
-    "STATE_SNAPSHOT_SCHEMA_VERSION",
-    "TRANSITION_RULES_VERSION",
     "CommittedHistorySource",
     "CommittedHistoryUnavailable",
-    "CommittedSnapshotRecord",
+    "CommittedSavedState",
     "DeltaActor",
     "DeltaReferences",
-    "DeltaSnapshotCheckpoint",
+    "DeltaStateCheckpoint",
     "IncidentState",
     "IncidentStateHash",
-    "IncidentStateProjection",
     "IncidentStateValidationError",
-    "InitialSnapshotCheckpoint",
+    "IncidentStateView",
+    "InitialStateCheckpoint",
     "ReplayResult",
-    "SnapshotDeltaContract",
+    "SavedIncidentState",
+    "SavedStateDeltaRules",
+    "SavedStateHash",
+    "SavedStateValidationError",
     "StateChange",
     "StateDelta",
     "StateDeltaValidationError",
-    "StateReconstructionService",
+    "StateRebuilder",
     "StateReplayError",
-    "StateSnapshot",
-    "StateSnapshotHash",
-    "StateSnapshotValidationError",
     "StateTransitionError",
     "StateVersionConflictError",
     "UncertaintyAudit",
     "apply_state_delta",
-    "canonical_incident_state_bytes",
-    "canonical_state_snapshot_bytes",
+    "incident_state_json_bytes",
     "create_initial_incident_state",
     "dump_incident_state",
+    "dump_saved_state",
     "dump_state_delta",
-    "dump_state_snapshot",
     "hash_incident_state",
-    "hash_state_snapshot",
+    "hash_saved_state",
     "load_incident_state_json",
+    "load_saved_state_json",
     "load_state_delta_json",
-    "load_state_snapshot_json",
     "parse_incident_state",
+    "parse_saved_state",
     "parse_state_delta",
-    "parse_state_snapshot",
-    "project_incident_state",
     "replay_state_deltas",
+    "saved_state_hash_bytes",
+    "view_incident_state",
 ]

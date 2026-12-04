@@ -1,0 +1,18 @@
+{
+  "step_seconds": 300,
+  "duration_seconds": 1200,
+  "controls": [
+    {
+      "entity_id": "ground_supply_fan",
+      "quantity": "fan_health",
+      "time_seconds": 300,
+      "value": 0.4
+    },
+    {
+      "entity_id": "ground_supply_fan",
+      "quantity": "fan_health",
+      "time_seconds": 900,
+      "value": 1
+    }
+  ]
+}

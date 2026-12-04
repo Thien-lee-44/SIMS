@@ -1,43 +1,52 @@
-"""Shared evaluation-source wire claims; these records confer no source trust."""
+"""Define the source references checked by the procedure evaluator."""
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import AfterValidator, Field, StrictBool, model_validator
 
 from incident_platform.contracts import artifact_references as _artifact_references
 from incident_platform.contracts.errors import ContractViolation, raise_violations
 from incident_platform.contracts.fields import StableId, StateVersion, reject_duplicates
+from incident_platform.contracts.procedure_check_codes import (
+    EVALUATION_RESULT_MISMATCH,
+    SOURCE_POLICY_UNAVAILABLE,
+)
 from incident_platform.contracts.text import NonBlankText
-from incident_platform.sop.model import PayloadPath, RequirementRef, _FrozenModel
+from incident_platform.evidence.model import EvidenceKind
+from incident_platform.sop.definition_model import PayloadPath, RequirementRef, _ReadOnlyModel
 from incident_platform.state.binding import StateBinding
 from incident_platform.state.model import SopStepReference as StepRef
 
-# Preserve legacy imports as the exact neutral class objects.
+# Use the same source reference classes in both readers.
 ArtifactHash = _artifact_references.ArtifactHash
 _ArtifactRef = _artifact_references._ArtifactRef
 SopSourceRef = _artifact_references.SopSourceRef
-DtSnapshotRef = _artifact_references.DtSnapshotRef
+MapReference = _artifact_references.MapReference
 DtContextArtifactRef = _artifact_references.DtContextArtifactRef
 EvaluationRef = _artifact_references.EvaluationRef
+
+SOP_TRUTH_TRUE: Final = "true"
+SOP_TRUTH_FALSE: Final = "false"
+SOP_TRUTH_UNKNOWN: Final = "unknown"
+
 
 Truth = Literal["true", "false", "unknown"]
 
 
-class EvidenceSourceRef(_FrozenModel):
-    schema_id: Literal["evidence_record"]
-    schema_version: Literal["1.0.0", "2.0.0"]
+class EvidenceSourceRef(_ReadOnlyModel):
+    schema_id: EvidenceKind
     run_id: StableId
     evidence_id: StableId
 
 
-class OperatorSourceRef(_FrozenModel):
+class OperatorSourceRef(_ReadOnlyModel):
     operator_decision_id: StableId
     authority_id: StableId
     policy_id: StableId
     policy_version: StableId
 
 
-class EvidenceFieldRef(_FrozenModel):
+class EvidenceFieldRef(_ReadOnlyModel):
     kind: Literal["evidence_field"]
     run_id: StableId
     evidence_id: StableId
@@ -45,14 +54,14 @@ class EvidenceFieldRef(_FrozenModel):
     value_encoding: Literal["scalar", "tagged_fact"]
 
 
-class DtAttributeRef(_FrozenModel):
+class DtAttributeRef(_ReadOnlyModel):
     kind: Literal["dt_attribute"]
     context: DtContextArtifactRef
     entity_id: StableId
     attribute_id: StableId
 
 
-class OperatorGrantRef(_FrozenModel):
+class OperatorGrantRef(_ReadOnlyModel):
     kind: Literal["operator_grant"]
     operator_decision_id: StableId
     authority_id: StableId
@@ -67,12 +76,12 @@ SourceRefs = Annotated[tuple[SourceRef, ...], AfterValidator(reject_duplicates)]
 RequirementRefs = Annotated[tuple[RequirementRef, ...], AfterValidator(reject_duplicates)]
 
 
-class StepTarget(_FrozenModel):
+class StepTarget(_ReadOnlyModel):
     kind: Literal["step"]
     step_ref: StepRef
 
 
-class RequirementTarget(_FrozenModel):
+class RequirementTarget(_ReadOnlyModel):
     kind: Literal["requirement"]
     requirement_ref: RequirementRef
 
@@ -80,13 +89,13 @@ class RequirementTarget(_FrozenModel):
 Target = Annotated[StepTarget | RequirementTarget, Field(discriminator="kind")]
 
 
-class ProposedItemBinding(_FrozenModel):
+class ProposedItemBinding(_ReadOnlyModel):
     requirement_ref: RequirementRef
     missing_information_id: StableId
     kind: Literal["proposed"]
 
 
-class ExistingItemBinding(_FrozenModel):
+class ExistingItemBinding(_ReadOnlyModel):
     requirement_ref: RequirementRef
     missing_information_id: StableId
     kind: Literal["existing"]
@@ -96,14 +105,14 @@ class ExistingItemBinding(_FrozenModel):
 ItemBinding = Annotated[ProposedItemBinding | ExistingItemBinding, Field(discriminator="kind")]
 
 
-class EvaluationInput(_FrozenModel):
+class EvaluationInput(_ReadOnlyModel):
     state: StateBinding
     resolver_id: StableId
-    resolver_rules_version: StableId
+    source_rules: StableId
     evidence_sources: Annotated[tuple[EvidenceSourceRef, ...], AfterValidator(reject_duplicates)]
     sop_sources: Annotated[tuple[SopSourceRef, ...], AfterValidator(reject_duplicates)]
-    dt_snapshots: Annotated[
-        tuple[DtSnapshotRef, ...], Field(max_length=1), AfterValidator(reject_duplicates)
+    map_refs: Annotated[
+        tuple[MapReference, ...], Field(max_length=1), AfterValidator(reject_duplicates)
     ]
     dt_contexts: Annotated[tuple[DtContextArtifactRef, ...], AfterValidator(reject_duplicates)]
     operator_sources: Annotated[tuple[OperatorSourceRef, ...], AfterValidator(reject_duplicates)]
@@ -111,7 +120,7 @@ class EvaluationInput(_FrozenModel):
     item_bindings: Annotated[tuple[ItemBinding, ...], AfterValidator(reject_duplicates)]
 
 
-class _FactBinding(_FrozenModel):
+class _FactBinding(_ReadOnlyModel):
     source_refs: SourceRefs
     conflict_refs: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
     reason: NonBlankText
@@ -128,17 +137,20 @@ class KnownFactBinding(_FactBinding):
         if not self.source_refs:
             violations.append(
                 ContractViolation(
-                    "EVALUATION_RESULT_MISMATCH", ("source_refs",), "known needs sources"
+                    EVALUATION_RESULT_MISMATCH, ("source_refs",), "known needs sources"
                 )
             )
         if self.conflict_refs:
             violations.append(
                 ContractViolation(
-                    "EVALUATION_RESULT_MISMATCH", ("conflict_refs",), "known has no conflict links"
+                    EVALUATION_RESULT_MISMATCH, ("conflict_refs",), "known has no conflict links"
                 )
             )
         raise_violations(violations)
         return self
+
+
+SOURCE_FACT_UNKNOWN: Final = "unknown"
 
 
 class UnknownFactBinding(_FactBinding):
@@ -148,16 +160,16 @@ class UnknownFactBinding(_FactBinding):
     @model_validator(mode="after")
     def _unknown_claim_shape(self) -> Self:
         violations: list[ContractViolation] = []
-        if not self.source_refs and self.reason_code != "SOURCE_POLICY_UNAVAILABLE":
+        if not self.source_refs and self.reason_code != SOURCE_POLICY_UNAVAILABLE:
             violations.append(
                 ContractViolation(
-                    "EVALUATION_RESULT_MISMATCH", ("source_refs",), "unknown needs its source"
+                    EVALUATION_RESULT_MISMATCH, ("source_refs",), "unknown needs its source"
                 )
             )
         if self.conflict_refs:
             violations.append(
                 ContractViolation(
-                    "EVALUATION_RESULT_MISMATCH",
+                    EVALUATION_RESULT_MISMATCH,
                     ("conflict_refs",),
                     "unknown has no conflict links",
                 )
@@ -176,7 +188,7 @@ class MissingFactBinding(_FactBinding):
             raise_violations(
                 [
                     ContractViolation(
-                        "EVALUATION_RESULT_MISMATCH",
+                        EVALUATION_RESULT_MISMATCH,
                         ("conflict_refs",),
                         "missing has no conflict links",
                     )
@@ -195,7 +207,7 @@ class ConflictedFactBinding(_FactBinding):
             raise_violations(
                 [
                     ContractViolation(
-                        "EVALUATION_RESULT_MISMATCH",
+                        EVALUATION_RESULT_MISMATCH,
                         ("source_refs",),
                         "a conflicted claim needs two distinct source witnesses",
                     )

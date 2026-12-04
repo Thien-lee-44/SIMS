@@ -1,0 +1,52 @@
+{
+  "allowed_action_step_ids": [
+    "equipment_fault_response::benchmark_case_steps::intake",
+    "equipment_fault_response::benchmark_case_steps::impact",
+    "equipment_fault_response::benchmark_case_steps::dependency-information",
+    "equipment_fault_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Request the missing device association and current evidence. Do not connect the unlocated source to room 502 merely because both reports exist.",
+  "answer_source": "data/rubrics/unlocated_device_and_room_complaint.json",
+  "author_kind": "automated",
+  "base_id": "unlocated_device_and_room_complaint",
+  "case_id": "unlocated_device_and_room_complaint.delayed",
+  "condition": "delayed",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e05"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "98e7cf55fefff75061ee4c4f84660a7247bca95fda38f5c1f8520b994d8bc3a7",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e04",
+    "e05"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e04",
+    "e05"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "98ff145e4a9d48b162eb4b7f980359563545b3971128d97789180a8877008341",
+  "split": "holdout"
+}

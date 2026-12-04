@@ -1,1 +1,1 @@
-"""B1 DEV-pilot runner, run records and batch export (issue #78)."""
+"""Prepare experiments, run cases, and read saved results."""

@@ -1,9 +1,4 @@
-"""Offline config6/manifest5 accounting; no runtime installation or quality assessment.
-
-Stdout is a diagnostic presentation, not a registered report/export artifact.
-The expected plan, scenario catalog and replay origin must be supplied independently
-of the archive. Inspection grants no execution or recovery ownership (ADR0043).
-"""
+"""Report run counts and usage from a checked benchmark archive."""
 
 import argparse
 import asyncio
@@ -15,33 +10,33 @@ from pathlib import Path
 from incident_platform.contracts.errors import ArtifactRejectedError
 from incident_platform.contracts.strict_json import strict_json_loads
 from incident_platform.evaluation.benchmark_accounting import inspect_benchmark_accounting
-from incident_platform.experiments.benchmark_config import ExperimentConfigV6
-from incident_platform.experiments.benchmark_config_identity import verify_identities_v6
-from incident_platform.experiments.benchmark_plan import FrozenBenchmarkPlan
-from incident_platform.experiments.scenario_inputs import snapshot_scenario_base
+from incident_platform.experiments.inputs.benchmark_hashes import check_benchmark_hashes
+from incident_platform.experiments.inputs.benchmark_plan import BenchmarkPlan
+from incident_platform.experiments.inputs.benchmark_settings import ModelBenchmarkRunSettings
+from incident_platform.experiments.inputs.case_inputs import copy_scenario_base
 from incident_platform.scenario.catalog import (
     ValidatedCatalog,
     load_seed_catalog,
-    select_catalog_release,
+    select_scenario_inputs,
 )
 from incident_platform.scenario.model import ScenarioDefinition
 from incident_platform.scenario.variants import generate_variant
 
 
 async def audit_archive(
-    directory: Path, *, expected_plan: FrozenBenchmarkPlan,
+    directory: Path, *, expected_plan: BenchmarkPlan,
     catalog: ValidatedCatalog, replay_origin: datetime,
 ) -> dict[str, object]:
-    """Recheck exact sources and original observations without constructing an owner."""
+    """Recheck exact sources and original observations without starting a run store."""
 
-    def source(config: ExperimentConfigV6) -> ScenarioDefinition:
-        (seed,) = select_catalog_release(
-            catalog, ((config.scenario.scenario_id, config.scenario.scenario_version),)
+    def source(config: ModelBenchmarkRunSettings) -> ScenarioDefinition:
+        (seed,) = select_scenario_inputs(
+            catalog, ((config.scenario.scenario_id, config.scenario.scenario_input_id),)
         )
         scenario = generate_variant(
-            snapshot_scenario_base(seed.base), config.scenario.evidence_variant
+            copy_scenario_base(seed.base), config.scenario.evidence_variant
         ).instance
-        verify_identities_v6(config, scenario, replay_origin=replay_origin)
+        check_benchmark_hashes(config, scenario, replay_origin=replay_origin)
         return scenario
 
     accounting = await inspect_benchmark_accounting(
@@ -86,13 +81,13 @@ def main() -> None:
     parser.add_argument("--replay-origin", required=True, type=datetime.fromisoformat)
     args = parser.parse_args()
     try:
-        plan = FrozenBenchmarkPlan.model_validate(strict_json_loads(args.plan.read_bytes()))
+        plan = BenchmarkPlan.model_validate(strict_json_loads(args.plan.read_bytes()))
         result = asyncio.run(audit_archive(
             args.directory, expected_plan=plan,
             catalog=load_seed_catalog(args.scenarios), replay_origin=args.replay_origin,
         ))
     except (ArtifactRejectedError, OSError, TypeError, ValueError) as exc:
-        # Imported content and paths must not be echoed into diagnostic error text.
+        # Imported content and paths must not be echoed into error messages.
         print(json.dumps({"status": "rejected", "exception_kind": type(exc).__name__}))
         raise SystemExit(1) from None
     print(json.dumps(result, sort_keys=True, allow_nan=False))

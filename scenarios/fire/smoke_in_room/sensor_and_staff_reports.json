@@ -1,0 +1,159 @@
+{
+  "schema_id": "scenario_base",
+  "scenario_id": "smoke_in_room",
+  "scenario_input_id": "sensor_and_staff_reports",
+  "incident_families": ["fire_smoke"],
+  "difficulty": "simple",
+  "split": "sample",
+  "events": [
+    {
+      "event_id": "deliver_room_smoke_alarm",
+      "sequence": 1,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 2000,
+      "evidence_input": {
+        "evidence_id": "ev-sd-201-alarm",
+        "source_id": "sd-201",
+        "modality": "sensor",
+        "observed_offset_ms": 0,
+        "entity_refs": ["bldg-a.fl-2.rm-201", "sd-201"],
+        "payload": {"signal": "smoke_detected", "state": "alarm"},
+        "quality": {"device_status": "online"},
+        "raw_ref": "raw:bms/sd-201/alarm-0001",
+        "processing_steps": [
+          {"operation": "bms-alarm-capture", "producer": "bms-gateway"},
+          {"operation": "normalization", "producer": "evidence-normalizer"}
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_high_heat_reading",
+      "sequence": 2,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 5000,
+      "evidence_input": {
+        "evidence_id": "ev-hd-201-high",
+        "source_id": "hd-201",
+        "modality": "sensor",
+        "observed_offset_ms": 3000,
+        "entity_refs": ["bldg-a.fl-2.rm-201", "hd-201"],
+        "payload": {"signal": "temperature", "value_c": 58.0},
+        "quality": {"device_status": "online"},
+        "raw_ref": "raw:bms/hd-201/reading-0001",
+        "processing_steps": [
+          {"operation": "bms-reading-capture", "producer": "bms-gateway"},
+          {"operation": "normalization", "producer": "evidence-normalizer"}
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_camera_smoke_report",
+      "sequence": 3,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 20000,
+      "evidence_input": {
+        "evidence_id": "camera_smoke_at_room_door",
+        "source_id": "cam-2f-03",
+        "modality": "image",
+        "observed_offset_ms": 15000,
+        "entity_refs": ["bldg-a.fl-2.corridor-east", "cam-2f-03"],
+        "payload": {"detection": "smoke", "view": "door of rm-201"},
+        "quality": {"detector_confidence": 0.87},
+        "raw_ref": "raw:vms/cam-2f-03/frame-000150",
+        "processing_steps": [
+          {"operation": "frame-capture", "producer": "vms"},
+          {"operation": "recognition", "producer": "smoke-detector-model"},
+          {"operation": "normalization", "producer": "evidence-normalizer"}
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_guard_smoke_report",
+      "sequence": 4,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 120000,
+      "evidence_input": {
+        "evidence_id": "guard_report_of_smoke",
+        "source_id": "guard-team-a",
+        "modality": "field_report",
+        "observed_offset_ms": 90000,
+        "entity_refs": ["bldg-a.fl-2.rm-201"],
+        "payload": {"text": "Smoke coming from under the door of room 201; no flames visible from the corridor."},
+        "raw_ref": "raw:radio-log/guard-team-a/msg-0007",
+        "processing_steps": [
+          {"operation": "radio-transcription", "producer": "control-room-operator"},
+          {"operation": "normalization", "producer": "evidence-normalizer"}
+        ]
+      }
+    }
+  ],
+  "reserve_evidence": [
+    {
+      "evidence_id": "guard_report_of_clear_room",
+      "source_id": "guard-team-b",
+      "modality": "field_report",
+      "observed_offset_ms": 100000,
+      "entity_refs": ["bldg-a.fl-2.rm-201"],
+      "payload": {"text": "Checked room 201 from inside: no smoke and no heat found."},
+      "raw_ref": "raw:radio-log/guard-team-b/msg-0003",
+      "processing_steps": [
+        {"operation": "radio-transcription", "producer": "control-room-operator"},
+        {"operation": "normalization", "producer": "evidence-normalizer"}
+      ]
+    },
+    {
+      "evidence_id": "ev-sd-201-test-alarm",
+      "source_id": "sd-201",
+      "modality": "sensor",
+      "observed_offset_ms": -86400000,
+      "entity_refs": ["bldg-a.fl-2.rm-201", "sd-201"],
+      "payload": {"signal": "smoke_detected", "state": "test"},
+      "quality": {"device_status": "maintenance"},
+      "raw_ref": "raw:bms/sd-201/alarm-0000",
+      "processing_steps": [
+        {"operation": "bms-alarm-capture", "producer": "bms-gateway"},
+        {"operation": "normalization", "producer": "evidence-normalizer"}
+      ]
+    },
+    {
+      "evidence_id": "ev-report-ahu-5-filter",
+      "source_id": "maintenance-team",
+      "modality": "field_report",
+      "observed_offset_ms": 50000,
+      "entity_refs": ["bldg-a.fl-5.ahu-5"],
+      "payload": {"text": "Replaced the filter of AHU-5 on floor 5; unit back in service."},
+      "raw_ref": "raw:cmms/work-order-5521",
+      "processing_steps": [
+        {"operation": "work-order-export", "producer": "cmms"},
+        {"operation": "normalization", "producer": "evidence-normalizer"}
+      ]
+    }
+  ],
+  "variants": {
+    "clean": {},
+    "missing": {"leave_out": ["ev-hd-201-high"]},
+    "delayed": {"delay": [{"evidence_id": "camera_smoke_at_room_door", "delay_ms": 180000}]},
+    "duplicate": {
+      "redeliver": [
+        {"evidence_id": "ev-sd-201-alarm", "after_ms": 1000},
+        {"evidence_id": "ev-sd-201-alarm", "after_ms": 30000}
+      ]
+    },
+    "conflicting": {
+      "inject": [
+        {
+          "event_id": "deliver_guard_report_of_clear_room",
+          "evidence_id": "guard_report_of_clear_room",
+          "received_offset_ms": 110000,
+          "conflicts_with": ["ev-sd-201-alarm", "ev-hd-201-high", "camera_smoke_at_room_door", "guard_report_of_smoke"]
+        }
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {"event_id": "deliver_old_smoke_test_alarm", "evidence_id": "ev-sd-201-test-alarm", "received_offset_ms": 8000, "flag": "stale"},
+        {"event_id": "deliver_unrelated_filter_report", "evidence_id": "ev-report-ahu-5-filter", "received_offset_ms": 60000, "flag": "irrelevant"}
+      ]
+    }
+  }
+}

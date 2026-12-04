@@ -1,0 +1,42 @@
+{
+  "allowed_steps": [
+    "intake",
+    "location",
+    "reporting",
+    "occupancy",
+    "responder_review",
+    "handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "human_handoff",
+  "conflict_decision": "human_handoff",
+  "conflict_sides": [
+    0,
+    2
+  ],
+  "critical": 3,
+  "difficulty": "complex",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05"
+  ],
+  "fallback_decision": "human_handoff",
+  "family": "fire_smoke",
+  "id": "smoke_and_ups_simultaneous",
+  "independent_reviews": [],
+  "irrelevant_indices": [
+    4
+  ],
+  "mechanism": "Concurrent fire and utility observations share a floor but do not establish a causal relationship.",
+  "missing": true,
+  "reason": "Handoff must preserve the separate smoke and utility observations without inventing electrical causation or isolation permission.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Simultaneous smoke and UPS trouble"
+}

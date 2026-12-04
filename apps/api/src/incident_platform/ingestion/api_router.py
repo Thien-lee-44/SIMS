@@ -1,15 +1,17 @@
-"""Trusted Scenario HTTP boundary (scenario contract §10)."""
+"""Receive evidence through the route used by the scenario runner."""
 
 import asyncio
-from collections.abc import Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Literal, cast
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
-from incident_platform.contracts.envelope import EnvelopeError, check_envelope
+from incident_platform.contracts.envelope import EnvelopeError
 from incident_platform.contracts.errors import (
+    EVIDENCE_ID_CONFLICT,
+    NOT_AN_OBJECT,
     ArtifactRejectedError,
     ContractViolation,
     violations_from_pydantic,
@@ -17,23 +19,28 @@ from incident_platform.contracts.errors import (
 from incident_platform.contracts.strict_json import InvalidJsonError, strict_json_loads
 from incident_platform.evidence.loader import EvidenceValidationError, parse_evidence
 from incident_platform.evidence.model import AnyEvidenceRecord
-from incident_platform.ingestion.service import EvidenceDelivery, EvidenceIngestionService
-from incident_platform.ingestion.submission_wire import (
-    EVIDENCE_SUBMISSION_SCHEMA_ID,
+from incident_platform.ingestion.service import EvidenceDelivery
+from incident_platform.ingestion.submission_format import (
     EVIDENCE_SUBMISSIONS_PATH,
     INVALID_CONTENT_LENGTH_CODE,
     MAX_EVIDENCE_RESPONSE_VIOLATIONS,
     MAX_EVIDENCE_SUBMISSION_BYTES,
     REQUEST_TOO_LARGE_CODE,
-    SUPPORTED_EVIDENCE_SUBMISSION_SCHEMA_VERSIONS,
+    EvidenceRequestKind,
 )
-from incident_platform.scenario.scheduler import SubmissionResult
+from incident_platform.persistence.errors import PersistenceError
+from incident_platform.scenario.scheduler import (
+    SUBMISSION_ACCEPTED,
+    SUBMISSION_DUPLICATE,
+    SUBMISSION_REJECTED,
+    SubmissionResult,
+)
 
 _SubmissionStatus = Literal["accepted", "duplicate", "rejected"]
 _RESULT_STATUS_CODES: dict[_SubmissionStatus, int] = {
-    "accepted": 201,
-    "duplicate": 200,
-    "rejected": 422,
+    SUBMISSION_ACCEPTED: 201,
+    SUBMISSION_DUPLICATE: 200,
+    SUBMISSION_REJECTED: 422,
 }
 
 
@@ -42,14 +49,13 @@ class _WireModel(BaseModel):
 
 
 class DeliveryWire(EvidenceDelivery):
-    """Non-canonical metadata supplied by the trusted Scenario replay channel."""
+    """Delivery details supplied by the scenario runner."""
 
 
 class EvidenceSubmissionWire(_WireModel):
-    """The versioned API request; ``record`` keeps its own EvidenceRecord envelope."""
+    """Check the request fields before reading the evidence record."""
 
-    schema_id: Literal["evidence_submission"]
-    schema_version: Literal["1.0.0"]
+    schema_id: Literal[EvidenceRequestKind.SUBMISSION]
     record: dict[str, JsonValue]
     delivery: DeliveryWire
 
@@ -62,8 +68,8 @@ class EvidenceSubmissionValidationError(ArtifactRejectedError):
         self._violations = violations
 
     def to_dict(self) -> dict[str, object]:
-        return _bounded_validation_detail(
-            EVIDENCE_SUBMISSION_SCHEMA_ID, self._violations
+        return _limit_error_list(
+            EvidenceRequestKind.SUBMISSION, self._violations
         )
 
 
@@ -79,7 +85,7 @@ class EvidenceRequestError(ArtifactRejectedError):
         return {"code": self.code, "message": self.message}
 
 
-async def _bounded_request_body(request: Request) -> bytes:
+async def _read_body_with_limit(request: Request) -> bytes:
     declared = request.headers.get("content-length")
     if declared is not None:
         try:
@@ -112,19 +118,14 @@ async def _bounded_request_body(request: Request) -> bytes:
 def parse_evidence_submission(
     raw: str | bytes, *, max_violations: int | None = None
 ) -> tuple[AnyEvidenceRecord, EvidenceDelivery]:
-    """Decode and fully validate the submission, with complete diagnostics by default."""
+    """Decode and fully validate the submission, returning all validation errors by default."""
 
     decoded = strict_json_loads(raw)
     if not isinstance(decoded, Mapping):
         raise EvidenceSubmissionValidationError(
-            [ContractViolation("NOT_AN_OBJECT", (), "expected a JSON object")]
+            [ContractViolation(NOT_AN_OBJECT, (), "expected a JSON object")]
         )
     artifact = cast(Mapping[str, object], decoded)
-    check_envelope(
-        artifact,
-        EVIDENCE_SUBMISSION_SCHEMA_ID,
-        SUPPORTED_EVIDENCE_SUBMISSION_SCHEMA_VERSIONS,
-    )
     try:
         wire = EvidenceSubmissionWire.model_validate(artifact)
     except ValidationError as exc:
@@ -135,7 +136,7 @@ def parse_evidence_submission(
     return record, EvidenceDelivery(
         run_id=wire.delivery.run_id,
         scenario_id=wire.delivery.scenario_id,
-        scenario_version=wire.delivery.scenario_version,
+        scenario_input_id=wire.delivery.scenario_input_id,
         event_id=wire.delivery.event_id,
         sequence=wire.delivery.sequence,
     )
@@ -143,7 +144,7 @@ def parse_evidence_submission(
 
 def _response(result: SubmissionResult, status_code: int | None = None) -> JSONResponse:
     code = status_code if status_code is not None else _RESULT_STATUS_CODES[result.status]
-    if result.status == "rejected" and result.detail.get("code") == "EVIDENCE_ID_CONFLICT":
+    if result.status == SUBMISSION_REJECTED and result.detail.get("code") == EVIDENCE_ID_CONFLICT:
         code = 409
     return JSONResponse(
         status_code=code, content={"status": result.status, "detail": result.detail}
@@ -157,42 +158,49 @@ def _decode_evidence_request(
     try:
         return parse_evidence_submission(
             body,
-            # One extra diagnostic preserves the exact truncated marker.
+            # One extra error entry shows that the list was cut short.
             max_violations=MAX_EVIDENCE_RESPONSE_VIOLATIONS + 1,
         )
     except InvalidJsonError as exc:
-        return _response(SubmissionResult("rejected", exc.to_dict()), 400)
+        return _response(SubmissionResult(SUBMISSION_REJECTED, exc.to_dict()), 400)
     except (EnvelopeError, EvidenceSubmissionValidationError) as exc:
-        return _response(SubmissionResult("rejected", exc.to_dict()), 422)
+        return _response(SubmissionResult(SUBMISSION_REJECTED, exc.to_dict()), 422)
     except EvidenceValidationError as exc:
-        detail = _bounded_validation_detail("evidence_record", exc.violations)
-        return _response(SubmissionResult("rejected", detail), 422)
+        detail = _limit_error_list(exc.kind, exc.violations)
+        return _response(SubmissionResult(SUBMISSION_REJECTED, detail), 422)
 
 
-def create_evidence_router(service: EvidenceIngestionService) -> APIRouter:
-    """Create a router bound to one application-owned ingestion service instance."""
+type IngestEvidence = Callable[[AnyEvidenceRecord, EvidenceDelivery], Awaitable[SubmissionResult]]
+
+
+def create_evidence_router(ingest: IngestEvidence) -> APIRouter:
+    """Send evidence submissions to the service provided by the application."""
 
     router = APIRouter(tags=["evidence"])
 
     @router.post(EVIDENCE_SUBMISSIONS_PATH, status_code=201)
-    async def ingest_evidence(request: Request) -> JSONResponse:
+    async def ingest_evidence(request: Request) -> Response:
         try:
-            body = await _bounded_request_body(request)
+            body = await _read_body_with_limit(request)
         except EvidenceRequestError as exc:
             status_code = 413 if exc.code == REQUEST_TOO_LARGE_CODE else 400
-            return _response(SubmissionResult("rejected", exc.to_dict()), status_code)
+            return _response(SubmissionResult(SUBMISSION_REJECTED, exc.to_dict()), status_code)
         # Returning an encoded rejection avoids transferring the parser's large
         # exception/traceback graph into the event loop's Future and later GC.
         prepared = await asyncio.to_thread(_decode_evidence_request, body)
         if isinstance(prepared, JSONResponse):
             return prepared
         record, delivery = prepared
-        return _response(await service.ingest(record, delivery))
+        try:
+            return _response(await ingest(record, delivery))
+        except PersistenceError:
+            # The database error can include private row data in its cause.
+            return PlainTextResponse("Internal Server Error", status_code=500)
 
     return router
 
 
-def _bounded_validation_detail(
+def _limit_error_list(
     schema_id: str, violations: Sequence[ContractViolation]
 ) -> dict[str, object]:
     reported = violations[:MAX_EVIDENCE_RESPONSE_VIOLATIONS]

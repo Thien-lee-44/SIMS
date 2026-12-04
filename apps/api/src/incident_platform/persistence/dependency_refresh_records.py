@@ -1,4 +1,4 @@
-"""Exact owned dependency-refresh observations; no State acceptance or inference authority."""
+"""Record which sources were read again and how the check ended."""
 
 from typing import Annotated, Literal, Self
 
@@ -7,18 +7,16 @@ from pydantic import Field, model_validator
 from incident_platform.contracts.fields import StableId
 from incident_platform.contracts.timestamps import UtcTimestamp
 from incident_platform.digital_twin.context_model import ContextQuery
-from incident_platform.experiments.source_tool_profile import SourceToolProfile
 from incident_platform.inference.model import NonNegativeInt
 from incident_platform.output.full_model import FullRecord
 from incident_platform.sop.evaluation_sources import EvaluationInput
 from incident_platform.state.binding import StateBinding, StateHashRef
+from incident_platform.tools.source_settings import SourceToolProfile
 
 
 class DependencyRefreshProfile(FullRecord):
     schema_id: Literal["source_dependency_refresh_profile"]
-    schema_version: Literal["1.0.0"]
     profile_id: StableId
-    policy: Literal["owned-referenced-dt-then-selected-sop-r1"]
     sources: SourceToolProfile
 
 
@@ -29,10 +27,9 @@ class DependencySelection(FullRecord):
 
 class DependencyRefreshPlan(FullRecord):
     schema_id: Literal["source_dependency_refresh_plan"]
-    schema_version: Literal["1.0.0"]
     refresh_id: StableId
-    owner_id: StableId
-    parent_owner_id: StableId
+    service_id: StableId
+    parent_reader_id: StableId
     parent_id: StableId
     before: StateBinding
     after: StateBinding
@@ -42,7 +39,7 @@ class DependencyRefreshPlan(FullRecord):
     profile: DependencyRefreshProfile
 
     @model_validator(mode="after")
-    def _bounded(self) -> Self:
+    def _check_source_selection(self) -> Self:
         if ((self.before.run_id, self.before.incident_id) !=
                 (self.after.run_id, self.after.incident_id)
                 or self.after.state_version != self.before.state_version + 1):
@@ -54,7 +51,7 @@ class DependencyRefreshPlan(FullRecord):
         if not {d.resource_id for d in self.dependencies}.issubset(
             {s.resource_id for s in self.profile.sources.digital_twin}
         ) or self.sop_resource_id not in {s.resource_id for s in self.profile.sources.sop}:
-            raise ValueError("refresh exceeds frozen declared resource scope")
+            raise ValueError("The refresh uses sources outside the saved list.")
         return self
 
 
@@ -107,7 +104,6 @@ class RefreshCompleted(FullRecord):
 
 class DependencyRefreshEvent(FullRecord):
     schema_id: Literal["source_dependency_refresh_event"]
-    schema_version: Literal["1.0.0"]
     refresh_id: StableId
     sequence: NonNegativeInt
     previous_hash: StateHashRef

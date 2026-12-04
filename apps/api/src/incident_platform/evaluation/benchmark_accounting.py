@@ -1,39 +1,38 @@
-"""ADR0043 manifest5 accounting, not ADR0045 gold scoring or fresh assessment.
-
-The public entry point always re-inspects the archive against an independently
-installed plan and source. Its in-memory projection preserves original run and
-reservation measurements; it adds no serialized artifact or quality metric.
-"""
+"""Count saved benchmark attempts, outcomes and model use."""
 
 from collections import defaultdict
 from dataclasses import dataclass
-from hashlib import sha256
 from pathlib import Path
 from typing import Literal
 
-from incident_platform.experiments.benchmark_archive import SourceLoader, inspect_benchmark
-from incident_platform.experiments.benchmark_config import ExperimentConfigV6
-from incident_platform.experiments.benchmark_plan import FrozenBenchmarkPlan
-from incident_platform.experiments.benchmark_run_record import RunRecordV6
-from incident_platform.experiments.export import MANIFEST_PATH
-from incident_platform.experiments.paired_plan import ReservedAttempt
-from incident_platform.experiments.records import ExecutionStatus, RunUsage
+from incident_platform.common.content_hash import hash_bytes
+from incident_platform.experiments.inputs.benchmark_plan import BenchmarkPlan
+from incident_platform.experiments.inputs.benchmark_settings import ModelBenchmarkRunSettings
+from incident_platform.experiments.inputs.paired_plan import ReservedAttempt
+from incident_platform.experiments.storage.batch_export import MANIFEST_PATH
+from incident_platform.experiments.storage.benchmark_archive import SourceLoader, inspect_benchmark
+from incident_platform.experiments.storage.benchmark_records import ModelBenchmarkRunRecord
+from incident_platform.experiments.storage.run_records import (
+    ExecutionStatus,
+    RunUsage,
+    SavedRunStructure,
+)
 
-CellStatus = ExecutionStatus | Literal["pending", "missing_or_unexecuted"]
+CellStatus = ExecutionStatus | Literal["result_unconfirmed", "missing_or_unexecuted"]
 
 
 @dataclass(frozen=True)
 class BenchmarkCellAccounting:
     """One planned config; all original attempts survive retry-tip selection."""
 
-    config: ExperimentConfigV6
-    attempts: tuple[RunRecordV6, ...]
+    config: ModelBenchmarkRunSettings
+    attempts: tuple[ModelBenchmarkRunRecord, ...]
     reservation: ReservedAttempt | None
 
     @property
     def status(self) -> CellStatus:
         if self.reservation is not None:
-            return "pending"
+            return "result_unconfirmed"
         if self.attempts:
             return self.attempts[-1].execution_status
         return "missing_or_unexecuted"
@@ -52,12 +51,12 @@ class BenchmarkAccounting:
     """Structural original observations only; no comparison/quality authority.
 
     ``manifest_total_attempt_usage`` includes an outstanding reservation, exactly
-    as manifest5 specifies. Per-attempt usage and each unavailable reason remain
-    on the original records; pending usage is never assigned to a completed run.
+    as listed in the saved run index. Per-attempt usage and each unavailable reason remain
+    on the original records; Usage from an unfinished attempt stays with that attempt.
     """
 
     manifest_sha256: str
-    inspection: Literal["structural-original-observations-only"]
+    inspection: SavedRunStructure
     cells: tuple[BenchmarkCellAccounting, ...]
     manifest_total_attempt_usage: RunUsage
 
@@ -65,32 +64,31 @@ class BenchmarkAccounting:
 async def inspect_benchmark_accounting(
     directory: Path,
     *,
-    expected_plan: FrozenBenchmarkPlan,
+    expected_plan: BenchmarkPlan,
     source: SourceLoader,
 ) -> BenchmarkAccounting:
-    """Project exact config6/run6/manifest5 observations without provider calls.
+    """Read work and outcomes from verified benchmark run files.
 
-    This is an engineering accounting adapter for the existing shared B1/B2/B3
-    lifecycle. It deliberately exposes no accuracy, gold, semantic support,
-    current-permission, fresh-assessment or paired-comparability result.
+    This report counts work and outcomes for the shared B1, B2 and B3
+    lifecycle, including model use and saved outcomes.
     """
     inspected = await inspect_benchmark(directory, source=source, expected_plan=expected_plan)
     manifest = inspected.manifest
-    grouped: dict[str, list[RunRecordV6]] = defaultdict(list)
+    grouped: dict[str, list[ModelBenchmarkRunRecord]] = defaultdict(list)
     for attempt in inspected.attempts:
         grouped[attempt.record.config_id].append(attempt.record)
-    pending = manifest.in_flight.reservation if manifest.in_flight is not None else None
+    reservation = manifest.in_flight.reservation if manifest.in_flight is not None else None
     cells = tuple(
         BenchmarkCellAccounting(
             config=config,
             attempts=tuple(grouped[config.config_id]),
-            reservation=pending if pending is not None and pending.config_id == config.config_id
+            reservation=reservation if reservation is not None and reservation.config_id == config.config_id
             else None,
         )
         for config in manifest.plan.configs
     )
     return BenchmarkAccounting(
-        manifest_sha256=sha256(inspected.content[MANIFEST_PATH]).hexdigest(),
+        manifest_sha256=hash_bytes(inspected.content[MANIFEST_PATH]),
         inspection=manifest.inspection,
         cells=cells,
         manifest_total_attempt_usage=manifest.total_attempt_usage,

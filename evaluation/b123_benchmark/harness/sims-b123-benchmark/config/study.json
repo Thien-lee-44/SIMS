@@ -1,0 +1,89 @@
+{
+  "study_id": "sims_b1_b2_b3_selected_evidence_cases",
+  "source_commit": "44475572810921c2fecb315616d799e89f971cad",
+  "configurations": [
+    "B1",
+    "B2",
+    "B3"
+  ],
+  "repetitions": 2,
+  "order_seed": 20261203,
+  "replay_origin": "2026-10-25T00:05:00.000000Z",
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "model_revision_policy": "provider_managed_alias_record_reported_model_and_stop_on_change",
+  "api": "responses",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "generation": {
+    "max_output_tokens": 8192,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "reasoning_effort": null,
+    "service_tier": "default",
+    "seed_support": "not_supported_by_responses",
+    "sampling_policy": "provider_defaults_identical_for_all_configurations"
+  },
+  "limits": {
+    "call_timeout_seconds": 120,
+    "run_timeout_seconds": 1200,
+    "max_model_calls_per_run": 24,
+    "http_retries": 0,
+    "run_retries": 0,
+    "max_input_tokens": 200000,
+    "max_request_bytes": 3000000,
+    "max_response_bytes": 4000000,
+    "concurrency": 1
+  },
+  "accounting": {
+    "currency": "USD",
+    "rate_checked_on": "2026-12-03",
+    "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "input_per_million": 0.1,
+    "cached_input_per_million": 0.01,
+    "cache_write_per_million": 0.125,
+    "output_per_million": 0.5,
+    "margin": 1.1,
+    "count_input_before_generation": true,
+    "reserve_all_input_at_cache_write_rate": true,
+    "unknown_usage_keeps_reservation": true,
+    "provider_invoice_available": false
+  },
+  "evaluation": {
+    "decision_cutoff_ms": 180000,
+    "source_context": "same_preloaded_SOP_and_DT_bundle",
+    "reference_review_status": "synthetic_reference_not_independently_human_reviewed",
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261203,
+    "cluster_unit": "base_id",
+    "primary_split": "holdout",
+    "paired_comparisons": [
+      [
+        "B2",
+        "B1"
+      ],
+      [
+        "B3",
+        "B2"
+      ],
+      [
+        "B3",
+        "B1"
+      ]
+    ],
+    "evaluation_material_review": "inputs_and_labels_inspected_for_contract_errors_before_this_run; not_wholly_unseen"
+  },
+  "selected_cases_file": "data/selected_cases.json",
+  "repetitions_by_split": {
+    "development": 1,
+    "holdout": 2
+  },
+  "execution_policy": {
+    "response_source": "real_provider_only",
+    "pilot_is_part_of_full_plan": true,
+    "stop_at_first_technical_failure_by_default": true,
+    "continue_after_failure": "explicit_full_command_option",
+    "failed_runs": "retained_and_not_retried",
+    "semantic_handoff": "measured_outcome_not_an_execution_failure"
+  }
+}

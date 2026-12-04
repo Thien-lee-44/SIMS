@@ -10,17 +10,23 @@ from dataclasses import dataclass
 from typing import NoReturn
 
 import httpx
-from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError
+from pydantic import BaseModel, ConfigDict, JsonValue, SecretStr, ValidationError
 
 from incident_platform.contracts.errors import ContractViolation
-from incident_platform.contracts.source_snapshot import source_snapshot
+from incident_platform.contracts.source_copy import copy_source_values
+from incident_platform.contracts.source_operations import SOP_CHECK_TOOL
 from incident_platform.contracts.strict_json import (
     InvalidJsonError,
     find_json_value_problem,
     strict_json_loads,
 )
 from incident_platform.inference.model import (
+    INFERENCE_REQUEST_INVALID,
+    INVALID_ADAPTER_RESPONSE,
+    MODEL_OUTPUT_TOO_LARGE,
     SETTING_NAMES,
+    SETTING_UNSUPPORTED,
+    UNREGISTERED_TOOL_REQUEST,
     AdapterResponse,
     EffectiveSetting,
     InferenceRequest,
@@ -31,7 +37,7 @@ from incident_platform.inference.model import (
     ToolRequest,
     Usage,
 )
-from incident_platform.inference.transport_diagnostics import (
+from incident_platform.inference.model_reply_progress import (
     transport_extensions,
     transport_headers,
     transport_http_exception,
@@ -40,9 +46,10 @@ from incident_platform.inference.transport_diagnostics import (
 from incident_platform.inference.port import (
     AdapterResponseRejected,
     InferenceRequestError,
-    OpenAIResponseRejectionSubtypeV1,
+    OpenAIReplyProblem,
     ProviderError,
 )
+from incident_platform.inference.tool_schema import check_tool_schema_refs
 from incident_platform.tools.executor import ToolRegistry
 from incident_platform.tracing.model import ToolContract
 
@@ -66,71 +73,16 @@ def _invalid_request(*location: str | int) -> NoReturn:
     raise InferenceRequestError(
         (
             ContractViolation(
-                "INVALID_REQUEST",
+                INFERENCE_REQUEST_INVALID,
                 location,
-                "request cannot be represented by this Responses adapter",
+                "the model request cannot use these settings",
             ),
         )
     ) from None
 
 
-def _schema_refs(value: object, root: Mapping[str, object]) -> None:
-    """Check schema locations, without interpreting property names or enum data as schemas."""
-    if isinstance(value, bool):
-        return
-    if not isinstance(value, dict):
-        _invalid_request("allowed_tools")
-    # Only local JSON-pointer references have a context-independent meaning here.
-    if any(key in value for key in ("$id", "$anchor", "$dynamicRef", "$recursiveRef")):
-        _invalid_request("allowed_tools")
-    if "$ref" in value:
-        reference = value["$ref"]
-        if not isinstance(reference, str) or not reference.startswith("#/"):
-            _invalid_request("allowed_tools")
-        selected: object = root
-        for part in reference[2:].split("/"):
-            if "~" in part.replace("~0", "").replace("~1", ""):
-                _invalid_request("allowed_tools")
-            name = part.replace("~1", "/").replace("~0", "~")
-            if not isinstance(selected, dict) or name not in selected:
-                _invalid_request("allowed_tools")
-            selected = selected[name]
-        if not isinstance(selected, (dict, bool)):
-            _invalid_request("allowed_tools")
-    # Map, array and single-schema keywords emitted by Pydantic. Values of
-    # description/default/examples/enum/const are data, never reference authority.
-    for key in ("properties", "patternProperties", "$defs", "definitions", "dependentSchemas"):
-        if key in value:
-            children = value[key]
-            if not isinstance(children, dict):
-                _invalid_request("allowed_tools")
-            for child in children.values():
-                _schema_refs(child, root)
-    for key in ("allOf", "anyOf", "oneOf", "prefixItems"):
-        if key in value:
-            children = value[key]
-            if not isinstance(children, list):
-                _invalid_request("allowed_tools")
-            for child in children:
-                _schema_refs(child, root)
-    for key in (
-        "items",
-        "additionalProperties",
-        "contains",
-        "not",
-        "if",
-        "then",
-        "else",
-        "propertyNames",
-        "unevaluatedProperties",
-        "unevaluatedItems",
-    ):
-        if key in value:
-            _schema_refs(value[key], root)
-
-
 class OpenAIResponsesAdapter:
-    """Own a credential-isolated HTTP client; no requests occur during construction."""
+    """Set up a separate HTTP client for these credentials. Construction sends no requests."""
 
     provider = "openai"
 
@@ -146,8 +98,10 @@ class OpenAIResponsesAdapter:
         hidden_tool_names: frozenset[str] = frozenset(),
         source_tools_exhausted: Callable[[InferenceRequest], bool] | None = None,
         required_source_tools: Callable[[InferenceRequest], frozenset[str]] | None = None,
-        terminal_json_object: bool = False,
+        request_json_when_tools_stop: bool = False,
         no_tools_json_object: Callable[[InferenceRequest], bool] | None = None,
+        json_object_responses: bool = False,
+        response_schema: Callable[[InferenceRequest], dict[str, JsonValue] | None] | None = None,
     ) -> None:
         if not isinstance(api_key, SecretStr):
             raise TypeError("an explicit secret API key is required")
@@ -155,7 +109,7 @@ class OpenAIResponsesAdapter:
         if not key or any(ord(c) < 33 or ord(c) > 126 for c in key):
             raise ValueError("API key format is invalid")
         self._key, self._registry = api_key, registry
-        self._limits = ResponsesHTTPLimits.model_validate(source_snapshot(http_limits))
+        self._limits = ResponsesHTTPLimits.model_validate(copy_source_values(http_limits))
         # A new client per call prevents response cookies/auth/history affecting
         # another call, including concurrent runs. The supplied transport is a
         # test/application dependency, never selected from request content.
@@ -165,12 +119,14 @@ class OpenAIResponsesAdapter:
         self._hidden_tool_names = hidden_tool_names
         self._source_tools_exhausted = source_tools_exhausted
         self._required_source_tools = required_source_tools
-        self._terminal_json_object = terminal_json_object
+        self._request_json_when_tools_stop = request_json_when_tools_stop
         self._no_tools_json_object = no_tools_json_object
+        self._json_object_responses = json_object_responses
+        self._response_schema = response_schema
 
     def _payload(self, request: InferenceRequest) -> _Payload:
         try:
-            checked = InferenceRequest.model_validate(source_snapshot(request))
+            checked = InferenceRequest.model_validate(copy_source_values(request))
         except (ValidationError, ValueError, AttributeError, TypeError):
             _invalid_request()
         if checked.model.provider != self.provider or checked.model.revision is not None:
@@ -183,15 +139,15 @@ class OpenAIResponsesAdapter:
         aliases: dict[str, ToolDeclaration] = {}
         tools: list[dict[str, object]] = []
         for index, declaration in enumerate(
-            sorted(checked.allowed_tools, key=lambda t: (t.name, t.version))
+            sorted(checked.allowed_tools, key=lambda t: t.name)
         ):
             definition = self._registry.resolve(declaration)
             if definition is None:
                 _invalid_request("allowed_tools", index)
             try:
-                resolved = ToolDeclaration.model_validate(source_snapshot(definition.declaration))
-                ToolContract.model_validate(source_snapshot(definition.input_contract))
-                ToolContract.model_validate(source_snapshot(definition.output_contract))
+                resolved = ToolDeclaration.model_validate(copy_source_values(definition.declaration))
+                ToolContract.model_validate(copy_source_values(definition.input_contract))
+                ToolContract.model_validate(copy_source_values(definition.output_contract))
                 schema = definition.input_type.model_json_schema(mode="validation")
                 if resolved != declaration or definition.effects != "read-only":
                     _invalid_request("allowed_tools", index)
@@ -201,10 +157,10 @@ class OpenAIResponsesAdapter:
                     or find_json_value_problem(schema) is not None
                 ):
                     _invalid_request("allowed_tools", index)
-                _schema_refs(schema, schema)
+                check_tool_schema_refs(schema, schema)
             except (ValidationError, ValueError, AttributeError, TypeError, RecursionError):
                 _invalid_request("allowed_tools", index)
-            # Preserve canonical alias positions without permitting unadvertised calls.
+            # Keep alias positions from the registered tools and reject unlisted tools.
             if resolved.name in self._hidden_tool_names:
                 continue
             alias = f"tool_{index}"
@@ -215,7 +171,7 @@ class OpenAIResponsesAdapter:
                     "name": alias,
                     "parameters": schema,
                     "strict": False,
-                    "description": f"{resolved.name} version {resolved.version}",
+                    "description": resolved.name,
                 }
             )
         payload: dict[str, object] = {
@@ -232,11 +188,11 @@ class OpenAIResponsesAdapter:
             payload["tools"] = tools
             if self._parallel_tool_calls is not None:
                 payload["parallel_tool_calls"] = self._parallel_tool_calls
-            # The installed owner chooses from its frozen round budget, never
-            # from provider output. Keep the actual frozen tool definitions.
+            # The app chooses how many rounds to allow,
+            # and sends the registered tool definitions.
             if self._source_tools_exhausted is not None and self._source_tools_exhausted(checked):
                 payload["tool_choice"] = "none"
-                if self._terminal_json_object and checked.context.role is None:
+                if self._request_json_when_tools_stop and checked.context.role is None:
                     payload["text"] = {"format": {"type": "json_object"}}
             elif self._required_source_tools is not None:
                 requested = self._required_source_tools(checked)
@@ -244,7 +200,7 @@ class OpenAIResponsesAdapter:
                     available = {alias: declaration.name for alias, declaration in aliases.items()
                                  if declaration.name in requested}
                     required_tools = frozenset(available.values())
-                    if "source.sop.evaluate" not in required_tools:
+                    if SOP_CHECK_TOOL not in required_tools:
                         _invalid_request("allowed_tools")
                     selections = [{"type": "function", "name": alias} for alias in available]
                     payload["tool_choice"] = selections[0] if len(selections) == 1 else {
@@ -252,6 +208,16 @@ class OpenAIResponsesAdapter:
                     }
         elif not checked.allowed_tools and self._no_tools_json_object is not None and self._no_tools_json_object(checked):
             payload["text"] = {"format": {"type": "json_object"}}
+        if self._json_object_responses:
+            # A role may finish while source tools are still available.
+            payload["text"] = {"format": {"type": "json_object"}}
+        if self._response_schema is not None:
+            response_schema = self._response_schema(checked)
+            if response_schema is not None:
+                payload["text"] = {"format": {
+                    "type": "json_schema", "name": "AssignedResponse", "strict": True,
+                    "schema": response_schema,
+                }}
         for name in ("temperature", "top_p", "max_output_tokens"):
             value = getattr(settings, name)
             if value is not None:
@@ -311,13 +277,13 @@ class OpenAIResponsesAdapter:
                     "",
                 ):
                     raise AdapterResponseRejected(
-                        "INVALID_ADAPTER_RESPONSE", rejection_subtype="response_envelope_invalid",
+                        INVALID_ADAPTER_RESPONSE, rejection_subtype="response_envelope_invalid",
                     )
                 transport_stage("read_response_body")
                 body = bytearray()
                 async for chunk in response.aiter_bytes():
                     if len(body) + len(chunk) > self._limits.max_response_bytes:
-                        raise AdapterResponseRejected("OUTPUT_TOO_LARGE")
+                        raise AdapterResponseRejected(MODEL_OUTPUT_TOO_LARGE)
                     body.extend(chunk)
         except httpx.HTTPError as error:
             transport_http_exception(error)
@@ -327,12 +293,12 @@ class OpenAIResponsesAdapter:
             document = strict_json_loads(bytes(body))
         except InvalidJsonError:
             raise AdapterResponseRejected(
-                "INVALID_ADAPTER_RESPONSE", rejection_subtype="response_envelope_invalid",
+                INVALID_ADAPTER_RESPONSE, rejection_subtype="response_envelope_invalid",
             ) from None
         try:
             result = _response(document, request, payload.aliases)
         except AdapterResponseRejected as error:
-            if error.code != "INVALID_ADAPTER_RESPONSE":
+            if error.code != INVALID_ADAPTER_RESPONSE:
                 raise
             raise AdapterResponseRejected(
                 error.code, error.metadata, rejection_subtype=_response_rejection_subtype(document),
@@ -342,16 +308,16 @@ class OpenAIResponsesAdapter:
             or result.tool_requests[0].name not in payload.required_tools
         ):
             assert isinstance(document, dict)
-            raise AdapterResponseRejected("INVALID_ADAPTER_RESPONSE", _metadata(document, request))
+            raise AdapterResponseRejected(INVALID_ADAPTER_RESPONSE, _metadata(document, request))
         if self._parallel_tool_calls is False and len(result.tool_requests) > 1:
-            # Do not dispatch, truncate, or infer ownership for a response that
-            # violates the frozen serial tool policy.
+            # Reject the entire reply when it
+            # breaks the rule for one tool call at a time.
             assert isinstance(document, dict)
-            raise AdapterResponseRejected("INVALID_ADAPTER_RESPONSE", _metadata(document, request))
+            raise AdapterResponseRejected(INVALID_ADAPTER_RESPONSE, _metadata(document, request))
         return result
 
 
-def _response_rejection_subtype(document: object) -> OpenAIResponseRejectionSubtypeV1:
+def _response_rejection_subtype(document: object) -> OpenAIReplyProblem:
     if not isinstance(document, dict) or document.get("object") != "response":
         return "response_envelope_invalid"
     if document.get("status") == "incomplete":
@@ -408,7 +374,7 @@ def _metadata(document: dict[str, object], request: InferenceRequest) -> Adapter
                     name=name,
                     requested=requested,
                     effective=None,
-                    status="unsupported",
+                    status=SETTING_UNSUPPORTED,
                     reason="responses-seed-unsupported",
                 )
             elif name == "seed" or observed is None:
@@ -450,19 +416,19 @@ def _response(
     document: object, request: InferenceRequest, aliases: Mapping[str, ToolDeclaration]
 ) -> AdapterResponse:
     if not isinstance(document, dict):
-        raise AdapterResponseRejected("INVALID_ADAPTER_RESPONSE")
+        raise AdapterResponseRejected(INVALID_ADAPTER_RESPONSE)
     metadata = _metadata(document, request)
     if (
         document.get("object") != "response"
         or document.get("status") != "completed"
         or document.get("error") is not None
     ):
-        raise AdapterResponseRejected("INVALID_ADAPTER_RESPONSE", metadata)
+        raise AdapterResponseRejected(INVALID_ADAPTER_RESPONSE, metadata)
     if metadata is None:
-        raise AdapterResponseRejected("INVALID_ADAPTER_RESPONSE")
+        raise AdapterResponseRejected(INVALID_ADAPTER_RESPONSE)
     output = document.get("output")
     if not isinstance(output, list) or not output:
-        raise AdapterResponseRejected("INVALID_ADAPTER_RESPONSE", metadata)
+        raise AdapterResponseRejected(INVALID_ADAPTER_RESPONSE, metadata)
     text: list[str] = []
     tools: list[ToolRequest] = []
     try:
@@ -489,15 +455,15 @@ def _response(
             elif kind == "function_call":
                 alias = item.get("name")
                 if not isinstance(alias, str) or alias not in aliases:
-                    raise AdapterResponseRejected("UNREGISTERED_TOOL_REQUEST", metadata)
-                if ("status" in item and item["status"] != "completed") or "version" in item:
+                    raise AdapterResponseRejected(UNREGISTERED_TOOL_REQUEST, metadata)
+                if ("status" in item and item["status"] != "completed") or "version" in item or "source_kind" in item:
                     raise ValueError("invalid function call")
                 tool = aliases[alias]
                 tools.append(
                     ToolRequest.model_validate(
                         {
                             "name": tool.name,
-                            "version": tool.version,
+                            "source_kind": tool.source_kind,
                             "arguments_json": item["arguments"],
                         }
                     )
@@ -516,4 +482,4 @@ def _response(
             usage=metadata.usage,
         )
     except (ValidationError, ValueError, TypeError, KeyError):
-        raise AdapterResponseRejected("INVALID_ADAPTER_RESPONSE", metadata) from None
+        raise AdapterResponseRejected(INVALID_ADAPTER_RESPONSE, metadata) from None

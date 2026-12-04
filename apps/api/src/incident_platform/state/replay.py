@@ -1,10 +1,7 @@
-"""Deterministic IncidentState delta replay (STATE-02C, #20).
+"""Rebuild the incident state from its saved changes.
 
-ADR 0003 §4: `I_k` is rebuilt from an explicitly versioned initial state or trusted
-snapshot at version `s` plus **all** ordered deltas `s+1 … k`; gaps, duplicates and
-out-of-order or stale deltas fail. Equal canonical hashes prove equal states (NF2).
-This is IncidentState replay, not WP1 scenario timeline replay; durable recovery
-after a restart is joint WP9 work.
+Start from a known state and apply each later change in order. Reject
+gaps, repeats and changes based on an older state.
 """
 
 import re
@@ -14,7 +11,11 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from incident_platform.contracts.errors import ArtifactRejectedError, ContractViolation
-from incident_platform.state.canonical import IncidentStateHash, hash_incident_state
+from incident_platform.state.change_error_codes import (
+    DUPLICATE_DELTA_ID,
+    REPLAY_HASH_MISMATCH,
+    STALE_DELTA,
+)
 from incident_platform.state.delta import (
     AddConflict,
     AddMissingInformation,
@@ -25,7 +26,13 @@ from incident_platform.state.delta import (
     StateDeltaValidationError,
     revalidate_state_delta,
 )
-from incident_platform.state.model import IncidentState, ResolutionBasis, initial_state_violations
+from incident_platform.state.json_bytes import IncidentStateHash, hash_incident_state
+from incident_platform.state.model import (
+    CONFLICT_RESOLVED,
+    IncidentState,
+    ResolutionBasis,
+    initial_state_violations,
+)
 from incident_platform.state.transition import (
     StateTransitionError,
     _transition_validated,
@@ -40,11 +47,9 @@ AuditKind = Literal["conflict", "missing_information"]
 class UncertaintyAudit:
     """When one conflict or missing-information item appeared and how it was resolved.
 
-    Research report §3.3 keeps detection time and creating version in ν_k;
-    `incident_state@1.0.0` does not hold them, so they are derived from the delta log.
-    For an item already in the initial state or snapshot, whose history lies before
-    the replayed window, the detection fields are None; if it was already resolved
-    there, only `resolution_basis` (kept by the state) is known.
+    Replay reads when the item appeared from the saved changes. The detection
+    fields stay empty for an item already in the starting state. If an item was
+    already resolved, the starting state gives the reason for that decision.
     """
 
     kind: AuditKind
@@ -82,21 +87,13 @@ def replay_state_deltas(
     *,
     expected_state_hash: str | None = None,
 ) -> ReplayResult:
-    """Apply `deltas` in order to `initial` and hash the result.
+    """Apply the saved changes in order and hash the result.
 
-    Every input is validated once, and the whole history is checked before anything
-    is applied: every invalid delta and every sequencing problem is reported at once,
-    at `deltas.<i>…`, and every problem of the root at `initial…`.
-
-    No transition produced the root, so it is held to what a transition guarantees
-    (ADR 0003 §4): every root satisfies the state rules all transitions keep, and a
-    version-0 root is also a constrained initial state, exactly as
-    `create_initial_incident_state` builds one. A root at a later version is a
-    snapshot; that it is trusted, i.e. derived from the committed delta log, is the
-    persistence layer's guarantee (STATE-05), since rules that held only when a
-    resolution was accepted cannot be checked from the state alone.
-    `expected_state_hash` is the recorded lowercase SHA-256 of the final state; a
-    divergence is `REPLAY_HASH_MISMATCH`, a malformed value is a caller error.
+    Check every input once. Report all bad changes and order problems before
+    applying any change. Report each problem at its position in the input.
+    Check the initial state rules when the starting revision is zero.
+    The caller checks the source of a later starting state. When it gives an
+    expected hash, require the rebuilt state's hash to match it.
     """
     if expected_state_hash is not None and not (
         isinstance(expected_state_hash, str) and _SHA256_HEX.fullmatch(expected_state_hash)
@@ -112,7 +109,7 @@ def replay_state_deltas(
     if problems:
         raise StateReplayError(tuple(problems))
     checked = tuple(delta for _, delta in indexed)
-    audit = _Audit.of(state)
+    audit = _OpenItemHistory.from_state(state)
     for index, delta in enumerate(checked):
         try:
             state = _transition_validated(state, delta)
@@ -129,9 +126,9 @@ def replay_state_deltas(
         raise StateReplayError(
             (
                 ContractViolation(
-                    "REPLAY_HASH_MISMATCH",
+                    REPLAY_HASH_MISMATCH,
                     (),
-                    "the replayed state does not have the recorded canonical hash",
+                    "The rebuilt state does not match its saved hash.",
                 ),
             )
         )
@@ -154,9 +151,7 @@ def _root_problems(state: IncidentState) -> list[ContractViolation]:
 
 @dataclass(frozen=True)
 class _SequenceEntry:
-    """What sequencing needs from one delta at its original position. An invalid
-    delta contributes the fields it still states readably; an unreadable one is None
-    and is never trusted (review of #90)."""
+    """Fields used to check a change in its original position, even if invalid."""
 
     index: int
     delta_id: str | None
@@ -166,8 +161,7 @@ class _SequenceEntry:
 def _revalidated_deltas(
     deltas: Sequence[StateDelta],
 ) -> tuple[list[tuple[int, StateDelta]], list[ContractViolation], list[_SequenceEntry]]:
-    """Validate every delta, reporting each invalid one at its position. Every delta,
-    valid or not, keeps its position for the sequencing checks."""
+    """Check each change and keep its original position for the order checks."""
     checked: list[tuple[int, StateDelta]] = []
     problems: list[ContractViolation] = []
     entries: list[_SequenceEntry] = []
@@ -197,7 +191,7 @@ def _readable_entry(index: int, delta: object) -> _SequenceEntry:
     )
 
 
-class _Audit:
+class _OpenItemHistory:
     """Builds one entry per added item; a later re-added ID gets a new entry."""
 
     def __init__(self) -> None:
@@ -205,17 +199,17 @@ class _Audit:
         self._open: dict[tuple[AuditKind, str], int] = {}
 
     @classmethod
-    def of(cls, state: IncidentState) -> "_Audit":
+    def from_state(cls, state: IncidentState) -> "_OpenItemHistory":
         audit = cls()
         for conflict in state.conflicts:
-            audit._add("conflict", conflict.conflict_id, None, None)
-            if conflict.status == "resolved":
+            audit._record_open_item("conflict", conflict.conflict_id, None, None)
+            if conflict.status == CONFLICT_RESOLVED:
                 index = audit._open.pop(("conflict", conflict.conflict_id))
                 audit.entries[index] = replace(
                     audit.entries[index], resolution_basis=conflict.resolution_basis
                 )
         for item in state.mandatory_missing_information:
-            audit._add("missing_information", item.missing_information_id, None, None)
+            audit._record_open_item("missing_information", item.missing_information_id, None, None)
         return audit
 
     def record(self, delta: StateDelta) -> None:
@@ -223,23 +217,23 @@ class _Audit:
         for change in delta.changes:
             match change:
                 case AddConflict():
-                    self._add("conflict", change.conflict.conflict_id, version, at)
+                    self._record_open_item("conflict", change.conflict.conflict_id, version, at)
                 case AddMissingInformation():
                     item_id = change.missing_information.missing_information_id
-                    self._add("missing_information", item_id, version, at)
+                    self._record_open_item("missing_information", item_id, version, at)
                 case ResolveConflict():
-                    self._close("conflict", change.conflict_id, delta, change.resolution_basis)
+                    self._record_resolution("conflict", change.conflict_id, delta, change.resolution_basis)
                 case ResolveMissingInformation():
                     item_id = change.missing_information_id
-                    self._close("missing_information", item_id, delta, change.resolution_basis)
+                    self._record_resolution("missing_information", item_id, delta, change.resolution_basis)
                 case _:
                     pass
 
-    def _add(self, kind: AuditKind, item_id: str, version: int | None, at: str | None) -> None:
+    def _record_open_item(self, kind: AuditKind, item_id: str, version: int | None, at: str | None) -> None:
         self._open[(kind, item_id)] = len(self.entries)
         self.entries.append(UncertaintyAudit(kind, item_id, version, at))
 
-    def _close(
+    def _record_resolution(
         self, kind: AuditKind, item_id: str, delta: StateDelta, basis: ResolutionBasis
     ) -> None:
         # The transition accepted the resolution, so the item is open here.
@@ -254,18 +248,14 @@ class _Audit:
 
 
 def _sequence_problems(start: int, entries: list[_SequenceEntry]) -> list[ContractViolation]:
-    """Every sequencing problem the readable fields show, at the original positions,
-    including those of invalid deltas.
-
-    Each check is independent: a gap or a duplicate does not hide an inversion.
-    """
+    """Report every gap, repeated value and misplaced change that the readable fields show."""
     problems: list[ContractViolation] = []
     id_counts = Counter(e.delta_id for e in entries if e.delta_id is not None)
     for entry in entries:
         if entry.delta_id is not None and id_counts[entry.delta_id] > 1:
             problems.append(
                 _problem(
-                    "DUPLICATE_DELTA_ID", ("deltas", entry.index, "delta_id"), "repeated delta"
+                    DUPLICATE_DELTA_ID, ("deltas", entry.index, "delta_id"), "repeated delta"
                 )
             )
     versions = [
@@ -277,7 +267,7 @@ def _sequence_problems(start: int, entries: list[_SequenceEntry]) -> list[Contra
     for index, version in versions:
         loc = ("deltas", index, "from_state_version")
         if version < start:
-            problems.append(_problem("STALE_DELTA", loc, "the delta precedes the initial state"))
+            problems.append(_problem(STALE_DELTA, loc, "the delta precedes the initial state"))
         if version_counts[version] > 1:
             problems.append(
                 _problem("DUPLICATE_STATE_VERSION", loc, "two deltas start from the same version")

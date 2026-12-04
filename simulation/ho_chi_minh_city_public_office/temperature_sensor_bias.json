@@ -1,0 +1,18 @@
+{
+  "step_seconds": 300,
+  "duration_seconds": 7200,
+  "controls": [
+    {
+      "entity_id": "permit_office_temperature_sensor",
+      "quantity": "temperature_bias",
+      "time_seconds": 1800,
+      "value": 4
+    },
+    {
+      "entity_id": "permit_office_temperature_sensor",
+      "quantity": "temperature_bias",
+      "time_seconds": 5400,
+      "value": 0
+    }
+  ]
+}

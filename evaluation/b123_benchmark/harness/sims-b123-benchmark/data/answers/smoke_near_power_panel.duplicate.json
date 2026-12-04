@@ -1,0 +1,47 @@
+{
+  "action_rubric_source": "data/rubrics/smoke_near_power_panel.json",
+  "allowed_action_step_ids": [
+    "smoke_response::case_specific_steps::intake_smoke_near_power_panel",
+    "smoke_response::case_specific_steps::location_smoke_near_power_panel"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Hand off to check who is in Room 301 and find out how the site responds to smoke near a power panel. Both facts are needed for a response. The cause and permission to operate the equipment are separate questions. Count the copied report and its original together. They give the same reading and time.",
+  "answer_source": "data/upstream/evaluation/expected_answers/smoke_near_power_panel/copied_reports.json",
+  "author_kind": "automated",
+  "base_id": "smoke_near_power_panel",
+  "case_id": "smoke_near_power_panel.duplicate",
+  "condition": "duplicate",
+  "evidence_equivalence_groups": [
+    [
+      "panel_smoke_copied_first_report",
+      "power_panel_smoke_report"
+    ],
+    [
+      "room_occupancy_and_response_question"
+    ],
+    [
+      "second_panel_smoke_report"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "38627d987b4629052eda3c590919e2fe76925f66f8b94b3bbfee91ae5947bb9b",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "power_panel_smoke_report",
+    "second_panel_smoke_report",
+    "room_occupancy_and_response_question"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "power_panel_smoke_report",
+    "second_panel_smoke_report",
+    "room_occupancy_and_response_question"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "1dda6bd95d4dab948c31affbfe74557db4faac521f0af957a52a90bb24f28090",
+  "split": "development"
+}

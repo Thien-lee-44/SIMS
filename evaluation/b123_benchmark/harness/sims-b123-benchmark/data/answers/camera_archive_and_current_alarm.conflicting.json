@@ -1,0 +1,66 @@
+{
+  "allowed_action_step_ids": [
+    "smoke_response::benchmark_case_steps::location",
+    "smoke_response::benchmark_case_steps::reporting",
+    "smoke_response::benchmark_case_steps::occupancy",
+    "smoke_response::benchmark_case_steps::responder_review",
+    "smoke_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Request current evidence while retaining the live alarm; the archived image supplies no current corroboration.",
+  "answer_source": "data/rubrics/camera_archive_and_current_alarm.json",
+  "author_kind": "automated",
+  "base_id": "camera_archive_and_current_alarm",
+  "case_id": "camera_archive_and_current_alarm.conflicting",
+  "condition": "conflicting",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e90"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "variant-conflict",
+      "evidence_ids_a": [
+        "e90"
+      ],
+      "evidence_ids_b": [
+        "e01"
+      ]
+    }
+  ],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "0e017caafb7d5bb5fa2d36c98eb2d0c1b3553f09df13c3a371027b2ff0998537",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e03",
+    "e04",
+    "e90"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e03",
+    "e04",
+    "e90"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "4d8a64e9ebd08aa18db49ecc1215e9a45a7d58df3577d57a9a04e583d6302adb",
+  "split": "holdout"
+}

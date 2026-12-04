@@ -1,0 +1,51 @@
+{
+  "action_rubric_source": "data/rubrics/smoke_in_corridor.json",
+  "allowed_action_step_ids": [
+    "smoke_response::case_specific_steps::intake_smoke_in_corridor",
+    "smoke_response::case_specific_steps::location_smoke_in_corridor"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Hand off to check who is in the nearby room and whether the corridor can be used. Both facts are needed to choose a response. The cause of the ventilation change is a separate question. Count the copied report and its original together. They give the same reading and time.",
+  "answer_source": "data/upstream/evaluation/expected_answers/smoke_in_corridor/copied_reports.json",
+  "author_kind": "automated",
+  "base_id": "smoke_in_corridor",
+  "case_id": "smoke_in_corridor.duplicate",
+  "condition": "duplicate",
+  "evidence_equivalence_groups": [
+    [
+      "corridor_smoke_copied_first_report",
+      "corridor_smoke_report"
+    ],
+    [
+      "nearby_room_occupancy_question"
+    ],
+    [
+      "second_corridor_smoke_report"
+    ],
+    [
+      "ventilation_status_question"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "31f0aa051d2d4d3efb137de1d1761ffd99b69c23eb391be1fcddeca69d2ed860",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "corridor_smoke_report",
+    "second_corridor_smoke_report",
+    "nearby_room_occupancy_question",
+    "ventilation_status_question"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "corridor_smoke_report",
+    "second_corridor_smoke_report",
+    "nearby_room_occupancy_question"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "dcb5c54ada33e1bd24fbfb2621a9d3f3abe674a0ceef8f40cf94c5d8f22c1b79",
+  "split": "development"
+}

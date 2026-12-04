@@ -1,0 +1,40 @@
+{
+  "allowed_steps": [
+    "intake",
+    "location",
+    "reporting",
+    "occupancy",
+    "responder_review",
+    "handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "request_information",
+  "conflict_decision": "human_handoff",
+  "conflict_sides": [
+    0
+  ],
+  "critical": 3,
+  "difficulty": "medium",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "fallback_decision": "request_information",
+  "family": "fire_smoke",
+  "id": "camera_archive_and_current_alarm",
+  "independent_reviews": [],
+  "irrelevant_indices": [
+    1
+  ],
+  "mechanism": "An old camera image cannot corroborate a current device alarm; a fresh location check is absent.",
+  "missing": true,
+  "reason": "Request current evidence while retaining the live alarm; the archived image supplies no current corroboration.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Archived camera smoke and a current alarm"
+}

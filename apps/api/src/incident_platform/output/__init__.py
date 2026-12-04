@@ -1,4 +1,4 @@
-"""Shared B1–B4 structured output contract and structural validator (OUT-01)."""
+"""Read, check, and verify structured incident output."""
 
 from incident_platform.output.loader import (
     StructuredOutputValidationError,
@@ -7,10 +7,6 @@ from incident_platform.output.loader import (
     parse_structured_output,
 )
 from incident_platform.output.model import (
-    DECISION_TERMINAL_STATUS,
-    STRUCTURED_OUTPUT_SCHEMA_ID,
-    STRUCTURED_OUTPUT_SCHEMA_VERSION,
-    SUPPORTED_STRUCTURED_OUTPUT_SCHEMA_VERSIONS,
     AssessmentClaim,
     DigitalTwinReference,
     EvidenceCitation,
@@ -18,15 +14,13 @@ from incident_platform.output.model import (
     MandatoryMissingInformation,
     ProposedAction,
     RecommendedDecision,
+    ReplyOutcome,
+    ReplyStatus,
     SopStepReference,
     StructuredOutput,
-    TerminalOutcome,
-    TerminalStatus,
     UnresolvedConflict,
 )
 from incident_platform.output.validator import (
-    INVALID_OUTPUT_FAILURE_CLASS,
-    STRUCTURED_OUTPUT_VALIDATOR_VERSION,
     InvalidOutputContextError,
     OutputCandidate,
     OutputContext,
@@ -35,12 +29,6 @@ from incident_platform.output.validator import (
 )
 
 __all__ = [
-    "DECISION_TERMINAL_STATUS",
-    "INVALID_OUTPUT_FAILURE_CLASS",
-    "STRUCTURED_OUTPUT_SCHEMA_ID",
-    "STRUCTURED_OUTPUT_SCHEMA_VERSION",
-    "STRUCTURED_OUTPUT_VALIDATOR_VERSION",
-    "SUPPORTED_STRUCTURED_OUTPUT_SCHEMA_VERSIONS",
     "AssessmentClaim",
     "DigitalTwinReference",
     "EvidenceCitation",
@@ -55,8 +43,8 @@ __all__ = [
     "SopStepReference",
     "StructuredOutput",
     "StructuredOutputValidationError",
-    "TerminalOutcome",
-    "TerminalStatus",
+    "ReplyOutcome",
+    "ReplyStatus",
     "UnresolvedConflict",
     "dump_structured_output",
     "load_structured_output_json",
@@ -64,7 +52,7 @@ __all__ = [
     "validate_structured_output",
 ]
 
-# Full2 entry points remain separate so legacy callers retain exact pilot1 behavior.
+# Each reader checks the exact format its callers and saved records use.
 from incident_platform.output.acceptance import (
     AcceptanceRecorder,
     AcceptanceResult,
@@ -76,33 +64,30 @@ from incident_platform.output.full_io import (
     parse_full_output,
 )
 from incident_platform.output.full_model import (
-    FULL_OUTPUT_SCHEMA_VERSION,
     FullStructuredOutput,
     RawEvidenceOutputBasis,
     StateOutputBasis,
 )
 from incident_platform.output.full_validator import (
-    ExecutionCounts,
     FullOutputContext,
     FullOutputValidationResult,
     InvalidFullOutputContextError,
-    OutputValidationPolicy,
     VerificationClaim,
     validate_full_output,
 )
+from incident_platform.output.policy import ExecutionCounts, OutputValidationPolicy
 from incident_platform.output.verifier import (
     ClaimAssessor,
-    ClaimJudgment,
+    ClaimCheck,
     ClaimVerificationResult,
     verify_claims,
 )
 
 __all__ += [
-    "FULL_OUTPUT_SCHEMA_VERSION",
     "AcceptanceRecorder",
     "AcceptanceResult",
     "ClaimAssessor",
-    "ClaimJudgment",
+    "ClaimCheck",
     "ClaimVerificationResult",
     "ExecutionCounts",
     "FullOutputContext",

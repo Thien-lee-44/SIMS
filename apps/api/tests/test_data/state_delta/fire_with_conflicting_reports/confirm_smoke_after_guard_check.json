@@ -1,0 +1,62 @@
+{
+  "schema_id": "state_delta",
+  "delta_id": "confirm_smoke_after_guard_check",
+  "run_id": "run_conflicting_fire_reports",
+  "incident_id": "incident_smoke_in_room",
+  "from_state_version": 4,
+  "to_state_version": 5,
+  "actor": {
+    "kind": "operator",
+    "actor_id": "operator-1",
+    "role": null
+  },
+  "cause": "The operator confirmed smoke after re-inspection.",
+  "created_at": "2026-10-22T10:04:00.000000Z",
+  "change_rule": "update_open_incident",
+  "references": {
+    "evidence_refs": [],
+    "sop_refs": [],
+    "digital_twin_refs": []
+  },
+  "changes": [
+    {
+      "op": "resolve_conflict",
+      "conflict_id": "conflict-guard-reports",
+      "resolution_basis": {
+        "kind": "operator",
+        "decision_id": "decision-1"
+      }
+    },
+    {
+      "op": "resolve_missing_information",
+      "missing_information_id": "missing-reinspection",
+      "resolution_basis": {
+        "kind": "operator",
+        "decision_id": "decision-1"
+      }
+    },
+    {
+      "op": "assess_hypothesis",
+      "hypothesis_id": "hyp-fire-room-201",
+      "assessment": "supported",
+      "evidence_refs": [
+        {
+          "run_id": "run_conflicting_fire_reports",
+          "evidence_id": "ev-sd-201-alarm"
+        },
+        {
+          "run_id": "run_conflicting_fire_reports",
+          "evidence_id": "ev-hd-201-high"
+        },
+        {
+          "run_id": "run_conflicting_fire_reports",
+          "evidence_id": "camera_smoke_at_room_door"
+        },
+        {
+          "run_id": "run_conflicting_fire_reports",
+          "evidence_id": "guard_reports_smoke"
+        }
+      ]
+    }
+  ]
+}

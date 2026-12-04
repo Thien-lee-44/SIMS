@@ -1,0 +1,58 @@
+{
+  "schema_id": "b4_routing_test_cases",
+  "authority": "advice_only",
+  "source_inventory": "registered_sop_and_optional_dt",
+  "policy_id": "pick_next_step_from_state",
+  "cases": [
+    {
+      "case_id": "smoke-in-corridor-complete-evidence",
+      "event_sequence_sha256": "0c3fbb72a8697108249512140cfcbaf70b2ae800ca8f9add6ea1cda663649177",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    },
+    {
+      "case_id": "smoke-near-power-panel-complete-evidence",
+      "event_sequence_sha256": "541bfed32bd76442697d0d077c93dea12a6df137a390b40e40ed973df7510a2e",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    },
+    {
+      "case_id": "air-handler-fan-fault-complete-evidence",
+      "event_sequence_sha256": "b08151750deb2ed2d94f2fc0e4c15ec3f33402d1a7cfb4483eeb748ca09904e9",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    },
+    {
+      "case_id": "weak-cooling-complete-evidence",
+      "event_sequence_sha256": "ea518d46ada83ff4b32a53eaa3f9022399f5a097ce4064286a1c48605eb2ba5d",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    },
+    {
+      "case_id": "smoke-in-several-areas-missing-evidence",
+      "event_sequence_sha256": "ef1e268d1c0dc6f6a6ea70e8519de4410889a987e7b046bae94a066512d0a847",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    },
+    {
+      "case_id": "smoke-in-room-missing-evidence",
+      "event_sequence_sha256": "4422a346777f2a0e2105f38dd1dda1af89b211bf3c70525fbb01370ddcb3dd42",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    },
+    {
+      "case_id": "backup-power-fault-missing-evidence",
+      "event_sequence_sha256": "dbc36bd11968080cfde31fc8bf8c3fd96671507c7a6d0b907d3f59432a2b39d2",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    },
+    {
+      "case_id": "smoke-in-room-conflicting-evidence",
+      "event_sequence_sha256": "2ee099906042c35f93b7a0dff2addf0c70d0a039f2073d8881a988a1518f5042",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    },
+    {
+      "case_id": "power-and-cooling-faults-conflicting-evidence",
+      "event_sequence_sha256": "c383c6796f7103da0d819bb7aa234752026e1cd75d80a3f635499178c4a592a5",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    },
+    {
+      "case_id": "backup-power-fault-conflicting-evidence",
+      "event_sequence_sha256": "e33dce679f49b76ff730cdc6eacfca13f01968db6271e4da206ded7beca153c2",
+      "source_profile_sha256": "53aaf791c6b3a54d2fb2396ddfd40d45aee2b5a426d41f069703371df2f1cf40"
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "difficulty": "medium",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sd-201",
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "SD-201 currently reports a smoke alarm in room 201.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "cam-2f-03",
+          "bldg-a.fl-2.corridor-east"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": -86400000,
+        "payload": {
+          "observation": "This camera report is an archived smoke image from the previous day at the room 201 door, not a live view.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 3000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "current_interval": {
+            "current_independent_observation": {
+              "reason": "The received guard report explicitly says the room has not been checked during the current alarm interval.",
+              "status": "unknown"
+            },
+            "occupancy_unknown": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "The guard has not yet checked room 201 during the current alarm interval.",
+          "occupancy_unknown": {
+            "status": "known",
+            "value": true
+          },
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "current_interval": {
+            "emergency_notice_still_needed": {
+              "status": "known",
+              "value": true
+            },
+            "responder_review_needed": {
+              "status": "known",
+              "value": true
+            },
+            "route_info_requested": {
+              "status": "known",
+              "value": false
+            },
+            "unresolved": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "emergency_notice_still_needed": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The desk requests a current independent observation. The present alarm cause and room condition remain unverified.",
+          "responder_review_needed": {
+            "status": "known",
+            "value": true
+          },
+          "route_info_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_e90",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sd-201",
+          "bldg-a.fl-2.rm-201"
+        ],
+        "evidence_id": "e90",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "observation": "A fresh report for the same SD-201 alarm interval says the device is reporting clear, not alarm; the original alarm has not been withdrawn.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": false
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e90",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 110000,
+      "sequence": 5
+    }
+  ],
+  "evidence_variant": "conflicting",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "scenario_id": "camera_archive_and_current_alarm",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "camera_archive_and_current_alarm.conflicting",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

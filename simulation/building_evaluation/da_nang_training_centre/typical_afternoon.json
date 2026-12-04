@@ -1,0 +1,244 @@
+{
+  "weather": [
+    {
+      "time_seconds": 0,
+      "temperature_k": 306.15
+    },
+    {
+      "time_seconds": 3600,
+      "temperature_k": 305.15
+    },
+    {
+      "time_seconds": 7200,
+      "temperature_k": 305.15
+    },
+    {
+      "time_seconds": 10800,
+      "temperature_k": 304.95
+    },
+    {
+      "time_seconds": 14400,
+      "temperature_k": 302.15
+    }
+  ],
+  "room_controls": [
+    {
+      "entity_id": "training_room",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 2115.6
+    },
+    {
+      "entity_id": "small_classroom",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 1207.8
+    },
+    {
+      "entity_id": "student_help_room",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 1024.0
+    },
+    {
+      "entity_id": "computer_room",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 2643.0
+    },
+    {
+      "entity_id": "teacher_office",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 987.6
+    },
+    {
+      "entity_id": "training_admin",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 1277.8
+    },
+    {
+      "entity_id": "training_room",
+      "quantity": "room_heat",
+      "time_seconds": 4500,
+      "value": 710.4
+    },
+    {
+      "entity_id": "computer_room",
+      "quantity": "room_heat",
+      "time_seconds": 4500,
+      "value": 1162.2
+    },
+    {
+      "entity_id": "small_classroom",
+      "quantity": "room_heat",
+      "time_seconds": 4800,
+      "value": 355.2
+    },
+    {
+      "entity_id": "teacher_office",
+      "quantity": "room_heat",
+      "time_seconds": 4800,
+      "value": 419.4
+    },
+    {
+      "entity_id": "student_help_room",
+      "quantity": "room_heat",
+      "time_seconds": 5100,
+      "value": 450.2
+    },
+    {
+      "entity_id": "training_admin",
+      "quantity": "room_heat",
+      "time_seconds": 5100,
+      "value": 560.1
+    },
+    {
+      "entity_id": "training_room",
+      "quantity": "room_heat",
+      "time_seconds": 6300,
+      "value": 2426.4
+    },
+    {
+      "entity_id": "small_classroom_air_outlet",
+      "quantity": "outlet_opening",
+      "time_seconds": 6300,
+      "value": 0.75
+    },
+    {
+      "entity_id": "computer_room",
+      "quantity": "room_heat",
+      "time_seconds": 6300,
+      "value": 2934.0
+    },
+    {
+      "entity_id": "small_classroom",
+      "quantity": "room_heat",
+      "time_seconds": 6600,
+      "value": 1363.2
+    },
+    {
+      "entity_id": "teacher_office",
+      "quantity": "room_heat",
+      "time_seconds": 6600,
+      "value": 1079.4
+    },
+    {
+      "entity_id": "student_help_room",
+      "quantity": "room_heat",
+      "time_seconds": 6900,
+      "value": 1113.0
+    },
+    {
+      "entity_id": "training_admin",
+      "quantity": "room_heat",
+      "time_seconds": 6900,
+      "value": 1374.9
+    },
+    {
+      "entity_id": "small_classroom_air_outlet",
+      "quantity": "outlet_opening",
+      "time_seconds": 9900,
+      "value": 1
+    },
+    {
+      "entity_id": "training_room",
+      "quantity": "room_heat",
+      "time_seconds": 10800,
+      "value": 1053.6
+    },
+    {
+      "entity_id": "computer_room",
+      "quantity": "room_heat",
+      "time_seconds": 10800,
+      "value": 1539.0
+    },
+    {
+      "entity_id": "small_classroom",
+      "quantity": "room_heat",
+      "time_seconds": 11100,
+      "value": 601.8
+    },
+    {
+      "entity_id": "teacher_office",
+      "quantity": "room_heat",
+      "time_seconds": 11100,
+      "value": 540.6
+    },
+    {
+      "entity_id": "student_help_room",
+      "quantity": "room_heat",
+      "time_seconds": 11400,
+      "value": 570.0
+    },
+    {
+      "entity_id": "training_admin",
+      "quantity": "room_heat",
+      "time_seconds": 11400,
+      "value": 773.1
+    }
+  ],
+  "faults": {
+    "weak_supply_fan": [
+      {
+        "entity_id": "student_services_air_handler_fan",
+        "quantity": "fan_health",
+        "time_seconds": 3900,
+        "value": 0.85
+      },
+      {
+        "entity_id": "student_services_air_handler_fan",
+        "quantity": "fan_health",
+        "time_seconds": 5400,
+        "value": 0.65
+      },
+      {
+        "entity_id": "student_services_air_handler_fan",
+        "quantity": "fan_health",
+        "time_seconds": 10200,
+        "value": 1
+      }
+    ],
+    "reduced_cooling": [
+      {
+        "entity_id": "training_air_handler_coil",
+        "quantity": "cooling_health",
+        "time_seconds": 2400,
+        "value": 0.75
+      },
+      {
+        "entity_id": "training_air_handler_coil",
+        "quantity": "cooling_health",
+        "time_seconds": 3600,
+        "value": 0.5
+      },
+      {
+        "entity_id": "training_air_handler_coil",
+        "quantity": "cooling_health",
+        "time_seconds": 8400,
+        "value": 1
+      }
+    ],
+    "temperature_sensor_bias": [
+      {
+        "entity_id": "training_room_temperature_sensor",
+        "quantity": "temperature_bias",
+        "time_seconds": 6600,
+        "value": 0.8
+      },
+      {
+        "entity_id": "training_room_temperature_sensor",
+        "quantity": "temperature_bias",
+        "time_seconds": 7500,
+        "value": 2.0
+      },
+      {
+        "entity_id": "training_room_temperature_sensor",
+        "quantity": "temperature_bias",
+        "time_seconds": 12000,
+        "value": 0
+      }
+    ]
+  }
+}

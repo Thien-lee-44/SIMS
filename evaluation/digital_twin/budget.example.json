@@ -1,0 +1,14 @@
+{
+  "currency": "USD",
+  "cap_usd": "5.00",
+  "model": "gpt-6-luna",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "api_format": "responses",
+  "service_tier": "default",
+  "reservation_mode": "exact_input_count",
+  "input_usd_per_million_upper": null,
+  "output_usd_per_million_upper": null,
+  "max_billable_input_tokens_per_attempt": 1050000,
+  "max_billable_output_tokens_per_attempt": 4096,
+  "other_per_attempt_usd_upper": null
+}

@@ -1,9 +1,7 @@
-"""Scenario runner: one auditable run record per attempt (SCEN-02C, part of #38).
+"""Run a case and report each attempt's outcome.
 
-Every attempt, including one rejected while loading, yields a `ScenarioRunRecord`
-whose field names follow RunRecord (B1–B4 contract §5.3) where they overlap. It is
-an in-memory, exportable record; the persisted run_record artifact belongs to WP9
-(docs/architecture/scenario-contract.md §11).
+The runner records loading failures, completed runs and interruptions.
+ScenarioRunRecord holds the result in memory for the caller to save.
 """
 
 import asyncio
@@ -18,13 +16,15 @@ from typing import Literal, cast
 
 from pydantic import TypeAdapter, ValidationError
 
+from incident_platform.experiments.storage.run_records import RUN_FAILED
 from incident_platform.contracts.errors import ArtifactRejectedError
 from incident_platform.scenario.catalog import ValidatedCatalog
 from incident_platform.scenario.model import StableId
 from incident_platform.scenario.run import LoadedScenario, load_scenario_run, select_scenario_run
 from incident_platform.scenario.scheduler import (
+    REPLAY_CANCELLED,
     EventOutcome,
-    EvidenceSink,
+    EvidenceSender,
     ReplayConfig,
     ReplayControl,
     ReplayPreflightError,
@@ -36,8 +36,7 @@ from incident_platform.scenario.scheduler import (
     utc_text,
 )
 
-# A catalog root, validated for one run, or the snapshot `load_seed_catalog` returned,
-# validated once and shared by the runs of a batch (docs/architecture/scenario-contract.md §9).
+# A batch can reuse the catalog it checked before the first run.
 CatalogSource = Path | ValidatedCatalog
 Clock = Callable[[], datetime]
 Monotonic = Callable[[], float]
@@ -47,7 +46,7 @@ FailureClass = Literal[
     "load_error",  # the catalog could not be read (exception type only)
     "preflight_rejected",  # replay configuration or event stream rejected
     "pacing_error",  # the wait before an event failed; that event was not delivered
-    "ingestion_error",  # the sink raised (event and exception type only)
+    "ingestion_error",  # the sender raised (event and exception type only)
     "stopped",  # a stop request ended the run before its last event
 ]
 
@@ -55,7 +54,7 @@ FailureClass = Literal[
 @dataclass(frozen=True)
 class RunRequest:
     scenario_id: str
-    scenario_version: str
+    scenario_input_id: str
     evidence_variant: str
 
 
@@ -64,7 +63,7 @@ class ScenarioRunRecord:
     run_id: str
     # As requested; checked by the loader, so they are echoed even when loading fails.
     scenario_id: str
-    scenario_version: str
+    scenario_input_id: str
     evidence_variant: str
     # Known only once the scenario loaded; None means it never did (see failure_class).
     scenario_instance_id: str | None
@@ -81,7 +80,7 @@ class ScenarioRunRecord:
     duration_ms: int
     execution_status: ReplayStatus
     outcomes: tuple[EventOutcome, ...]
-    # Set exactly when execution_status is "failed" or "cancelled" (§5.3).
+    # Set exactly when execution_status is "failed" or "cancelled".
     failure_class: FailureClass | None
     failure_details: dict[str, object] | None
 
@@ -104,7 +103,7 @@ def _checked_run_id(value: object) -> str:
     # Like the clock, the injected source is not type-checked at runtime. Its value is
     # copied into every submission and the record, so a wrong one is a programming
     # error raised before loading, not a recorded run: it must be an exportable
-    # StableId, the identifier shape the DATA-02 boundary expects.
+    # The scenario loader checks event IDs as stable IDs.
     if not isinstance(value, str):
         raise TypeError(f"new_run_id returned {type(value).__name__}, expected str")
     try:
@@ -169,7 +168,7 @@ def _failure(
             "error_type": failure.error_type,
         }
         return ("pacing_error" if failure.operation == "pacing" else "ingestion_error"), details
-    if result is not None and result.status == "cancelled":
+    if result is not None and result.status == REPLAY_CANCELLED:
         stopped: dict[str, object] = {"delivered_event_count": len(result.outcomes)}
         return "stopped", stopped
     return None, None
@@ -178,7 +177,7 @@ def _failure(
 async def run_scenario(
     catalog: CatalogSource,
     request: RunRequest,
-    sink: EvidenceSink,
+    sender: EvidenceSender,
     config: ReplayConfig,
     *,
     control: ReplayControl | None = None,
@@ -196,7 +195,7 @@ async def run_scenario(
     return await _run_scenario(
         catalog,
         request,
-        sink,
+        sender,
         config,
         control=control,
         sleep=sleep,
@@ -208,19 +207,19 @@ async def run_scenario(
 
 async def _run_prepared_scenario(
     loaded: LoadedScenario,
-    sink: EvidenceSink,
+    sender: EvidenceSender,
     config: ReplayConfig,
     *,
     clock: Clock,
     monotonic: Monotonic,
     new_run_id: RunIdSource,
 ) -> ScenarioRunRecord:
-    """Replay a privately retained validated stream without resolving mutable sources."""
+    """Replay a privately saved validated stream without resolving mutable sources."""
     context = loaded.context
     return await _run_scenario(
         None,
-        RunRequest(context.scenario_id, context.scenario_version, context.evidence_variant),
-        sink,
+        RunRequest(context.scenario_id, context.scenario_input_id, context.evidence_variant),
+        sender,
         config,
         clock=clock,
         monotonic=monotonic,
@@ -232,7 +231,7 @@ async def _run_prepared_scenario(
 async def _run_scenario(
     catalog: CatalogSource | None,
     request: RunRequest,
-    sink: EvidenceSink,
+    sender: EvidenceSender,
     config: ReplayConfig,
     *,
     control: ReplayControl | None = None,
@@ -266,7 +265,7 @@ async def _run_scenario(
         else:
             # Reading and validating a catalog and generating the instance are
             # blocking work; in a thread they leave the event loop to other runs.
-            identity = (request.scenario_id, request.scenario_version, request.evidence_variant)
+            identity = (request.scenario_id, request.scenario_input_id, request.evidence_variant)
             if isinstance(catalog, ValidatedCatalog):
                 loaded = await asyncio.to_thread(select_scenario_run, catalog, *identity)
             else:
@@ -278,7 +277,7 @@ async def _run_scenario(
         rejection = ("load_error", {"error_type": type(exc).__name__})
     if loaded is not None:
         try:
-            result = await replay(loaded, sink, config, run_id=run_id, sleep=sleep, control=control)
+            result = await replay(loaded, sender, config, run_id=run_id, sleep=sleep, control=control)
         except ReplayPreflightError as exc:
             rejection = ("preflight_rejected", exc.to_dict())
     failure_class, failure_details = _failure(result, rejection)
@@ -287,7 +286,7 @@ async def _run_scenario(
     return ScenarioRunRecord(
         run_id=run_id,
         scenario_id=_recorded_text(request.scenario_id),
-        scenario_version=_recorded_text(request.scenario_version),
+        scenario_input_id=_recorded_text(request.scenario_input_id),
         evidence_variant=_recorded_text(request.evidence_variant),
         scenario_instance_id=loaded.context.scenario_instance_id if loaded else None,
         source_path=loaded.context.source_path if loaded else None,
@@ -298,7 +297,7 @@ async def _run_scenario(
         started_at=started_at,
         finished_at=finished_at,
         duration_ms=duration_ms,
-        execution_status=result.status if result is not None else "failed",
+        execution_status=result.status if result is not None else RUN_FAILED,
         outcomes=result.outcomes if result is not None else (),
         failure_class=failure_class,
         failure_details=failure_details,

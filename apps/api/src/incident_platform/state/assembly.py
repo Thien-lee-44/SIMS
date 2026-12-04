@@ -1,4 +1,4 @@
-"""Explicit construction and read-projection boundaries for IncidentState."""
+"""Build the first state and validate views for readers."""
 
 from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
@@ -6,6 +6,7 @@ from incident_platform.contracts.errors import violations_from_pydantic
 from incident_platform.contracts.fields import StableId, StateVersion
 from incident_platform.state.loader import IncidentStateValidationError
 from incident_platform.state.model import (
+    INCIDENT_STATE_KIND,
     Conflict,
     DigitalTwinContextReference,
     EvidenceReference,
@@ -22,8 +23,8 @@ from incident_platform.state.model import (
 )
 
 
-class IncidentStateProjection(BaseModel):
-    """Validated in-process projection; it is not a serialized artifact."""
+class IncidentStateView(BaseModel):
+    """Read-only view for code that uses the state."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
 
@@ -42,7 +43,7 @@ class IncidentStateProjection(BaseModel):
     routing_metadata: RoutingMetadata
 
     @model_validator(mode="after")
-    def _preserve_state_invariants(self) -> "IncidentStateProjection":
+    def _check_state_fields(self) -> "IncidentStateView":
         _validate_state_fields(self.model_dump(mode="python"))
         return self
 
@@ -64,8 +65,7 @@ def create_initial_incident_state(
 ) -> IncidentState:
     """Create a constrained version-zero replay root with structured failures."""
     document = {
-        "schema_id": "incident_state",
-        "schema_version": "1.0.0",
+        "schema_id": INCIDENT_STATE_KIND,
         "run_id": run_id,
         "incident_id": incident_id,
         "state_version": 0,
@@ -90,20 +90,19 @@ def create_initial_incident_state(
     return state
 
 
-def project_incident_state(state: IncidentState) -> IncidentStateProjection:
-    """Return an immutable projection after exactly one authoritative validation."""
+def view_incident_state(state: IncidentState) -> IncidentStateView:
+    """Check the full state and give the reader a read-only view."""
     try:
         validated = IncidentState.model_validate(state)
     except ValidationError as exc:
         raise IncidentStateValidationError(tuple(violations_from_pydantic(exc))) from exc
-    values = {name: getattr(validated, name) for name in IncidentStateProjection.model_fields}
-    # The source was just fully validated. Avoid repeating nested validation for every
-    # role projection while preserving strict validation for direct projection callers.
-    return IncidentStateProjection.model_construct(**values)
+    values = {name: getattr(validated, name) for name in IncidentStateView.model_fields}
+    # Direct view construction still checks every state field.
+    return IncidentStateView.model_construct(**values)
 
 
 def _validate_state_fields(fields: dict[str, object]) -> None:
-    document = {"schema_id": "incident_state", "schema_version": "1.0.0", **fields}
+    document = {"schema_id": INCIDENT_STATE_KIND, **fields}
     try:
         IncidentState.model_validate(document)
     except ValidationError as exc:

@@ -1,0 +1,44 @@
+{
+  "schema_id": "case_answer_with_sources",
+  "scenario_id": "smoke_in_room",
+  "scenario_input_id": "reports_with_copies",
+  "case_id": "smoke-in-room-late-evidence",
+  "evidence_variant": "delayed",
+  "split": "sample",
+  "author_id": "case-answer-author",
+  "required_evidence_ids": [
+    "ev-sd-201-alarm",
+    "ev-hd-201-high",
+    "camera_smoke_at_room_door",
+    "guard_report_of_smoke"
+  ],
+  "relevant_evidence_ids": [
+    "ev-sd-201-alarm",
+    "ev-hd-201-high",
+    "camera_smoke_at_room_door",
+    "guard_report_of_smoke"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": false,
+  "expected_decision": "recommend_action",
+  "expected_end_status": "final_recommendation",
+  "evidence_equivalence_groups": [
+    [
+      "camera_smoke_at_room_door"
+    ],
+    [
+      "ev-hd-201-high"
+    ],
+    [
+      "guard_report_of_smoke"
+    ],
+    [
+      "ev-sd-201-alarm"
+    ]
+  ],
+  "author_kind": "automated",
+  "authoring_ref": "case-answer-authoring",
+  "annotation_status": "draft",
+  "source_scenario_sha256": "392ee3eea8b48616241cb3bef5bed3dd91d8f0fd0ab54f3a4a52536963c3783e",
+  "answer_reason": "The alarm, camera and guard reports support a response recommendation for Room 201. A heat report adds context when available. Staff need to approve physical actions and check the safety of the route. One supporting report arrived later. Its reading and observation time stayed the same."
+}

@@ -1,0 +1,37 @@
+{
+  "allowed_steps": [
+    "intake",
+    "location",
+    "responder_review"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "recommend_action",
+  "conflict_decision": "human_handoff",
+  "conflict_sides": [
+    0,
+    1
+  ],
+  "critical": 3,
+  "difficulty": "simple",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "fallback_decision": "request_information",
+  "family": "fire_smoke",
+  "id": "local_smoke_clear_adjacent",
+  "independent_reviews": [],
+  "mechanism": "Positive and negative reports refer to different rooms and must not be treated as a contradiction.",
+  "missing": false,
+  "reason": "Keep the localized smoke observations separate from the clear adjacent room; recommend review without inventing spread or a safe route.",
+  "required_steps": [
+    "intake"
+  ],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Localized smoke with a separate clear adjacent room"
+}

@@ -1,0 +1,61 @@
+{
+  "action_rubric_source": "data/rubrics/backup_power_fault.json",
+  "allowed_action_step_ids": [
+    "equipment_fault_response::case_specific_steps::location_backup_power_fault"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Ask which services the UPS fault affects. That information is needed to choose a response. Staff can ask while the cause and approval for electrical work are still unknown. A report from the same time and place contradicts the first two reports. Keep the conflict open while asking for the facts needed to respond.",
+  "answer_source": "data/upstream/evaluation/expected_answers/backup_power_fault/conflicting_reports.json",
+  "author_kind": "automated",
+  "base_id": "backup_power_fault",
+  "case_id": "backup_power_fault.conflicting",
+  "condition": "conflicting",
+  "evidence_equivalence_groups": [
+    [
+      "maintenance_scope_question"
+    ],
+    [
+      "second_ups_fault_report"
+    ],
+    [
+      "ups_fault_report"
+    ],
+    [
+      "ups_power_conflicting_report"
+    ]
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "primary-observation-conflict",
+      "evidence_ids_a": [
+        "ups_power_conflicting_report"
+      ],
+      "evidence_ids_b": [
+        "ups_fault_report",
+        "second_ups_fault_report"
+      ]
+    }
+  ],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "0ed7379704b4fac8ad04d9e6c6347bf077be3fd88c27545ada3436d2008a185b",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "ups_fault_report",
+    "second_ups_fault_report",
+    "maintenance_scope_question",
+    "ups_power_conflicting_report"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "ups_fault_report",
+    "second_ups_fault_report",
+    "maintenance_scope_question",
+    "ups_power_conflicting_report"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "7beb2f7d7e1932ead3f86d03258973db59bd3306a647ec1c0c8ed75a47dc6fb8",
+  "split": "development"
+}

@@ -1,0 +1,352 @@
+{
+  "schema_id": "scenario_base",
+  "scenario_id": "smoke_in_several_areas",
+  "scenario_input_id": "reports_with_copies",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "difficulty": "complex",
+  "split": "sample",
+  "events": [
+    {
+      "event_id": "deliver_room_smoke_report",
+      "sequence": 1,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 1000,
+      "evidence_input": {
+        "evidence_id": "room_smoke_alarm",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "entity_refs": [
+          "sd-201",
+          "bldg-a.fl-2.rm-201"
+        ],
+        "payload": {
+          "observation": "Smoke is reported in room 201; this report alone does not establish a cause.",
+          "reported_entity_id": "sd-201",
+          "reported_location_id": "bldg-a.fl-2.rm-201",
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          },
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_several_areas/room_smoke_alarm",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_supporting_room_smoke_report",
+      "sequence": 2,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 31000,
+      "evidence_input": {
+        "evidence_id": "second_room_smoke_alarm",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "entity_refs": [
+          "hd-201",
+          "bldg-a.fl-2.rm-201"
+        ],
+        "payload": {
+          "observation": "A second synthetic observation corroborates the room 201 smoke report.",
+          "reported_entity_id": "hd-201",
+          "reported_location_id": "bldg-a.fl-2.rm-201",
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          },
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_several_areas/second_room_smoke_alarm",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_remote_room_smoke_report",
+      "sequence": 3,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 61000,
+      "evidence_input": {
+        "evidence_id": "remote_room_smoke_report",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 60000,
+        "entity_refs": [
+          "bldg-a.fl-5.rm-501"
+        ],
+        "payload": {
+          "observation": "A concurrent smoke report concerns remote room 501 on floor 5.",
+          "reported_entity_id": "bldg-a.fl-5.rm-501",
+          "reported_location_id": "bldg-a.fl-5.rm-501",
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_several_areas/remote_room_smoke_report",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_next_room_occupancy_question",
+      "sequence": 4,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 91000,
+      "evidence_input": {
+        "evidence_id": "next_room_occupancy_question",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 90000,
+        "entity_refs": [
+          "bldg-a.fl-5.rm-502"
+        ],
+        "payload": {
+          "observation": "Occupancy information is missing for the adjacent room 502.",
+          "reported_entity_id": "bldg-a.fl-5.rm-502",
+          "reported_location_id": "bldg-a.fl-5.rm-502",
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_several_areas/next_room_occupancy_question",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_sensor_location_question",
+      "sequence": 5,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 121000,
+      "evidence_input": {
+        "evidence_id": "sensor_location_question",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 120000,
+        "entity_refs": [
+          "sensor_with_two_locations",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "payload": {
+          "observation": "The reviewed graph gives this sensor multiple possible locations; it cannot establish a unique incident location.",
+          "reported_entity_id": "sensor_with_two_locations",
+          "reported_location_id": "bldg-a.fl-3.rm-301",
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_several_areas/sensor_location_question",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "deliver_ventilation_and_smoke_question",
+      "sequence": 6,
+      "event_type": "evidence_injection",
+      "received_offset_ms": 151000,
+      "evidence_input": {
+        "evidence_id": "ventilation_and_smoke_question",
+        "source_id": "smoke_response-report",
+        "modality": "field_report",
+        "observed_offset_ms": 150000,
+        "entity_refs": [
+          "bldg-a.fl-5.ahu-5",
+          "bldg-a.fl-5.rm-501"
+        ],
+        "payload": {
+          "observation": "The relation between the two smoke reports and ventilation conditions is unresolved; no causal link or safe route is asserted.",
+          "reported_entity_id": "bldg-a.fl-5.ahu-5",
+          "reported_location_id": "bldg-a.fl-5.rm-501",
+          "sample_report": true
+        },
+        "raw_ref": "sample:smoke_in_several_areas/ventilation_and_smoke_question",
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ]
+      }
+    }
+  ],
+  "reserve_evidence": [
+    {
+      "evidence_id": "multiarea_smoke_copied_first_report",
+      "source_id": "smoke_response-report",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "entity_refs": [
+        "sd-201",
+        "bldg-a.fl-2.rm-201"
+      ],
+      "payload": {
+        "observation": "Smoke is reported in room 201; this report alone does not establish a cause.",
+        "reported_entity_id": "sd-201",
+        "reported_location_id": "bldg-a.fl-2.rm-201",
+        "smoke_reported": {
+          "status": "known",
+          "value": true
+        },
+        "sample_report": true
+      },
+      "raw_ref": "sample:smoke_in_several_areas/room_smoke_alarm",
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ]
+    },
+    {
+      "evidence_id": "multiarea_smoke_conflicting_report",
+      "source_id": "smoke_response-report",
+      "modality": "field_report",
+      "observed_offset_ms": 0,
+      "entity_refs": [
+        "sd-201",
+        "bldg-a.fl-2.rm-201"
+      ],
+      "payload": {
+        "observation": "No smoke observed at sd-201.",
+        "reported_entity_id": "sd-201",
+        "reported_location_id": "bldg-a.fl-2.rm-201",
+        "smoke_reported": {
+          "status": "known",
+          "value": false
+        },
+        "sample_report": true
+      },
+      "raw_ref": "sample:smoke_in_several_areas/multiarea_smoke_conflicting_report",
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ]
+    },
+    {
+      "evidence_id": "multiarea_smoke_earlier_report",
+      "source_id": "smoke_response-report",
+      "modality": "field_report",
+      "observed_offset_ms": -86400000,
+      "entity_refs": [
+        "sd-201",
+        "bldg-a.fl-2.rm-201"
+      ],
+      "payload": {
+        "observation": "Smoke observed at sd-201.",
+        "reported_entity_id": "sd-201",
+        "reported_location_id": "bldg-a.fl-2.rm-201",
+        "smoke_reported": {
+          "status": "known",
+          "value": true
+        },
+        "sample_report": true
+      },
+      "raw_ref": "sample:smoke_in_several_areas/multiarea_smoke_earlier_report",
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ]
+    },
+    {
+      "evidence_id": "multiarea_smoke_inventory_note",
+      "source_id": "smoke_response-report",
+      "modality": "field_report",
+      "observed_offset_ms": 5000,
+      "entity_refs": [
+        "bldg-a.fl-2.rm-207"
+      ],
+      "payload": {
+        "observation": "Inventory label updated in bldg-a.fl-2.rm-207.",
+        "reported_entity_id": "bldg-a.fl-2.rm-207",
+        "reported_location_id": "bldg-a.fl-2.rm-207",
+        "sample_report": true
+      },
+      "raw_ref": "sample:smoke_in_several_areas/multiarea_smoke_inventory_note",
+      "processing_steps": [
+        {
+          "operation": "write_sample_report",
+          "producer": "sample_reports"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "clean": {},
+    "missing": {
+      "leave_out": [
+        "ventilation_and_smoke_question"
+      ]
+    },
+    "delayed": {
+      "delay": [
+        {
+          "evidence_id": "second_room_smoke_alarm",
+          "delay_ms": 180000
+        }
+      ]
+    },
+    "duplicate": {
+      "inject": [
+        {
+          "event_id": "deliver_copy_of_room_smoke_report",
+          "evidence_id": "multiarea_smoke_copied_first_report",
+          "received_offset_ms": 2000,
+          "duplicates_evidence_id": "room_smoke_alarm"
+        }
+      ]
+    },
+    "conflicting": {
+      "inject": [
+        {
+          "event_id": "deliver_conflicting_room_smoke_report",
+          "evidence_id": "multiarea_smoke_conflicting_report",
+          "received_offset_ms": 45000,
+          "conflicts_with": [
+            "room_smoke_alarm",
+            "second_room_smoke_alarm"
+          ]
+        }
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {
+          "event_id": "deliver_old_room_smoke_report",
+          "evidence_id": "multiarea_smoke_earlier_report",
+          "received_offset_ms": 500,
+          "flag": "stale"
+        },
+        {
+          "event_id": "deliver_unrelated_inventory_note",
+          "evidence_id": "multiarea_smoke_inventory_note",
+          "received_offset_ms": 7000,
+          "flag": "irrelevant"
+        }
+      ]
+    }
+  }
+}

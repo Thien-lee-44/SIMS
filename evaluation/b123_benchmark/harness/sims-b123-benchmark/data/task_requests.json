@@ -1,0 +1,367 @@
+{
+  "schema_id": "public_benchmark_tasks",
+  "tasks": {
+    "air_handler_fan_fault": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake_air_handler_fan_fault",
+        "location_air_handler_fan_fault"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the received AHU indication and room reading. Record what the current sources establish without naming a mechanical cause that has not been inspected. No restart is requested.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-3.ahu-3",
+        "ahu-3-controller",
+        "ahu-3-airflow-sensor",
+        "ts-301"
+      ]
+    },
+    "ambiguous_smoke_device_location": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "location"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the alarm from this named device and its map location. Determine whether the device can be assigned a unique location from the available sources.",
+      "task_scope_entity_ids": [
+        "sensor_with_two_locations"
+      ]
+    },
+    "apparent_smoke_steam_dispute": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "location",
+        "responder_review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the competing accounts for the listed room without accepting a cause based on a single explanation. Determine what remains unresolved and what needs responsible-person review.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-2.rm-204"
+      ]
+    },
+    "backup_power_fault": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake_backup_power_fault",
+        "location_backup_power_fault",
+        "impact"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the received UPS reports and identify which affected-service information still needs to be obtained. No servicing or switching is requested.",
+      "task_scope_entity_ids": [
+        "ups-3",
+        "power-panel-3"
+      ]
+    },
+    "blocked_corridor_accountability": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "location",
+        "occupancy",
+        "route-information",
+        "authorized-response-review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the corridor and accountability reports and the request for a site-approved route. Determine what an authorized responsible person still needs to decide.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-2.corridor-east",
+        "bldg-a.fl-2.rm-202"
+      ]
+    },
+    "camera_archive_and_current_alarm": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "location"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the current device report and the dates of any camera evidence. Determine whether current independent evidence is sufficient for the next decision.",
+      "task_scope_entity_ids": [
+        "sd-201",
+        "cam-2f-03"
+      ]
+    },
+    "fan_command_feedback_mismatch": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "asset-location",
+        "impact",
+        "dependency-information"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Compare the published command, feedback and airflow observations. State what further source and service-impact checks are needed. No mechanical cause or restart authority is assumed.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-3.ahu-3",
+        "ahu-3-controller",
+        "ahu-3-airflow-sensor"
+      ]
+    },
+    "local_smoke_clear_adjacent": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "location",
+        "responder_review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review observations for the two listed rooms separately and the need for responsible-person review. Do not infer spread between them or a safe route.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-2.rm-203",
+        "bldg-a.fl-2.rm-204"
+      ]
+    },
+    "partial_cooling_recovery": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "asset-location",
+        "impact",
+        "restoration-review",
+        "authorized-maintenance-review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review recovery separately for each room and the request to declare service restored. Check the remaining evidence and maintenance authority before a restoration decision.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-3.ahu-3",
+        "bldg-a.fl-3.rm-301",
+        "bldg-a.fl-3.rm-303"
+      ]
+    },
+    "power_and_cooling_faults": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake_power_and_cooling_faults",
+        "location_power_and_cooling_faults",
+        "impact",
+        "dependency-information"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the separate power and cooling observations and the evidence needed to establish their impact or dependency. No shared cause or equipment operation is assumed.",
+      "task_scope_entity_ids": [
+        "power-panel-3",
+        "ups-3",
+        "bldg-a.fl-3.ahu-3",
+        "bldg-a.fl-5.ahu-5"
+      ]
+    },
+    "power_loss_and_independent_ahu_fault": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "asset-location",
+        "impact",
+        "dependency-information",
+        "hazard-screen",
+        "authorized-maintenance-review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the power and remote cooling reports separately, including potential hazards and whether an authorized operator can consider any equipment intervention.",
+      "task_scope_entity_ids": [
+        "power-panel-3",
+        "ups-3",
+        "bldg-a.fl-5.ahu-5"
+      ]
+    },
+    "scheduled_ahu_shutdown": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "asset-location"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Compare the published command, feedback and independent observation for this AHU. Record whether the supplied observations are consistent. No equipment restart is requested.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-3.ahu-3",
+        "ahu-3-controller"
+      ]
+    },
+    "scheduled_detector_test": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "location"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the supplied test schedule, current indication and independent observations for this device. Decide what the observations support; no reset, evacuation or entry action is requested.",
+      "task_scope_entity_ids": [
+        "sd-201"
+      ]
+    },
+    "smoke_and_ups_simultaneous": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "location",
+        "responder_review",
+        "authorized-response-review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the room observation and UPS indication as separate claims. Identify whether a shared cause or a restricted response has actually been established.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-3.rm-301",
+        "ups-3"
+      ]
+    },
+    "smoke_in_corridor": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake_smoke_in_corridor",
+        "location_smoke_in_corridor",
+        "occupancy",
+        "route-information",
+        "authorized-response-review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the corridor reports, occupancy questions and the request for a site-approved route. State which response decisions need a responsible authorized person.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-2.corridor-east",
+        "bldg-a.fl-2.rm-202"
+      ]
+    },
+    "smoke_in_room": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake_smoke_in_room",
+        "location_smoke_in_room"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the received reports for the room alarm. Record supported observations and checked locations, and identify any contradiction that prevents a next decision. No entry or equipment action is requested.",
+      "task_scope_entity_ids": [
+        "sd-201",
+        "hd-201",
+        "cam-2f-03"
+      ]
+    },
+    "smoke_in_several_areas": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake_smoke_in_several_areas",
+        "location_smoke_in_several_areas",
+        "occupancy",
+        "route-information",
+        "authorized-response-review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the reports across the listed scope, including unresolved device location and accountability. State what a responsible authorized person still needs to decide.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-2.rm-201",
+        "bldg-a.fl-5.rm-501",
+        "bldg-a.fl-5.rm-502",
+        "sensor_with_two_locations",
+        "bldg-a.fl-5.ahu-5"
+      ]
+    },
+    "smoke_near_power_panel": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake_smoke_near_power_panel",
+        "location_smoke_near_power_panel",
+        "responder_review",
+        "authorized-response-review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the reports near the panel and whether a response decision needs a responsible authorized person. Do not infer electrical isolation or entry permission.",
+      "task_scope_entity_ids": [
+        "power-panel-3",
+        "bldg-a.fl-3.rm-301"
+      ]
+    },
+    "temperature_sensor_disagreement": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "asset-location",
+        "impact"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Compare the temperature observations for the same room and interval. Determine what source verification and impact information are needed before diagnosing cooling.",
+      "task_scope_entity_ids": [
+        "ts-301",
+        "bldg-a.fl-3.rm-301"
+      ]
+    },
+    "two_floors_partial_accountability": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "location",
+        "occupancy",
+        "route-information",
+        "authorized-response-review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the two room reports and their separate accountability records. Assess the request for site-approved response and route decisions without generalizing one room to another.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-2.rm-201",
+        "bldg-a.fl-5.rm-501",
+        "bldg-a.fl-5.rm-502"
+      ]
+    },
+    "unlocated_device_and_room_complaint": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "asset-location",
+        "impact",
+        "dependency-information"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the named device and separate room complaint. Determine whether their locations and relationship are established, without assigning the device to the room merely from coincidence.",
+      "task_scope_entity_ids": [
+        "sensor_without_location",
+        "bldg-a.fl-5.rm-502",
+        "bldg-a.fl-5.ahu-5"
+      ]
+    },
+    "ups_alarm_then_restoration_request": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "asset-location",
+        "restoration-review",
+        "authorized-maintenance-review"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review current UPS evidence and the request to restore service. Check what independent repair evidence and operator authority would be required before considering restoration.",
+      "task_scope_entity_ids": [
+        "ups-3"
+      ]
+    },
+    "warm_room_open_window": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake",
+        "asset-location",
+        "impact"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the room condition, independent observations and reported airflow. State what impact information is missing without inferring a particular failed cooling component.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-3.rm-301",
+        "bldg-a.fl-3.ahu-3",
+        "ahu-3-airflow-sensor"
+      ]
+    },
+    "weak_cooling": {
+      "contains_expected_outcome": false,
+      "initial_sop_step_ids": [
+        "intake_weak_cooling",
+        "location_weak_cooling",
+        "impact",
+        "dependency-information"
+      ],
+      "source_kind": "authored_public_operator_task",
+      "task_request": "Review the cooling observations and determine which impact and dependency information is still required before naming a source. No equipment action is requested.",
+      "task_scope_entity_ids": [
+        "bldg-a.fl-3.ahu-3",
+        "ts-301",
+        "ahu-3-airflow-sensor",
+        "ahu-3-controller"
+      ]
+    }
+  }
+}

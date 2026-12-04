@@ -1,0 +1,126 @@
+{
+  "building_id": "test_building",
+  "design_revision": 2,
+  "units": {
+    "length": "m",
+    "temperature": "K",
+    "time": "s"
+  },
+  "axes": {
+    "horizontal_axes": [
+      "x",
+      "z"
+    ],
+    "vertical_axis": "y",
+    "origin_m": [0, 0, 0]
+  },
+  "outdoor_temperature_k": 303.15,
+  "floors": [
+    {
+      "entity_id": "office_floor",
+      "level": 1,
+      "elevation_m": 0,
+      "height_m": 3,
+      "outline_xz_m": [
+        [0, 0],
+        [8, 0],
+        [8, 6],
+        [0, 6]
+      ],
+      "slab_depth_m": 0.2
+    }
+  ],
+  "spaces": [
+    {
+      "entity_id": "meeting_room",
+      "kind": "room",
+      "floor_id": "office_floor",
+      "outline_xz_m": [
+        [0, 0],
+        [8, 0],
+        [8, 6],
+        [0, 6]
+      ],
+      "thermal": {
+        "volume_m3": 144,
+        "heat_capacity_j_per_k": 1500000,
+        "outside_heat_transfer_w_per_k": 120,
+        "initial_temperature_k": 297.15,
+        "internal_heat_w": 250
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "entity_id": "room_air_handler",
+      "kind": "air_handler",
+      "space_id": "meeting_room",
+      "position_xz_m": [1, 2],
+      "rated_airflow_kg_s": 0.5,
+      "supply_temperature_k": 289.15,
+      "fan": {
+        "entity_id": "supply_fan",
+        "lowest_health": 0,
+        "position_m": [-0.44, 0.26, 0],
+        "size_m": [0.58, 0.6, 0.68]
+      },
+      "cooling_coil": {
+        "entity_id": "cooling_coil",
+        "lowest_health": 0,
+        "position_m": [0.45, 0.25, 0],
+        "size_m": [0.52, 0.65, 0.75]
+      },
+      "placement": {
+        "size_m": [1.8, 1.32, 1],
+        "bottom_m": 0,
+        "heading_degrees": 0,
+        "mount": "floor"
+      }
+    },
+    {
+      "entity_id": "meeting_room_outlet",
+      "kind": "air_outlet",
+      "space_id": "meeting_room",
+      "position_xz_m": [4, 2],
+      "air_handler_id": "room_air_handler",
+      "served_room_id": "meeting_room",
+      "rated_airflow_kg_s": 0.5,
+      "placement": {
+        "size_m": [1, 0.35, 0.8],
+        "bottom_m": 2.65,
+        "heading_degrees": 0,
+        "mount": "ceiling"
+      }
+    }
+  ],
+  "sensors": [
+    {
+      "entity_id": "room_air_temperature",
+      "kind": "temperature_sensor",
+      "space_id": "meeting_room",
+      "position_xz_m": [7.96, 4],
+      "room_id": "meeting_room",
+      "bias_limit_k": 10,
+      "placement": {
+        "size_m": [0.18, 0.13, 0.08],
+        "bottom_m": 1.45,
+        "heading_degrees": 90,
+        "mount": "wall"
+      }
+    },
+    {
+      "entity_id": "outlet_airflow",
+      "kind": "airflow_sensor",
+      "space_id": "meeting_room",
+      "position_xz_m": [4, 2],
+      "outlet_id": "meeting_room_outlet",
+      "placement": {
+        "size_m": [0.26, 0.095, 0.2],
+        "bottom_m": 2.555,
+        "heading_degrees": 0,
+        "mount": "under_equipment",
+        "support_id": "meeting_room_outlet"
+      }
+    }
+  ]
+}

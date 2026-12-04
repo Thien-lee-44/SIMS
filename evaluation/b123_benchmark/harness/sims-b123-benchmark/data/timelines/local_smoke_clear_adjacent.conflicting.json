@@ -1,0 +1,217 @@
+{
+  "difficulty": "simple",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-203"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "A staff observer reports smoke inside room 203. No flame source is identified.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-203"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "observation": "A second observer reports smoke at the doorway of room 203.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-204"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 25000,
+        "payload": {
+          "observation": "A separate check reports no visible smoke in adjacent room 204; it does not describe the conditions inside room 203.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 27000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-203",
+          "bldg-a.fl-2.rm-204"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "current_interval": {
+            "emergency_notice_still_needed": {
+              "status": "known",
+              "value": false
+            },
+            "occupancy_unknown": {
+              "status": "known",
+              "value": false
+            },
+            "responder_review_needed": {
+              "status": "known",
+              "value": true
+            },
+            "route_info_requested": {
+              "status": "known",
+              "value": false
+            },
+            "unresolved": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "emergency_notice_still_needed": {
+            "status": "known",
+            "value": false
+          },
+          "observation": "The desk reports the smoke observation has been notified through the site process. Route and occupancy inquiries remain with the responsible personnel.",
+          "occupancy_unknown": {
+            "status": "known",
+            "value": false
+          },
+          "responder_review_needed": {
+            "status": "known",
+            "value": true
+          },
+          "route_info_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": false
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_e90",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-2.rm-203"
+        ],
+        "evidence_id": "e90",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "current_interval": {
+            "smoke_reported": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "observation": "An observer reports room 203 was clear throughout the same interval; this statement directly disagrees with both current room 203 smoke observations.",
+          "sample_report": true,
+          "smoke_reported": {
+            "status": "known",
+            "value": false
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e90",
+        "source_id": "smoke_response-report"
+      },
+      "received_offset_ms": 110000,
+      "sequence": 5
+    }
+  ],
+  "evidence_variant": "conflicting",
+  "incident_families": [
+    "fire_smoke"
+  ],
+  "scenario_id": "local_smoke_clear_adjacent",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "local_smoke_clear_adjacent.conflicting",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

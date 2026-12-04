@@ -1,0 +1,221 @@
+{
+  "difficulty": "simple",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": -60000,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": false
+          },
+          "observation": "The published schedule commands AHU-3 off for the current maintenance interval.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e93",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e93",
+        "modality": "field_report",
+        "observed_offset_ms": -60000,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": false
+          },
+          "observation": "The published schedule commands AHU-3 off for the current maintenance interval.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 3000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3",
+          "ahu-3-controller"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "observation": "AHU-3 feedback is stopped, matching the already published off command.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": false
+            },
+            "independent_shutdown_observation": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": false
+          },
+          "observation": "The independent site observer reports this scheduled shutdown is expected; no mechanical fault has been observed.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "current_interval": {
+            "dependency_review_requested": {
+              "status": "known",
+              "value": false
+            },
+            "hazard_reported": {
+              "status": "known",
+              "value": false
+            },
+            "impact_unknown": {
+              "status": "known",
+              "value": false
+            },
+            "restoration_requested": {
+              "status": "known",
+              "value": false
+            },
+            "unresolved": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "dependency_review_requested": {
+            "status": "known",
+            "value": false
+          },
+          "hazard_reported": {
+            "status": "known",
+            "value": false
+          },
+          "impact_unknown": {
+            "status": "known",
+            "value": false
+          },
+          "observation": "The desk reports the observed state matches the published command and has no outstanding fault report.",
+          "restoration_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": false
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 5
+    }
+  ],
+  "evidence_variant": "duplicate",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "scenario_id": "scheduled_ahu_shutdown",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "scheduled_ahu_shutdown.duplicate",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

@@ -1,19 +1,22 @@
-"""Closed, content-free rejection and diagnostic locations (ADR 0015)."""
+"""Report trace errors using approved codes and field paths."""
 
 from collections.abc import Iterable
-from typing import Literal
+from typing import Final, Literal
 
 from pydantic import ValidationError
 
-from incident_platform.contracts.envelope import SCHEMA_VERSION_PATTERN, EnvelopeErrorCode
-from incident_platform.contracts.errors import ArtifactRejectedError, violations_from_pydantic
+from incident_platform.contracts.envelope import EnvelopeErrorCode
+from incident_platform.contracts.errors import (
+    INVALID_TIMESTAMP,
+    ArtifactRejectedError,
+    violations_from_pydantic,
+)
 from incident_platform.contracts.strict_json import MAX_SAFE_INTEGER, STRICT_JSON_ERROR_CODES
 
 # Registered literal fields only; never extend this registry from submitted keys.
 REGISTERED_FIELD_TOKENS = frozenset(
     [
         "schema_id",
-        "schema_version",
         "run_id",
         "trace_id",
         "incident_id",
@@ -24,10 +27,10 @@ REGISTERED_FIELD_TOKENS = frozenset(
         "value",
         "reason",
         "hash_algorithm",
-        "canonicalization_id",
-        "projection_id",
+        "json_format",
+        "hash_fields",
         "retry_of_run_id",
-        "capture_status",
+        "trace_status",
         "limits",
         "events",
         "event_id",
@@ -59,7 +62,7 @@ REGISTERED_FIELD_TOKENS = frozenset(
         "source_links",
         "duration_ms",
         "result",
-        "diagnostics",
+        "issues",
         "location",
         "name",
         "exception_kind",
@@ -74,9 +77,10 @@ REGISTERED_FIELD_TOKENS = frozenset(
         "revision_status",
         "prompt",
         "prompt_id",
-        "prompt_version",
-        "settings_version",
+        "instruction_set",
+        "settings_id",
         "allowed_tools",
+        "source_kind",
         "version",
         "input_contract",
         "output_contract",
@@ -90,15 +94,14 @@ REGISTERED_FIELD_TOKENS = frozenset(
         "permission_policy_version",
         "delta",
         "delta_id",
-        "transition_rules_version",
+        "change_rule",
         "validator_id",
-        "validator_version",
+        "validator_settings_hash",
         "verifier_id",
         "verifier_version",
         "candidate",
         "decision_id",
         "policy_id",
-        "policy_version",
         "result_input",
         "inference",
         "request_observation",
@@ -129,7 +132,7 @@ REGISTERED_FIELD_TOKENS = frozenset(
         "reason_codes",
         "related_action_ids",
         "disposition",
-        "terminal_status",
+        "decision_status",
         "acceptance_action_id",
         "validation_action_id",
         "verification_action_id",
@@ -137,14 +140,14 @@ REGISTERED_FIELD_TOKENS = frozenset(
         "max_events",
         "max_total_bytes",
         "max_event_bytes",
-        "max_diagnostics_per_action",
+        "max_issues_per_action",
         "max_source_links_per_action",
         "max_parent_depth",
         "artifact_hash",
         "sop_id",
-        "sop_data_version",
-        "dt_snapshot_id",
-        "dt_snapshot_version",
+        "step_set",
+        "map_id",
+        "map_revision",
         "context_id",
         "evidence_id",
         "state_version_before",
@@ -166,23 +169,54 @@ REGISTERED_FIELD_TOKENS = frozenset(
         "finish_reason",
     ]
 )
+ACTION_CANCELLED_CODE: Final = "CANCELLED"
+ACTION_TIMEOUT_CODE: Final = "TIMEOUT"
+
+
+TRACE_SCHEMA_UNKNOWN: Final = "UNKNOWN_SCHEMA_ID"
+ACTION_VALIDATION_FAILED: Final = "VALIDATION_FAILED"
+
+
+TRACE_SCOPE_MISMATCH: Final = "TRACE_SCOPE_MISMATCH"
+TRACE_SEQUENCE_INVALID: Final = "TRACE_SEQUENCE_INVALID"
+TRACE_DUPLICATE_EVENT: Final = "TRACE_DUPLICATE_EVENT"
+TRACE_ACTION_LIFECYCLE_INVALID: Final = "TRACE_ACTION_LIFECYCLE_INVALID"
+TRACE_PARENT_INVALID: Final = "TRACE_PARENT_INVALID"
+TRACE_RETRY_INVALID: Final = "TRACE_RETRY_INVALID"
+TRACE_CONTEXT_CHANGED: Final = "TRACE_CONTEXT_CHANGED"
+TRACE_SOURCE_LINK_INVALID: Final = "TRACE_SOURCE_LINK_INVALID"
+TRACE_RESULT_MISMATCH: Final = "TRACE_RESULT_MISMATCH"
+TRACE_CLOCK_INVALID: Final = "TRACE_CLOCK_INVALID"
+TRACE_LIMIT_EXCEEDED: Final = "TRACE_LIMIT_EXCEEDED"
+TRACE_UNFINISHED_ACTION: Final = "TRACE_UNFINISHED_ACTION"
+TRACE_CALL_MISMATCH: Final = "TRACE_CALL_MISMATCH"
+OPERATION_ERROR: Final = "OPERATION_ERROR"
+POLICY_REJECTED: Final = "POLICY_REJECTED"
+INVALID_RESULT: Final = "INVALID_RESULT"
+STATE_TRANSITION_REJECTED: Final = "STATE_TRANSITION_REJECTED"
+UNREGISTERED_OPERATION: Final = "UNREGISTERED_OPERATION"
+DISALLOWED_OPERATION: Final = "DISALLOWED_OPERATION"
+INVALID_ARGUMENTS: Final = "INVALID_ARGUMENTS"
+PERMISSION_DENIED: Final = "PERMISSION_DENIED"
+
+
 TRACE_ERROR_CODES = (
     frozenset(
         [
-            "TRACE_SCOPE_MISMATCH",
-            "TRACE_SEQUENCE_INVALID",
-            "TRACE_DUPLICATE_EVENT",
-            "TRACE_ACTION_LIFECYCLE_INVALID",
-            "TRACE_PARENT_INVALID",
-            "TRACE_RETRY_INVALID",
-            "TRACE_CONTEXT_CHANGED",
-            "TRACE_SOURCE_LINK_INVALID",
-            "TRACE_RESULT_MISMATCH",
+            TRACE_SCOPE_MISMATCH,
+            TRACE_SEQUENCE_INVALID,
+            TRACE_DUPLICATE_EVENT,
+            TRACE_ACTION_LIFECYCLE_INVALID,
+            TRACE_PARENT_INVALID,
+            TRACE_RETRY_INVALID,
+            TRACE_CONTEXT_CHANGED,
+            TRACE_SOURCE_LINK_INVALID,
+            TRACE_RESULT_MISMATCH,
             "TRACE_INPUT_UNRESOLVED",
-            "TRACE_CLOCK_INVALID",
-            "TRACE_LIMIT_EXCEEDED",
-            "TRACE_UNFINISHED_ACTION",
-            "TRACE_RECONCILIATION_MISMATCH",
+            TRACE_CLOCK_INVALID,
+            TRACE_LIMIT_EXCEEDED,
+            TRACE_UNFINISHED_ACTION,
+            TRACE_CALL_MISMATCH,
         ]
     )
     | STRICT_JSON_ERROR_CODES
@@ -208,10 +242,10 @@ def normalize_location(location: Iterable[object]) -> tuple[LocationPart, ...]:
 
 
 class TraceValidationError(ArtifactRejectedError):
-    """One safe rejection; original input, keys, messages and values are not retained."""
+    """One safe rejection; original input, keys, messages and values are not saved."""
 
     def __init__(self, code: str, location: Iterable[object] = ()) -> None:
-        self.code = code if code in TRACE_ERROR_CODES else "TRACE_RESULT_MISMATCH"
+        self.code = code if code in TRACE_ERROR_CODES else TRACE_RESULT_MISMATCH
         self.location = normalize_location(location)
         super().__init__(self.code)
 
@@ -233,16 +267,8 @@ def pydantic_rejection(error: ValidationError) -> TraceValidationError:
     code = violation.code
     if code in TRACE_ERROR_CODES:
         return TraceValidationError(code, violation.loc)
-    if code == "INVALID_TIMESTAMP":
-        code = "TRACE_CLOCK_INVALID"
+    if code == INVALID_TIMESTAMP:
+        code = TRACE_CLOCK_INVALID
     elif violation.loc and violation.loc[-1] == "schema_id":
-        code = "UNKNOWN_SCHEMA_ID"
-    elif violation.loc and violation.loc[-1] == "schema_version":
-        received = error.errors(include_url=False)[0].get("input")
-        if code == "missing":
-            code = "MISSING_SCHEMA_VERSION"
-        elif not isinstance(received, str) or SCHEMA_VERSION_PATTERN.fullmatch(received) is None:
-            code = "INVALID_SCHEMA_VERSION"
-        else:
-            code = "UNSUPPORTED_SCHEMA_VERSION"
+        code = TRACE_SCHEMA_UNKNOWN
     return TraceValidationError(code, violation.loc)

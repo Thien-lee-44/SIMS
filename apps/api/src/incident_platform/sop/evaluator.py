@@ -1,9 +1,6 @@
-"""Source-backed SOP evaluation and explicit imported-result recomputation.
+"""Check which SOP steps apply using evidence and Digital Twin sources.
 
-No State mutation, source-authentication token, operator adapter or actuation
-is supplied here. DT sources require an explicitly installed context service.
-Application-owned ports establish retained-source provenance.
-"""
+The result keeps its source links. The state engine decides whether to save a change."""
 
 from collections import defaultdict
 from collections.abc import Mapping
@@ -13,21 +10,50 @@ from typing import Literal
 from pydantic import ValidationError
 
 from incident_platform.contracts.envelope import EnvelopeError
-from incident_platform.contracts.errors import violations_from_pydantic
-from incident_platform.contracts.source_snapshot import SourceSnapshotError, source_snapshot
+from incident_platform.contracts.errors import (
+    INPUT_IDENTITY_MISMATCH,
+    INVALID_JSON_VALUE,
+    violations_from_pydantic,
+)
+from incident_platform.contracts.procedure_applicability import (
+    SOP_APPLICABILITY_UNKNOWN,
+    SOP_APPLIES,
+    SOP_DOES_NOT_APPLY,
+)
+from incident_platform.contracts.procedure_check_codes import (
+    CONDITION_RESULT,
+    EVALUATION_RESULT_MISMATCH,
+    EVALUATION_SCOPE_MISMATCH,
+    INVALID_REQUIREMENT_REFERENCE,
+    MANDATORY_UNKNOWN,
+    PREDICATE_UNKNOWN,
+    SOP_CHECK_APPLICABLE,
+    SOP_NOT_PERMITTED,
+    SOURCE_POLICY_UNAVAILABLE,
+    UNTRUSTED_SOURCE_CONTEXT,
+)
+from incident_platform.contracts.reply_check_codes import INVALID_SOP_REFERENCE, STEP_NOT_PERMITTED
+from incident_platform.contracts.source_copy import SourceCopyError, copy_source_values
 from incident_platform.contracts.strict_json import find_json_value_problem
 from incident_platform.digital_twin.context_service import ContextService
 from incident_platform.evidence.loader import load_evidence_json
 from incident_platform.evidence.model import AnyEvidenceRecord
-from incident_platform.sop.canonical import hash_sop_definition
+from incident_platform.sop.definition_hash import hash_sop_definition
+from incident_platform.sop.definition_io import load_sop_definition_json
+from incident_platform.sop.definition_model import (
+    RequirementRef,
+    SopDefinition,
+    SopRequirement,
+    SopStep,
+)
 from incident_platform.sop.dt_facts import DtFactIndex
 from incident_platform.sop.evaluation import (
     SopEvaluationValidationError,
-    canonical_sop_evaluation_bytes,
     hash_sop_evaluation,
     parse_sop_evaluation,
+    sop_evaluation_json_bytes,
 )
-from incident_platform.sop.evaluation_invariants import all_truth
+from incident_platform.sop.evaluation_checks import all_truth
 from incident_platform.sop.evaluation_model import (
     AuthorityResult,
     MissingProposal,
@@ -37,6 +63,10 @@ from incident_platform.sop.evaluation_model import (
     TransitionResult,
 )
 from incident_platform.sop.evaluation_sources import (
+    SOP_TRUTH_FALSE,
+    SOP_TRUTH_TRUE,
+    SOP_TRUTH_UNKNOWN,
+    SOURCE_FACT_UNKNOWN,
     EvaluationInput,
     ExistingItemBinding,
     FactBinding,
@@ -46,11 +76,9 @@ from incident_platform.sop.evaluation_sources import (
     UnknownFactBinding,
 )
 from incident_platform.sop.evidence_facts import resolve_evidence_fact
-from incident_platform.sop.item_linkage import check_item_bindings
-from incident_platform.sop.loader import load_sop_definition_json
-from incident_platform.sop.model import RequirementRef, SopDefinition, SopRequirement, SopStep
+from incident_platform.sop.item_links import check_item_bindings
 from incident_platform.sop.predicates import predicate_results
-from incident_platform.sop.source_context import SopSourceReader, read_source, reject
+from incident_platform.sop.source_interfaces import SopSourceReader, read_source, reject
 from incident_platform.state.binding import verify_state_binding
 from incident_platform.state.loader import IncidentStateValidationError, parse_incident_state
 from incident_platform.state.model import IncidentState, SopStepReference
@@ -60,31 +88,30 @@ def evaluate_sop(
     evaluation_id: str,
     input: EvaluationInput,
     *,
-    retained_state: object,
+    saved_state: object,
     source_reader: SopSourceReader,
     context_service: ContextService | None = None,
 ) -> SopEvaluation:
-    """Recompute facts, declarations, full ASTs and links from application sources.
+    """Check the procedure steps against the state and sources selected by the app.
 
-    A returned artifact records this calculation; its type/hash is never an
-    authorization capability. Future consumption gates must recompute with the
-    independently selected application sources and policy again.
+    A saved result describes the check. Before using it again, check the result
+    against the original sources and the installed rules.
     """
-    inp, state = _validated_input(input, retained_state)
-    if (inp.resolver_id, inp.resolver_rules_version) != (
+    inp, state = _validated_input(input, saved_state)
+    if (inp.resolver_id, inp.source_rules) != (
         source_reader.resolver_id,
-        source_reader.resolver_rules_version,
+        source_reader.source_rules,
     ):
         reject(
-            "UNTRUSTED_SOURCE_CONTEXT",
+            UNTRUSTED_SOURCE_CONTEXT,
             ("input",),
             "resolver identity differs from the application source adapter",
         )
-    if inp.operator_sources or (context_service is None and (inp.dt_snapshots or inp.dt_contexts)):
+    if inp.operator_sources or (context_service is None and (inp.map_refs or inp.dt_contexts)):
         reject(
-            "UNTRUSTED_SOURCE_CONTEXT",
+            UNTRUSTED_SOURCE_CONTEXT,
             ("input",),
-            "this evidence-only evaluator has no verified DT/operator source adapter",
+            "This check reads evidence. Use the source checks for Digital Twin data or operator decisions.",
         )
     requirements, steps = _declarations(inp, source_reader)
     records = _evidence(inp, state, source_reader)
@@ -92,11 +119,11 @@ def evaluate_sop(
     history = source_reader.history_for(inp.state)
     if history is None:
         reject(
-            "UNTRUSTED_SOURCE_CONTEXT",
+            UNTRUSTED_SOURCE_CONTEXT,
             ("history",),
-            "a complete application-owned history view is required",
+            "The app must supply the complete incident history.",
         )
-    retained_current_hash = check_item_bindings(inp, state, requirements, history, evaluation_id)
+    saved_evaluation_hash = check_item_bindings(inp, state, requirements, history, evaluation_id)
     results = []
     for ref, declaration in requirements.items():
         binding: FactBinding
@@ -106,8 +133,8 @@ def evaluate_sop(
             binding = dt_facts.resolve(declaration)
         else:
             binding = UnknownFactBinding(
-                status="unknown",
-                reason_code="SOURCE_POLICY_UNAVAILABLE",
+                status=SOURCE_FACT_UNKNOWN,
+                reason_code=SOURCE_POLICY_UNAVAILABLE,
                 source_refs=(),
                 conflict_refs=(),
                 reason="No approved adapter independently verifies this context or authority source.",
@@ -118,12 +145,12 @@ def evaluate_sop(
         defaultdict(dict)
     )
     for ref, binding in bindings.items():
-        by_step[(ref.sop_id, ref.sop_data_version, ref.step_id)][ref.requirement_id] = (
+        by_step[(ref.sop_id, ref.step_set, ref.step_id)][ref.requirement_id] = (
             ref,
             binding,
         )
     step_results = tuple(
-        _step(ref, step, requirements, by_step[(ref.sop_id, ref.sop_data_version, ref.step_id)])
+        _step(ref, step, requirements, by_step[(ref.sop_id, ref.step_set, ref.step_id)])
         for ref, step in steps
     )
     links = tuple(
@@ -147,9 +174,7 @@ def evaluate_sop(
     try:
         result = SopEvaluation(
             schema_id="sop_evaluation",
-            schema_version="1.0.0",
             evaluation_id=evaluation_id,
-            evaluator_rules_version="sop-applicability-r1",
             input=inp,
             requirement_results=tuple(results),
             step_results=step_results,
@@ -158,11 +183,11 @@ def evaluate_sop(
         )
     except ValidationError as exc:
         raise SopEvaluationValidationError(tuple(violations_from_pydantic(exc))) from exc
-    if retained_current_hash is not None and retained_current_hash != hash_sop_evaluation(result):
+    if saved_evaluation_hash is not None and saved_evaluation_hash != hash_sop_evaluation(result):
         reject(
-            "INPUT_IDENTITY_MISMATCH",
+            INPUT_IDENTITY_MISMATCH,
             ("history",),
-            "current evaluation identity already has different retained content",
+            "current evaluation identity already has different saved content",
         )
     return result
 
@@ -170,50 +195,50 @@ def evaluate_sop(
 def recompute_sop_evaluation(
     candidate: object,
     *,
-    retained_state: object,
+    saved_state: object,
     source_reader: SopSourceReader,
     context_service: ContextService | None = None,
 ) -> SopEvaluation:
-    """Compare the complete imported artifact with independently recomputed output."""
+    """Run the procedure check again and compare it with the saved result."""
     parsed = parse_sop_evaluation(candidate)
     expected = evaluate_sop(
         parsed.evaluation_id,
         parsed.input,
-        retained_state=retained_state,
+        saved_state=saved_state,
         source_reader=source_reader,
         context_service=context_service,
     )
-    if canonical_sop_evaluation_bytes(parsed) != canonical_sop_evaluation_bytes(expected):
+    if sop_evaluation_json_bytes(parsed) != sop_evaluation_json_bytes(expected):
         reject(
-            "EVALUATION_RESULT_MISMATCH",
+            EVALUATION_RESULT_MISMATCH,
             (),
-            "imported evaluation differs from retained-source recomputation",
+            "imported evaluation differs from saved-source recomputation",
         )
     return expected
 
 
-def _source_snapshot(value: object, loc: tuple[str, ...]) -> object:
+def _copy_source_values(value: object, loc: tuple[str, ...]) -> object:
     try:
-        return source_snapshot(value)
+        return copy_source_values(value)
     except AttributeError:
         # Incomplete unchecked model internals must not leak an extraction error;
         # keep this catch outside all application source-provider calls.
-        reject("INVALID_JSON_VALUE", loc, "source model metadata is incomplete or unreadable")
+        reject(INVALID_JSON_VALUE, loc, "source model metadata is incomplete or unreadable")
 
 
 def _validated_input(
-    input: EvaluationInput, retained_state: object
+    input: EvaluationInput, saved_state: object
 ) -> tuple[EvaluationInput, IncidentState]:
     try:
-        document = _source_snapshot(input, ("input",))
+        document = _copy_source_values(input, ("input",))
         problem = find_json_value_problem(document)
         if problem is not None:
-            reject("INVALID_JSON_VALUE", ("input",), problem)
+            reject(INVALID_JSON_VALUE, ("input",), problem)
         inp = EvaluationInput.model_validate(document)
-        state = parse_incident_state(_source_snapshot(retained_state, ("input", "state")))
+        state = parse_incident_state(_copy_source_values(saved_state, ("input", "state")))
         verify_state_binding(inp.state, state)
         return inp, state
-    except SourceSnapshotError as exc:
+    except SourceCopyError as exc:
         raise SopEvaluationValidationError(exc.violations) from exc
     except ValidationError as exc:
         raise SopEvaluationValidationError(tuple(violations_from_pydantic(exc))) from exc
@@ -223,7 +248,7 @@ def _validated_input(
         reject(
             exc.code.value,
             ("input", "state"),
-            "State binding/retained State has an invalid exact envelope",
+            "State binding/saved State has an invalid exact envelope",
         )
 
 
@@ -231,27 +256,27 @@ def _declarations(
     inp: EvaluationInput, reader: SopSourceReader
 ) -> tuple[dict[RequirementRef, SopRequirement], list[tuple[SopStepReference, SopStep]]]:
     step_keys = {
-        (t.step_ref.sop_id, t.step_ref.sop_data_version, t.step_ref.step_id)
+        (t.step_ref.sop_id, t.step_ref.step_set, t.step_ref.step_id)
         for t in inp.targets
         if isinstance(t, StepTarget)
     }
     requirement_targets = [
         t.requirement_ref for t in inp.targets if isinstance(t, RequirementTarget)
     ]
-    if any((r.sop_id, r.sop_data_version, r.step_id) in step_keys for r in requirement_targets):
+    if any((r.sop_id, r.step_set, r.step_id) in step_keys for r in requirement_targets):
         reject(
-            "EVALUATION_SCOPE_MISMATCH",
+            EVALUATION_SCOPE_MISMATCH,
             ("input", "targets"),
             "step and requirement targets overlap",
         )
     pairs = {key[:2] for key in step_keys} | {
-        (r.sop_id, r.sop_data_version) for r in requirement_targets
+        (r.sop_id, r.step_set) for r in requirement_targets
     }
-    if {(r.sop_id, r.sop_data_version) for r in inp.sop_sources} != pairs or len(
+    if {(r.sop_id, r.step_set) for r in inp.sop_sources} != pairs or len(
         inp.sop_sources
     ) != len(pairs):
         reject(
-            "EVALUATION_SCOPE_MISMATCH",
+            EVALUATION_SCOPE_MISMATCH,
             ("input", "sop_sources"),
             "SOP sources must match distinct targeted versions exactly",
         )
@@ -260,18 +285,18 @@ def _declarations(
         definition = read_source(
             reader.sop_json(reference), load_sop_definition_json, ("sop_sources", index)
         )
-        if (definition.sop_id, definition.sop_data_version) != (
+        if (definition.sop_id, definition.step_set) != (
             reference.sop_id,
-            reference.sop_data_version,
+            reference.step_set,
         ) or asdict(hash_sop_definition(definition)) != reference.artifact_hash.model_dump():
             reject(
-                "INPUT_IDENTITY_MISMATCH",
+                INPUT_IDENTITY_MISMATCH,
                 ("input", "sop_sources", index),
-                "SOP identity/hash differs from retained source",
+                "SOP identity/hash differs from saved source",
             )
-        definitions[(definition.sop_id, definition.sop_data_version)] = definition
+        definitions[(definition.sop_id, definition.step_set)] = definition
     step_index = {
-        (d.sop_id, d.sop_data_version, step.step_id): step
+        (d.sop_id, d.step_set, step.step_id): step
         for d in definitions.values()
         for step in d.steps
     }
@@ -279,12 +304,12 @@ def _declarations(
     selected_steps = []
     for target in inp.targets:
         ref = target.step_ref if isinstance(target, StepTarget) else target.requirement_ref
-        step = step_index.get((ref.sop_id, ref.sop_data_version, ref.step_id))
+        step = step_index.get((ref.sop_id, ref.step_set, ref.step_id))
         if step is None:
             reject(
-                "INVALID_SOP_REFERENCE",
+                INVALID_SOP_REFERENCE,
                 ("input", "targets"),
-                "target step does not exist in retained SOP version",
+                "The saved step set has no step with this ID.",
             )
         selected = step.requirements
         if isinstance(target, RequirementTarget):
@@ -293,9 +318,9 @@ def _declarations(
             )
             if not selected:
                 reject(
-                    "INVALID_REQUIREMENT_REFERENCE",
+                    INVALID_REQUIREMENT_REFERENCE,
                     ("input", "targets"),
-                    "target requirement does not exist in retained step",
+                    "target requirement does not exist in saved step",
                 )
         else:
             selected_steps.append((target.step_ref, step))
@@ -303,7 +328,7 @@ def _declarations(
             requirement_ref = RequirementRef(
                 kind="sop_requirement",
                 sop_id=ref.sop_id,
-                sop_data_version=ref.sop_data_version,
+                step_set=ref.step_set,
                 step_id=ref.step_id,
                 requirement_id=declaration.requirement_id,
             )
@@ -318,9 +343,9 @@ def _evidence(
     supplied = {(r.run_id, r.evidence_id) for r in inp.evidence_sources}
     if supplied != expected or len(supplied) != len(inp.evidence_sources):
         reject(
-            "EVALUATION_SCOPE_MISMATCH",
+            EVALUATION_SCOPE_MISMATCH,
             ("input", "evidence_sources"),
-            "catalogue must enumerate the complete retained State evidence scope exactly",
+            "catalogue must enumerate the complete saved State evidence scope exactly",
         )
     grouped: dict[str, list[AnyEvidenceRecord]] = defaultdict(list)
     for index, reference in enumerate(inp.evidence_sources):
@@ -329,12 +354,12 @@ def _evidence(
         )
         if (
             record.evidence_id != reference.evidence_id
-            or record.schema_version != reference.schema_version
+            or record.schema_id != reference.schema_id
         ):
             reject(
-                "INPUT_IDENTITY_MISMATCH",
+                INPUT_IDENTITY_MISMATCH,
                 ("input", "evidence_sources", index),
-                "canonical evidence identity/version differs from its catalogue",
+                "The saved evidence ID or kind differs from the requested record.",
             )
         grouped[record.source_id].append(record)
     return {source: tuple(records) for source, records in grouped.items()}
@@ -344,52 +369,52 @@ def _step(
     ref: SopStepReference,
     step: SopStep,
     declarations: Mapping[RequirementRef, SopRequirement],
-    local: Mapping[str, tuple[RequirementRef, FactBinding]],
+    step_facts: Mapping[str, tuple[RequirementRef, FactBinding]],
 ) -> StepResult:
-    nodes = predicate_results(step.applicability, local)
+    nodes = predicate_results(step.applicability, step_facts)
     guard = tuple(
         r
-        for r, binding in local.values()
+        for r, binding in step_facts.values()
         if declarations[r].mandatory and binding.status != "known"
     )
     authorities = tuple(
-        AuthorityResult(requirement_ref=r, result="unknown")
-        for r, _ in local.values()
+        AuthorityResult(requirement_ref=r, result=SOP_TRUTH_UNKNOWN)
+        for r, _ in step_facts.values()
         if declarations[r].kind == "authority"
     )
     combined = all_truth([nodes[0].result, *(a.result for a in authorities)])
-    truth: Truth = "unknown" if guard else combined
+    truth: Truth = SOP_TRUTH_UNKNOWN if guard else combined
     reason: Literal["MANDATORY_UNKNOWN", "APPLICABLE", "NOT_PERMITTED", "PREDICATE_UNKNOWN"] = (
-        "MANDATORY_UNKNOWN"
+        MANDATORY_UNKNOWN
         if guard
-        else "APPLICABLE"
-        if truth == "true"
-        else "NOT_PERMITTED"
-        if truth == "false"
-        else "PREDICATE_UNKNOWN"
+        else SOP_CHECK_APPLICABLE
+        if truth == SOP_TRUTH_TRUE
+        else SOP_NOT_PERMITTED
+        if truth == SOP_TRUTH_FALSE
+        else PREDICATE_UNKNOWN
     )
     applicability: Literal["applicable", "not_applicable", "unknown"] = (
-        "applicable" if truth == "true" else "not_applicable" if truth == "false" else "unknown"
+        SOP_APPLIES if truth == SOP_TRUTH_TRUE else SOP_DOES_NOT_APPLY if truth == SOP_TRUTH_FALSE else SOP_APPLICABILITY_UNKNOWN
     )
     transitions = []
     for transition in step.transitions:
-        diagnostics = predicate_results(transition.condition, local)
+        checks = predicate_results(transition.condition, step_facts)
         result: Truth = (
-            "unknown"
+            SOP_TRUTH_UNKNOWN
             if guard
-            else all_truth([truth, diagnostics[0].result, *(a.result for a in authorities)])
+            else all_truth([truth, checks[0].result, *(a.result for a in authorities)])
         )
         transitions.append(
             TransitionResult(
                 transition_id=transition.transition_id,
-                predicate_results=diagnostics,
-                predicate_result=diagnostics[0].result,
+                predicate_results=checks,
+                predicate_result=checks[0].result,
                 result=result,
-                reason_code="MANDATORY_UNKNOWN"
+                reason_code=MANDATORY_UNKNOWN
                 if guard
-                else "STEP_NOT_PERMITTED"
-                if truth == "false"
-                else "CONDITION_RESULT",
+                else STEP_NOT_PERMITTED
+                if truth == SOP_TRUTH_FALSE
+                else CONDITION_RESULT,
                 reason="The mandatory guard and current step permission constrain this transition.",
             )
         )

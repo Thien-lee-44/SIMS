@@ -1,10 +1,8 @@
-"""Immutable request/result models of the provider-neutral inference port (ADR 0004 §1).
+"""Define the requests, replies and usage shared by model adapters."""
 
-They are in-process values: a call's metadata reaches persisted RunRecord/trace
-artifacts through WP9, which owns their envelope and serialization.
-"""
-
-from typing import Annotated, Literal, Self
+import json
+from enum import StrEnum
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import (
     AfterValidator,
@@ -22,7 +20,12 @@ from pydantic import (
 )
 from pydantic_core import PydanticCustomError
 
-from incident_platform.contracts.errors import ContractViolation, raise_violations
+from incident_platform.contracts.errors import (
+    BLANK_TEXT,
+    INVALID_UNICODE,
+    ContractViolation,
+    raise_violations,
+)
 from incident_platform.contracts.fields import StableId, reject_duplicates
 from incident_platform.contracts.strict_json import MAX_SAFE_INTEGER, find_json_value_problem
 from incident_platform.contracts.timestamps import UtcTimestamp
@@ -30,15 +33,15 @@ from incident_platform.contracts.timestamps import UtcTimestamp
 
 def _require_unicode_scalars(value: str) -> str:
     # Text crosses into provider SDKs, traces and exports; a lone surrogate has no
-    # UTF-8 encoding and would fail there instead of at this boundary (PLAN-04 §4.1).
+    # UTF-8 encoding and would fail later when writing the request.
     if find_json_value_problem(value) is not None:
-        raise PydanticCustomError("INVALID_UNICODE", "text must contain only Unicode scalar values")
+        raise PydanticCustomError(INVALID_UNICODE, "text must contain only Unicode scalar values")
     return value
 
 
 def _require_non_blank(value: str) -> str:
     if not value.strip():
-        raise PydanticCustomError("BLANK_TEXT", "text must not be empty or whitespace-only")
+        raise PydanticCustomError(BLANK_TEXT, "text must not be empty or whitespace-only")
     return value
 
 
@@ -69,12 +72,12 @@ _SETTING_VALUE_TYPES: dict[SettingName, TypeAdapter[SettingValue]] = {
 }
 
 
-class _FrozenModel(BaseModel):
+class _ReadOnlyModel(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
 
 
-class ModelIdentity(_FrozenModel):
-    """Provider and model as requested or as the provider resolved them (contract §5.2)."""
+class ModelIdentity(_ReadOnlyModel):
+    """Provider and model as requested or as the provider resolved them."""
 
     provider: StableId
     model_id: ModelName
@@ -97,10 +100,10 @@ class ModelIdentity(_FrozenModel):
         return self
 
 
-class GenerationSettings(_FrozenModel):
-    """Versioned requested settings; None means not requested, not "unsupported"."""
+class GenerationSettings(_ReadOnlyModel):
+    """The settings ID names the chosen request. A null value was not requested."""
 
-    settings_version: StableId
+    settings_id: StableId
     temperature: Temperature | None
     top_p: TopP | None
     max_output_tokens: PositiveInt | None
@@ -111,7 +114,10 @@ class GenerationSettings(_FrozenModel):
         return value
 
 
-class EffectiveSetting(_FrozenModel):
+SETTING_UNSUPPORTED: Final = "unsupported"
+
+
+class EffectiveSetting(_ReadOnlyModel):
     """What the provider actually applied for one setting (issue #76 AC2)."""
 
     name: SettingName
@@ -119,7 +125,7 @@ class EffectiveSetting(_FrozenModel):
     effective: SettingValue | None
     status: Literal["applied", "not_requested", "unsupported", "provider_managed"]
     # A code, not prose: an adapter fills it, and free text could carry a provider
-    # message (ADR 0004 §6) of any size (review of #86).
+    # message  of any size (review of #86).
     reason: StableId | None
 
     @model_validator(mode="after")
@@ -158,7 +164,7 @@ class EffectiveSetting(_FrozenModel):
                 )
             )
         # Unsupported and provider-managed settings are never invented; they say why.
-        if self.status in ("unsupported", "provider_managed") and self.reason is None:
+        if self.status in (SETTING_UNSUPPORTED, "provider_managed") and self.reason is None:
             violations.append(
                 ContractViolation(
                     "MISSING_SETTING_REASON", ("reason",), "an unavailable setting needs a reason"
@@ -176,26 +182,48 @@ def _in_setting_domain(name: SettingName, value: SettingValue) -> bool:
     return True
 
 
-class PromptReference(_FrozenModel):
+class PromptReference(_ReadOnlyModel):
+    """Identify a prompt and the instructions selected for this call."""
+
     prompt_id: StableId
-    prompt_version: StableId
+    instruction_set: StableId
 
 
-class Message(_FrozenModel):
+class Message(_ReadOnlyModel):
     """One input message. There is no assistant role: calls carry no conversation
-    history (issue #76 AC4, SDP WP5 criterion 4)."""
+    history."""
 
     role: Literal["system", "user"]
     content: NonBlankText
 
 
-class ToolDeclaration(_FrozenModel):
+def messages_with_json_input(instructions: str, material: dict[str, object]) -> tuple[Message, Message]:
+    return (
+        Message(role="system", content=instructions),
+        Message(role="user", content=json.dumps(
+            material, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        )),
+    )
+
+
+class SourceToolKind(StrEnum):
+    """Say which set of source rules an installed tool uses."""
+
+    INCIDENT = "incident_sources"
+    CASE = "case_sources"
+
+
+class ToolDeclaration(_ReadOnlyModel):
     name: StableId
-    version: StableId
+    source_kind: SourceToolKind | None = None
+
+    @property
+    def key(self) -> tuple[str, SourceToolKind | None]:
+        return self.name, self.source_kind
 
 
-class RunContext(_FrozenModel):
-    """Identity every LLM operation carries (ADR 0004 §6). B1 has no state_version."""
+class RunContext(_ReadOnlyModel):
+    """Identity every LLM operation carries. B1 has no state_version."""
 
     run_id: StableId
     trace_id: StableId
@@ -204,7 +232,11 @@ class RunContext(_FrozenModel):
     role: StableId | None
 
 
-class InferenceRequest(_FrozenModel):
+ROLE_INPUT_FIELD: Final = "role_input"
+ROLE_CALL_LIMITS_FIELD: Final = "role_call_limits"
+
+
+class InferenceRequest(_ReadOnlyModel):
     call_id: StableId
     context: RunContext
     model: ModelIdentity
@@ -230,27 +262,35 @@ class InferenceRequest(_FrozenModel):
         return self
 
     def input_size(self) -> int:
-        """Characters of every provider-bound text: message content and tool declarations.
+        """Count characters in the messages and tool IDs sent to the provider.
 
-        The port bounds this before any provider call. When the tool registry resolves
-        declarations into schemas, the resolved schema text must count here too.
+        The port checks the limit before the call. When the tool registry finds
+        a tool schema, count its text too.
         """
         messages = sum(len(message.content) for message in self.messages)
-        tools = sum(len(tool.name) + len(tool.version) for tool in self.allowed_tools)
+        tools = sum(len(tool.name) + len(tool.source_kind or "") for tool in self.allowed_tools)
         return messages + tools
 
 
-class ToolRequest(_FrozenModel):
+class ToolRequest(_ReadOnlyModel):
     """A model-proposed tool call. Arguments stay raw, untrusted text: the tool
-    executor validates them against the registered contract (ADR 0004 §2)."""
+    executor validates them against the registered contract."""
 
     name: StableId
-    version: StableId
+    source_kind: SourceToolKind | None = None
     arguments_json: Text
 
+    @property
+    def declaration(self) -> ToolDeclaration:
+        return ToolDeclaration(name=self.name, source_kind=self.source_kind)
 
-class Measurement(_FrozenModel):
-    """A provider-reported count: null with a reason when unavailable, never 0 (§5.1)."""
+
+CALL_RESULTS_MISSING: Final = "call_results_missing"
+CALL_MEASUREMENTS_MISSING: Final = "call_measurements_missing"
+
+
+class Measurement(_ReadOnlyModel):
+    """A provider-reported count: null with a reason when unavailable, never 0."""
 
     value: NonNegativeInt | None
     availability: Literal["reported", "unavailable"]
@@ -289,13 +329,13 @@ class Measurement(_FrozenModel):
         return cls(value=None, availability="unavailable", reason=reason)
 
 
-class Usage(_FrozenModel):
+class Usage(_ReadOnlyModel):
     input_tokens: Measurement
     output_tokens: Measurement
     provider_latency_ms: Measurement
 
 
-class AdapterResponse(_FrozenModel):
+class AdapterResponse(_ReadOnlyModel):
     """What an adapter returns for one call. The port revalidates it, because adapters
     wrap third-party SDKs."""
 
@@ -313,14 +353,14 @@ class AdapterResponse(_FrozenModel):
         """Characters of untrusted provider output the port would pass downstream."""
         text = len(self.completion_text) if self.completion_text is not None else 0
         tools = sum(
-            len(tool.name) + len(tool.version) + len(tool.arguments_json)
+            len(tool.name) + len(tool.source_kind or "") + len(tool.arguments_json)
             for tool in self.tool_requests
         )
         return text + tools
 
 
-class InferenceLimits(_FrozenModel):
-    """Application-owned resource bounds of one port (ADR 0004 §1 "bounded input").
+class InferenceLimits(_ReadOnlyModel):
+    """Time and size limits the app sets for model calls.
 
     They protect the port and its consumers; they are configuration, not experiment
     factors, and are independent of the generation settings sent to the provider.
@@ -333,15 +373,40 @@ class InferenceLimits(_FrozenModel):
     max_timeout_ms: PositiveInt
 
 
-class Timing(_FrozenModel):
-    """Port-measured wall clock; distinct from provider-reported latency (§5.3)."""
+class Timing(_ReadOnlyModel):
+    """Port-measured wall clock; distinct from provider-reported latency."""
 
     started_at: UtcTimestamp
     finished_at: UtcTimestamp
     duration_ms: NonNegativeInt
 
 
+CALL_COMPLETED: Final = "completed"
+CALL_CANCELLED: Final = "cancelled"
+CALL_TIMED_OUT: Final = "timeout"
+CALL_PROVIDER_ERROR: Final = "provider_error"
+CALL_REJECTED: Final = "rejected"
+
+
 CallStatus = Literal["completed", "timeout", "provider_error", "cancelled", "rejected"]
+UNREGISTERED_TOOL_REQUEST: Final = "UNREGISTERED_TOOL_REQUEST"
+INPUT_TOO_LARGE: Final = "INPUT_TOO_LARGE"
+TIMEOUT_TOO_LONG: Final = "TIMEOUT_TOO_LONG"
+TOO_MANY_TOOLS: Final = "TOO_MANY_TOOLS"
+INVALID_ADAPTER_RESPONSE: Final = "INVALID_ADAPTER_RESPONSE"
+PROVIDER_MISMATCH: Final = "PROVIDER_MISMATCH"
+ADAPTER_FAILURE: Final = "ADAPTER_FAILURE"
+
+
+CALL_ERROR_CANCELLED: Final = "CANCELLED"
+CALL_ERROR_TIMEOUT: Final = "TIMEOUT"
+MODEL_OUTPUT_TOO_LARGE: Final = "OUTPUT_TOO_LARGE"
+INFERENCE_REQUEST_INVALID: Final = "INVALID_REQUEST"
+
+
+CALL_ERROR_PROVIDER: Final = "PROVIDER_ERROR"
+
+
 ErrorCode = Literal[
     "TIMEOUT",
     "PROVIDER_ERROR",
@@ -358,19 +423,19 @@ ErrorCode = Literal[
 # Which codes each failed status may carry, so failure accounting in RunRecord and
 # trace exports cannot disagree with the status (review of #86).
 STATUS_ERROR_CODES: dict[CallStatus, frozenset[ErrorCode]] = {
-    "completed": frozenset(),
-    "timeout": frozenset({"TIMEOUT"}),
-    "cancelled": frozenset({"CANCELLED"}),
-    "provider_error": frozenset({"PROVIDER_ERROR", "ADAPTER_FAILURE"}),
-    "rejected": frozenset(
+    CALL_COMPLETED: frozenset(),
+    CALL_TIMED_OUT: frozenset({CALL_ERROR_TIMEOUT}),
+    CALL_CANCELLED: frozenset({CALL_ERROR_CANCELLED}),
+    CALL_PROVIDER_ERROR: frozenset({CALL_ERROR_PROVIDER, ADAPTER_FAILURE}),
+    CALL_REJECTED: frozenset(
         {
-            "INPUT_TOO_LARGE",
-            "TOO_MANY_TOOLS",
-            "TIMEOUT_TOO_LONG",
-            "PROVIDER_MISMATCH",
-            "OUTPUT_TOO_LARGE",
-            "UNREGISTERED_TOOL_REQUEST",
-            "INVALID_ADAPTER_RESPONSE",
+            INPUT_TOO_LARGE,
+            TOO_MANY_TOOLS,
+            TIMEOUT_TOO_LONG,
+            PROVIDER_MISMATCH,
+            MODEL_OUTPUT_TOO_LARGE,
+            UNREGISTERED_TOOL_REQUEST,
+            INVALID_ADAPTER_RESPONSE,
         }
     ),
 }
@@ -379,16 +444,16 @@ STATUS_ERROR_CODES: dict[CallStatus, frozenset[ErrorCode]] = {
 # Rejections decided from the request alone, before the adapter is invoked. A provider
 # mismatch can be either (the requested provider, or the model the provider resolved).
 PRE_CALL_ERROR_CODES: frozenset[ErrorCode] = frozenset(
-    {"INPUT_TOO_LARGE", "TOO_MANY_TOOLS", "TIMEOUT_TOO_LONG"}
+    {INPUT_TOO_LARGE, TOO_MANY_TOOLS, TIMEOUT_TOO_LONG}
 )
 POST_CALL_ERROR_CODES: frozenset[ErrorCode] = frozenset(
-    {"OUTPUT_TOO_LARGE", "UNREGISTERED_TOOL_REQUEST", "INVALID_ADAPTER_RESPONSE"}
+    {MODEL_OUTPUT_TOO_LARGE, UNREGISTERED_TOOL_REQUEST, INVALID_ADAPTER_RESPONSE}
 )
 
 
-class CallError(_FrozenModel):
+class CallError(_ReadOnlyModel):
     """A failure description without provider message text, which may echo secrets or
-    input (ADR 0004 §6): only a code, the exception type and provider metadata."""
+    input: only a code, the exception type and provider metadata."""
 
     code: ErrorCode
     error_type: StableId | None
@@ -396,7 +461,7 @@ class CallError(_FrozenModel):
     retryable: StrictBool | None
 
 
-class InferenceResult(_FrozenModel):
+class InferenceResult(_ReadOnlyModel):
     call_id: StableId
     context: RunContext
     status: CallStatus
@@ -417,9 +482,9 @@ class InferenceResult(_FrozenModel):
     @model_validator(mode="after")
     def _outcome_is_consistent(self) -> Self:
         violations: list[ContractViolation] = []
-        completed = self.status == "completed"
+        completed = self.status == CALL_COMPLETED
         code = self.error.code if self.error is not None else None
-        if self.status != "rejected" or code in POST_CALL_ERROR_CODES:
+        if self.status != CALL_REJECTED or code in POST_CALL_ERROR_CODES:
             invoked: bool | None = True
         elif code in PRE_CALL_ERROR_CODES:
             invoked = False

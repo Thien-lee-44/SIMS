@@ -1,0 +1,274 @@
+{
+  "weather": [
+    {
+      "time_seconds": 0,
+      "temperature_k": 308.15
+    },
+    {
+      "time_seconds": 3600,
+      "temperature_k": 308.15
+    },
+    {
+      "time_seconds": 7200,
+      "temperature_k": 308.15
+    },
+    {
+      "time_seconds": 10800,
+      "temperature_k": 308.15
+    },
+    {
+      "time_seconds": 14400,
+      "temperature_k": 306.15
+    }
+  ],
+  "room_controls": [
+    {
+      "entity_id": "public_waiting",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 552.0
+    },
+    {
+      "entity_id": "permit_office",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 486.0
+    },
+    {
+      "entity_id": "public_service_desk",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 553.2
+    },
+    {
+      "entity_id": "staff_office",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 790.0
+    },
+    {
+      "entity_id": "meeting_room",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 470.0
+    },
+    {
+      "entity_id": "records_room",
+      "quantity": "room_heat",
+      "time_seconds": 0,
+      "value": 411.0
+    },
+    {
+      "entity_id": "public_waiting",
+      "quantity": "room_heat",
+      "time_seconds": 2400,
+      "value": 1092.0
+    },
+    {
+      "entity_id": "staff_office",
+      "quantity": "room_heat",
+      "time_seconds": 2400,
+      "value": 1295.0
+    },
+    {
+      "entity_id": "permit_office",
+      "quantity": "room_heat",
+      "time_seconds": 2700,
+      "value": 882.0
+    },
+    {
+      "entity_id": "meeting_room",
+      "quantity": "room_heat",
+      "time_seconds": 2700,
+      "value": 847.0
+    },
+    {
+      "entity_id": "public_service_desk",
+      "quantity": "room_heat",
+      "time_seconds": 3000,
+      "value": 893.4
+    },
+    {
+      "entity_id": "records_room",
+      "quantity": "room_heat",
+      "time_seconds": 3000,
+      "value": 666.6
+    },
+    {
+      "entity_id": "public_waiting",
+      "quantity": "room_heat",
+      "time_seconds": 6000,
+      "value": 366.0
+    },
+    {
+      "entity_id": "staff_office",
+      "quantity": "room_heat",
+      "time_seconds": 6000,
+      "value": 570.0
+    },
+    {
+      "entity_id": "permit_office",
+      "quantity": "room_heat",
+      "time_seconds": 6300,
+      "value": 363.0
+    },
+    {
+      "entity_id": "meeting_room",
+      "quantity": "room_heat",
+      "time_seconds": 6300,
+      "value": 285.0
+    },
+    {
+      "entity_id": "public_service_desk",
+      "quantity": "room_heat",
+      "time_seconds": 6600,
+      "value": 420.6
+    },
+    {
+      "entity_id": "records_room",
+      "quantity": "room_heat",
+      "time_seconds": 6600,
+      "value": 363.0
+    },
+    {
+      "entity_id": "public_service_desk_air_outlet",
+      "quantity": "outlet_opening",
+      "time_seconds": 7500,
+      "value": 0.85
+    },
+    {
+      "entity_id": "public_waiting",
+      "quantity": "room_heat",
+      "time_seconds": 8700,
+      "value": 1326.0
+    },
+    {
+      "entity_id": "staff_office",
+      "quantity": "room_heat",
+      "time_seconds": 8700,
+      "value": 1560.0
+    },
+    {
+      "entity_id": "permit_office",
+      "quantity": "room_heat",
+      "time_seconds": 9000,
+      "value": 981.0
+    },
+    {
+      "entity_id": "meeting_room",
+      "quantity": "room_heat",
+      "time_seconds": 9000,
+      "value": 1011.0
+    },
+    {
+      "entity_id": "public_service_desk",
+      "quantity": "room_heat",
+      "time_seconds": 9300,
+      "value": 997.2
+    },
+    {
+      "entity_id": "records_room",
+      "quantity": "room_heat",
+      "time_seconds": 9300,
+      "value": 760.8
+    },
+    {
+      "entity_id": "public_service_desk_air_outlet",
+      "quantity": "outlet_opening",
+      "time_seconds": 11700,
+      "value": 1
+    },
+    {
+      "entity_id": "public_waiting",
+      "quantity": "room_heat",
+      "time_seconds": 12600,
+      "value": 645.0
+    },
+    {
+      "entity_id": "staff_office",
+      "quantity": "room_heat",
+      "time_seconds": 12600,
+      "value": 855.0
+    },
+    {
+      "entity_id": "permit_office",
+      "quantity": "room_heat",
+      "time_seconds": 12900,
+      "value": 561.0
+    },
+    {
+      "entity_id": "meeting_room",
+      "quantity": "room_heat",
+      "time_seconds": 12900,
+      "value": 552.0
+    },
+    {
+      "entity_id": "public_service_desk",
+      "quantity": "room_heat",
+      "time_seconds": 13200,
+      "value": 553.2
+    },
+    {
+      "entity_id": "records_room",
+      "quantity": "room_heat",
+      "time_seconds": 13200,
+      "value": 420.6
+    }
+  ],
+  "faults": {
+    "weak_supply_fan": [
+      {
+        "entity_id": "public_air_handler_fan",
+        "quantity": "fan_health",
+        "time_seconds": 4800,
+        "value": 0.8
+      },
+      {
+        "entity_id": "public_air_handler_fan",
+        "quantity": "fan_health",
+        "time_seconds": 6000,
+        "value": 0.6
+      },
+      {
+        "entity_id": "public_air_handler_fan",
+        "quantity": "fan_health",
+        "time_seconds": 11700,
+        "value": 1
+      }
+    ],
+    "reduced_cooling": [
+      {
+        "entity_id": "staff_air_handler_coil",
+        "quantity": "cooling_health",
+        "time_seconds": 6000,
+        "value": 0.6
+      },
+      {
+        "entity_id": "staff_air_handler_coil",
+        "quantity": "cooling_health",
+        "time_seconds": 12300,
+        "value": 1
+      }
+    ],
+    "temperature_sensor_bias": [
+      {
+        "entity_id": "permit_office_temperature_sensor",
+        "quantity": "temperature_bias",
+        "time_seconds": 3300,
+        "value": 1.0
+      },
+      {
+        "entity_id": "permit_office_temperature_sensor",
+        "quantity": "temperature_bias",
+        "time_seconds": 5100,
+        "value": 2.5
+      },
+      {
+        "entity_id": "permit_office_temperature_sensor",
+        "quantity": "temperature_bias",
+        "time_seconds": 9300,
+        "value": 0
+      }
+    ]
+  }
+}

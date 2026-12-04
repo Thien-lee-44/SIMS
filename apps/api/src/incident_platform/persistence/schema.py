@@ -109,8 +109,8 @@ commit_receipts = Table(
         ],
     ),
 )
-canonical_evidence = Table(
-    "canonical_evidence",
+stored_evidence = Table(
+    "stored_evidence",
     metadata,
     Column("run_id", _ID, primary_key=True),
     Column("evidence_id", _ID, primary_key=True),
@@ -127,27 +127,31 @@ state_evidence_refs = Table(
     Column("evidence_id", _ID, primary_key=True),
     ForeignKeyConstraint(_VERSION, [f"state_versions.{key}" for key in _VERSION]),
     ForeignKeyConstraint(
-        ["run_id", "evidence_id"], ["canonical_evidence.run_id", "canonical_evidence.evidence_id"]
+        ["run_id", "evidence_id"], ["stored_evidence.run_id", "stored_evidence.evidence_id"]
     ),
 )
-state_snapshots = Table(
-    "state_snapshots",
+saved_incident_states = Table(
+    "saved_incident_states",
     metadata,
     *_scope(),
-    Column("snapshot_id", _ID, primary_key=True),
+    Column("saved_state_id", _ID, primary_key=True),
     Column("state_version", BigInteger, nullable=False),
-    Column("snapshot_hash", String(64), nullable=False),
+    Column("saved_state_hash", String(64), nullable=False),
     *_bytes(),
     ForeignKeyConstraint(_VERSION, [f"state_versions.{key}" for key in _VERSION]),
 )
-retained_artifacts = Table(
+saved_artifacts = Table(
     "retained_artifacts",
     metadata,
     Column("artifact_id", _ID, primary_key=True),
     Column("run_id", _ID),
     Column("schema_id", _ID, nullable=False),
-    Column("schema_version", String(32), nullable=False),
     *_bytes(),
+    CheckConstraint("schema_id <> 'trace_record'", name="current_trace_kind"),
+    CheckConstraint(
+        "schema_id NOT IN ('experiment_config', 'run_record', 'export_manifest')",
+        name="current_run_formats",
+    ),
 )
 source_versions = Table(
     "source_versions",
@@ -158,7 +162,7 @@ source_versions = Table(
     Column("artifact_id", _ID, nullable=False),
     ForeignKeyConstraint(["artifact_id"], ["retained_artifacts.artifact_id"]),
     CheckConstraint(
-        "schema_id IN ('sop_definition', 'dt_snapshot')", name="controlled_source_family"
+        "schema_id IN ('sop_definition', 'building_map')", name="controlled_source_family"
     ),
 )
 state_source_refs = Table(
@@ -194,18 +198,17 @@ accepted_delta_artifacts = Table(
     Column("accepted_state_version", BigInteger, primary_key=True),
     Column("input_state_version", BigInteger, nullable=False),
     Column("schema_id", _ID, nullable=False),
-    Column("schema_version", String(32), nullable=False),
     Column("native_id", _ID, nullable=False),
     Column("hash_value", String(64), nullable=False),
     Column("hash_algorithm", _ID, nullable=False),
-    Column("canonicalization_id", _ID, nullable=False),
-    Column("projection_id", _ID, nullable=False),
+    Column("json_format", _ID, nullable=False),
+    Column("hash_fields", _ID, nullable=False),
     *_bytes(),
     CheckConstraint(
         "accepted_state_version = input_state_version + 1", name="accepted_artifact_position"
     ),
     CheckConstraint(
-        "schema_id IN ('sop_evaluation', 'dt_context') AND schema_version = '1.0.0'",
+        "schema_id IN ('sop_evaluation', 'dt_context')",
         name="accepted_artifact_family",
     ),
     UniqueConstraint(*_SCOPE, "schema_id", "native_id", name="accepted_native_identity"),
@@ -229,7 +232,7 @@ accepted_sop_item_bindings = Table(
     Column("accepted_state_version", BigInteger, primary_key=True),
     Column("schema_id", _ID, nullable=False),
     Column("sop_id", _ID, primary_key=True),
-    Column("sop_data_version", _ID, primary_key=True),
+    Column("step_set", _ID, primary_key=True),
     Column("step_id", _ID, primary_key=True),
     Column("requirement_id", _ID, primary_key=True),
     Column("missing_information_id", _ID, nullable=False),
@@ -248,14 +251,14 @@ accepted_sop_item_bindings = Table(
         "sop_requirement_history",
         *_SCOPE,
         "sop_id",
-        "sop_data_version",
+        "step_set",
         "step_id",
         "requirement_id",
         "accepted_state_version",
     ),
     Index("sop_missing_history", *_SCOPE, "missing_information_id", "accepted_state_version"),
 )
-# Production ownership is separate from canonical State acceptance.
+# A source observation and a saved state change are separate records.
 source_observations = Table(
     "source_observations",
     metadata,
@@ -265,30 +268,29 @@ source_observations = Table(
     Column("state_version", BigInteger, nullable=False),
     Column("state_hash", String(64), nullable=False),
     Column("schema_id", _ID, nullable=False),
-    Column("schema_version", String(32), nullable=False),
     Column("native_id", _ID, nullable=False),
     Column("hash_value", String(64), nullable=False),
     Column("hash_algorithm", _ID, nullable=False),
-    Column("canonicalization_id", _ID, nullable=False),
-    Column("projection_id", _ID, nullable=False),
+    Column("json_format", _ID, nullable=False),
+    Column("hash_fields", _ID, nullable=False),
     Column("request_document", LargeBinary, nullable=False),
     Column("request_sha256", String(64), nullable=False),
     *_bytes(),
     CheckConstraint(
-        "schema_id IN ('sop_evaluation', 'dt_context') AND schema_version = '1.0.0'",
-        name="owned_observation_family",
+        "schema_id IN ('sop_evaluation', 'dt_context')",
+        name="source_observation_kind",
     ),
-    UniqueConstraint(*_SCOPE, "schema_id", "native_id", name="owned_observation_native_id"),
+    UniqueConstraint(*_SCOPE, "schema_id", "native_id", name="source_observation_native_id"),
     ForeignKeyConstraint(_VERSION, [f"state_versions.{key}" for key in _VERSION]),
 )
 IMMUTABLE_TABLES = tuple(
     table.name for table in metadata.sorted_tables if table is not incident_heads
 )
 
-# Reservations/preparations are observations; only the existing canonical log/head
-# plus a committed outcome make a terminal transition authoritative (ADR0028).
-terminal_commands = Table(
-    "terminal_commands",
+# Reservations/preparations are observations; only the existing state history and latest state
+# plus a committed outcome make a final transition authoritative.
+decision_commands = Table(
+    "decision_commands",
     metadata,
     Column("command_id", _ID, primary_key=True),
     Column("run_id", _ID, nullable=False),
@@ -298,32 +300,32 @@ terminal_commands = Table(
     *_bytes(),
     ForeignKeyConstraint(_VERSION, [f"state_versions.{key}" for key in _VERSION]),
 )
-terminal_preparations = Table(
-    "terminal_preparations",
+decision_preparations = Table(
+    "decision_preparations",
     metadata,
     Column("command_id", _ID, primary_key=True),
     *_bytes(),
-    ForeignKeyConstraint(["command_id"], ["terminal_commands.command_id"]),
+    ForeignKeyConstraint(["command_id"], ["decision_commands.command_id"]),
 )
-terminal_outcomes = Table(
-    "terminal_outcomes",
+decision_outcomes = Table(
+    "decision_outcomes",
     metadata,
     Column("command_id", _ID, primary_key=True),
     Column("disposition", _ID, nullable=False),
     Column("receipt_id", _ID),
     *_bytes(),
-    ForeignKeyConstraint(["command_id"], ["terminal_commands.command_id"]),
+    ForeignKeyConstraint(["command_id"], ["decision_commands.command_id"]),
     ForeignKeyConstraint(["receipt_id"], ["commit_receipts.receipt_id"]),
     CheckConstraint(
-        "disposition IN ('committed', 'not_terminal', 'failed', 'cancelled')",
-        name="terminal_outcome_kind",
+        "disposition IN ('committed', 'not_finished', 'failed', 'cancelled')",
+        name="decision_outcome_kind",
     ),
     CheckConstraint(
-        "(disposition = 'committed') = (receipt_id IS NOT NULL)", name="terminal_outcome_receipt"
+        "(disposition = 'committed') = (receipt_id IS NOT NULL)", name="decision_outcome_receipt"
     ),
 )
-terminal_outbox = Table(
-    "terminal_outbox",
+decision_outbox = Table(
+    "decision_outbox",
     metadata,
     Column("event_id", _ID, primary_key=True),
     Column("command_id", _ID, nullable=False),
@@ -331,14 +333,14 @@ terminal_outbox = Table(
     Column("incident_id", _ID, nullable=False),
     Column("state_version", BigInteger, nullable=False),
     *_bytes(),
-    UniqueConstraint("command_id", name="one_terminal_event_per_command"),
-    ForeignKeyConstraint(["command_id"], ["terminal_outcomes.command_id"]),
+    UniqueConstraint("command_id", name="one_decision_event_per_command"),
+    ForeignKeyConstraint(["command_id"], ["decision_outcomes.command_id"]),
     ForeignKeyConstraint(_VERSION, [f"state_versions.{key}" for key in _VERSION]),
 )
 
-# Live owner receipts are separate from imported experiment/trace artifacts.
-owned_role_executions = Table(
-    "owned_role_executions", metadata,
+# Store proof of app commands separately from imported run and trace records.
+role_runs = Table(
+    "role_runs", metadata,
     Column("execution_id", _ID, primary_key=True),
     Column("run_id", _ID, nullable=False),
     Column("incident_id", _ID, nullable=False),
@@ -346,31 +348,31 @@ owned_role_executions = Table(
     *_bytes(),
     ForeignKeyConstraint(_VERSION, [f"state_versions.{key}" for key in _VERSION]),
 )
-owned_role_events = Table(
-    "owned_role_events", metadata,
+role_run_events = Table(
+    "role_run_events", metadata,
     Column("execution_id", _ID, primary_key=True),
     Column("sequence", BigInteger, primary_key=True),
     *_bytes(),
-    ForeignKeyConstraint(["execution_id"], ["owned_role_executions.execution_id"]),
-    CheckConstraint("sequence >= 0", name="owned_role_sequence_nonnegative"),
+    ForeignKeyConstraint(["execution_id"], ["role_runs.execution_id"]),
+    CheckConstraint("sequence >= 0", name="role_run_sequence_nonnegative"),
 )
 
-# Role intent is an owned completion selector, separate from standalone request1.
-role_terminal_intents = Table(
-    "role_terminal_intents", metadata,
+# Role completion uses a separate selector from the public final request.
+role_completion_intents = Table(
+    "role_completion_intents", metadata,
     Column("command_id", _ID, primary_key=True),
     Column("execution_id", _ID, nullable=False),
     Column("completion_sequence", BigInteger, nullable=False),
     *_bytes(),
-    ForeignKeyConstraint(["command_id"], ["terminal_commands.command_id"]),
+    ForeignKeyConstraint(["command_id"], ["decision_commands.command_id"]),
     ForeignKeyConstraint(
         ["execution_id", "completion_sequence"],
-        ["owned_role_events.execution_id", "owned_role_events.sequence"],
+        ["role_run_events.execution_id", "role_run_events.sequence"],
     ),
-    CheckConstraint("command_id = execution_id", name="role_terminal_execution_identity"),
+    CheckConstraint("command_id = execution_id", name="role_completion_execution_identity"),
 )
 
-# ADR0036: separate ownership; legacy no-tool execution events remain exact.
+# Store tool and no-tool role history as separate event formats.
 role_episode_executions = Table(
     "role_episode_executions", metadata,
     Column("execution_id", _ID, primary_key=True),
@@ -378,6 +380,10 @@ role_episode_executions = Table(
     Column("incident_id", _ID, nullable=False),
     Column("state_version", BigInteger, nullable=False),
     *_bytes(),
+    CheckConstraint(
+        "NOT (convert_from(document, 'UTF8')::jsonb ? 'schema_version')",
+        name="role_record_without_format_number",
+    ),
     ForeignKeyConstraint(_VERSION, [f"state_versions.{key}" for key in _VERSION]),
 )
 role_episode_events = Table(
@@ -385,23 +391,27 @@ role_episode_events = Table(
     Column("execution_id", _ID, primary_key=True),
     Column("sequence", BigInteger, primary_key=True),
     *_bytes(),
+    CheckConstraint(
+        "NOT (convert_from(document, 'UTF8')::jsonb ? 'schema_version')",
+        name="role_record_without_format_number",
+    ),
     ForeignKeyConstraint(["execution_id"], ["role_episode_executions.execution_id"]),
     CheckConstraint("sequence >= 0", name="role_episode_sequence_nonnegative"),
 )
 
-# ADR0040: bounded dependency production ownership, never State acceptance.
+# Record follow-up reads against the original SOP check.
 source_dependency_refreshes = Table(
     "source_dependency_refreshes", metadata,
     Column("refresh_id", _ID, primary_key=True),
-    Column("parent_owner_id", _ID, nullable=False),
+    Column("parent_reader_id", _ID, nullable=False),
     Column("parent_id", _ID, nullable=False),
     Column("original_sop_receipt_id", _ID, nullable=False),
     Column("run_id", _ID, nullable=False),
     Column("incident_id", _ID, nullable=False),
     Column("state_version", BigInteger, nullable=False),
     *_bytes(),
-    UniqueConstraint("parent_owner_id", "parent_id", "original_sop_receipt_id",
-                     name="one_owned_dependency_closure"),
+    UniqueConstraint("parent_reader_id", "parent_id", "original_sop_receipt_id",
+                     name="one_refresh_per_source_check"),
     ForeignKeyConstraint(_VERSION, [f"state_versions.{key}" for key in _VERSION]),
     ForeignKeyConstraint(["original_sop_receipt_id"], ["source_observations.receipt_id"]),
 )

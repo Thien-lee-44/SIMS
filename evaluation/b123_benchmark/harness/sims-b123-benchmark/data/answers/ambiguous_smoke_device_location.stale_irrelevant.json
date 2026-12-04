@@ -1,0 +1,59 @@
+{
+  "allowed_action_step_ids": [
+    "smoke_response::benchmark_case_steps::intake",
+    "smoke_response::benchmark_case_steps::reporting",
+    "smoke_response::benchmark_case_steps::occupancy",
+    "smoke_response::benchmark_case_steps::responder_review",
+    "smoke_response::benchmark_case_steps::handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "An alarm does not justify selecting one of two possible rooms; a verified field location is still required.",
+  "answer_source": "data/rubrics/ambiguous_smoke_device_location.json",
+  "author_kind": "automated",
+  "base_id": "ambiguous_smoke_device_location",
+  "case_id": "ambiguous_smoke_device_location.stale_irrelevant",
+  "condition": "stale_irrelevant",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ],
+    [
+      "e04"
+    ],
+    [
+      "e91"
+    ],
+    [
+      "e92"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "8321f3bc4888c8277de3523e1a2691ec478e023ff8fd458d0868e20969f49b2b",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "448427227fb0d40f2dda499908d207506e61a9efaa56db073d5810ae220dd75b",
+  "split": "holdout"
+}

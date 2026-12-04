@@ -1,0 +1,87 @@
+{
+  "kind": "digital_twin_input_checks",
+  "data_hash": "86cefe88c3cc7ab7607ca3b5748919ae0049e177f56485c4b24129b505be69fa",
+  "files": {
+    "data/answers/answers.jsonl": {
+      "bytes": 606083,
+      "sha256": "20e22f45f791bd21d97b3147ae2b185380bc1801f4940c31da56fdd91e41861e"
+    },
+    "data/generation.json": {
+      "bytes": 1694,
+      "sha256": "35cfaefa579aac500a467bc408fe70ed0894231c2887418860bbaf6bd8ba7217"
+    },
+    "data/inputs/buildings/building-alder-court.json": {
+      "bytes": 863104,
+      "sha256": "7508b1326f17c8fb9619bc2619e55d9001ee3bd43e0c35d8687a016efaa033be"
+    },
+    "data/inputs/buildings/building-ash-centre.json": {
+      "bytes": 347428,
+      "sha256": "c0d1b114157f7991b4436590ac0625d31515a2ff27bbbcbffc32e1ff7dc2f358"
+    },
+    "data/inputs/buildings/building-beech-house.json": {
+      "bytes": 866416,
+      "sha256": "e973f6f39f05614fdb6aef812229ed19690852b3878bb057e3b00fb8f0476ab7"
+    },
+    "data/inputs/buildings/building-birch-hall.json": {
+      "bytes": 93951,
+      "sha256": "38c18bb9f997ef6a2e79c5086366dac0983c1f6720ca04ce7238b3fce3abe845"
+    },
+    "data/inputs/buildings/building-cedar-court.json": {
+      "bytes": 92713,
+      "sha256": "925d93b61e3a64c138691f46528b876a0551bfaeb680200c9e0fe7af753d7cef"
+    },
+    "data/inputs/buildings/building-elm-house.json": {
+      "bytes": 95181,
+      "sha256": "6e1bbd582c36bd8dce16c75f85d039f0be81b9af819e08fa7e36ff0fb8428046"
+    },
+    "data/inputs/buildings/building-fir-centre.json": {
+      "bytes": 862869,
+      "sha256": "71a0f8259a2b095c8c997d29b85e28318d7cd5f73fb9e9b24012c6e1ea145f38"
+    },
+    "data/inputs/buildings/building-hazel-hall.json": {
+      "bytes": 866786,
+      "sha256": "70cab93f5c2694313318cc68220b4abb7ea3072a99ffe8407a817efb95e14066"
+    },
+    "data/inputs/buildings/building-linden-court.json": {
+      "bytes": 2156661,
+      "sha256": "69cb0687dd4f57dd9b6af1c863fccd22db2d40516d42657fff189105d000bf47"
+    },
+    "data/inputs/buildings/building-maple-court.json": {
+      "bytes": 345495,
+      "sha256": "630c3de02fbd7583f4e08102cca5bc89dc6cc99e8c55f2c51cca1d98429910ef"
+    },
+    "data/inputs/buildings/building-oak-centre.json": {
+      "bytes": 93913,
+      "sha256": "7ac136d6dc14cef645c8104eef28b48c2d1f695308be3fb4e4166cf37d491f29"
+    },
+    "data/inputs/buildings/building-pine-house.json": {
+      "bytes": 346922,
+      "sha256": "763ef78df9172f07616617eef5252a0d8b106caef72f8d1c58e50506bc5ca4fd"
+    },
+    "data/inputs/buildings/building-rowan-hall.json": {
+      "bytes": 2163690,
+      "sha256": "e8b6cd8d9838ecce866220a55b0e78d1bc11b43c2515c7af6e559b26dca5dc8c"
+    },
+    "data/inputs/buildings/building-spruce-house.json": {
+      "bytes": 2165946,
+      "sha256": "cac02ed995f2a92bd4293ca43139f35b87292e13373fbe320f805687a78ea29a"
+    },
+    "data/inputs/buildings/building-willow-hall.json": {
+      "bytes": 346840,
+      "sha256": "f5c11f43bba48ac798c536f16f88056a98b62a72026c2b54649a672280f0ebc0"
+    },
+    "data/inputs/buildings/building-yew-centre.json": {
+      "bytes": 2152815,
+      "sha256": "c85aceb9ba837fcb3c15fb204d04723770a26c0261806f3cf32640cf008bc8b9"
+    },
+    "data/inputs/cases.jsonl": {
+      "bytes": 875580,
+      "sha256": "1cb6196384f626807124b334ae0666b7f618211a52486f6d211418e459fb1027"
+    },
+    "data/inputs/sops.json": {
+      "bytes": 4446,
+      "sha256": "4ed1c53b10f1dd5feef0e73778ee709989e0b23b8b26a117714870525bd5f0dd"
+    }
+  },
+  "source_selection_sha256": "89fcf3d6c8c945e16d37490158941289eb451426d0866ce558f0d2e0baa99977"
+}

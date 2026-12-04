@@ -1,11 +1,27 @@
-"""Neutral artifact identity/reference wire claims; no source trust is conveyed."""
+"""Hash claims for saved records and the sources they refer to."""
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, StrictStr, StringConstraints, model_validator
 
-from incident_platform.contracts.errors import ContractViolation, raise_violations
+from incident_platform.contracts.errors import (
+    INPUT_IDENTITY_MISMATCH,
+    ContractViolation,
+    raise_violations,
+)
 from incident_platform.contracts.fields import StableId
+
+Sha256Algorithm = Literal["sha-256"]
+JsonFormat = Literal["rfc8785"]
+SHA256_ALGORITHM: Final = "sha-256"
+# Saved records use this exact name for RFC 8785 JSON.
+JSON_FORMAT_RFC8785: Final = "rfc8785"
+
+# Saved references distinguish which fields the digest covers.
+DT_MAP_HASH_FIELDS_ID: Final = "building_map"
+DT_CONTEXT_HASH_FIELDS_ID: Final = "context_record"
+SOP_DEFINITION_HASH_FIELDS_ID: Final = "procedure_definition"
+SOP_EVALUATION_HASH_FIELDS_ID: Final = "procedure_check"
 
 _Sha256Digest = Annotated[
     StrictStr, StringConstraints(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
@@ -18,31 +34,30 @@ class _ArtifactReferenceModel(BaseModel):
 
 class ArtifactHash(_ArtifactReferenceModel):
     value: _Sha256Digest
-    hash_algorithm: Literal["sha-256"]
-    canonicalization_id: Literal["plan04-jcs-rfc8785-v1"]
-    projection_id: StableId
+    hash_algorithm: Sha256Algorithm
+    json_format: JsonFormat
+    hash_fields: StableId
 
 
 class _ArtifactRef(_ArtifactReferenceModel):
-    schema_id: Literal["sop_definition", "dt_snapshot", "dt_context", "sop_evaluation"]
-    schema_version: Literal["1.0.0"]
+    schema_id: Literal["sop_definition", "building_map", "dt_context", "sop_evaluation"]
     artifact_hash: ArtifactHash
 
     @model_validator(mode="after")
-    def _exact_projection(self) -> Self:
+    def _check_hash_rule(self) -> Self:
         expected = {
-            "sop_definition": "sop-definition-document-r1",
-            "dt_snapshot": "dt-snapshot-document-r1",
-            "dt_context": "dt-context-document-r1",
-            "sop_evaluation": "sop-evaluation-document-r1",
+            "sop_definition": SOP_DEFINITION_HASH_FIELDS_ID,
+            "building_map": DT_MAP_HASH_FIELDS_ID,
+            "dt_context": DT_CONTEXT_HASH_FIELDS_ID,
+            "sop_evaluation": SOP_EVALUATION_HASH_FIELDS_ID,
         }[self.schema_id]
-        if self.artifact_hash.projection_id != expected:
+        if self.artifact_hash.hash_fields != expected:
             raise_violations(
                 [
                     ContractViolation(
-                        "INPUT_IDENTITY_MISMATCH",
-                        ("artifact_hash", "projection_id"),
-                        "artifact projection does not match the referenced schema family",
+                        INPUT_IDENTITY_MISMATCH,
+                        ("artifact_hash", "hash_fields"),
+                        "The hash covers different fields from those required for this record.",
                     )
                 ]
             )
@@ -51,25 +66,21 @@ class _ArtifactRef(_ArtifactReferenceModel):
 
 class SopSourceRef(_ArtifactRef):
     schema_id: Literal["sop_definition"]
-    schema_version: Literal["1.0.0"]
     sop_id: StableId
-    sop_data_version: StableId
+    step_set: StableId
 
 
-class DtSnapshotRef(_ArtifactRef):
-    schema_id: Literal["dt_snapshot"]
-    schema_version: Literal["1.0.0"]
-    dt_snapshot_id: StableId
-    dt_snapshot_version: StableId
+class MapReference(_ArtifactRef):
+    schema_id: Literal["building_map"]
+    map_id: StableId
+    map_revision: StableId
 
 
 class DtContextArtifactRef(_ArtifactRef):
     schema_id: Literal["dt_context"]
-    schema_version: Literal["1.0.0"]
     context_id: StableId
 
 
 class EvaluationRef(_ArtifactRef):
     schema_id: Literal["sop_evaluation"]
-    schema_version: Literal["1.0.0"]
     evaluation_id: StableId

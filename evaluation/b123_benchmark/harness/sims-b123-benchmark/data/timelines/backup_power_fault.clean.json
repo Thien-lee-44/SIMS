@@ -1,0 +1,121 @@
+{
+  "difficulty": "simple",
+  "events": [
+    {
+      "event_id": "deliver_ups_fault_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "ups_fault_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The report describes an abnormal UPS condition. The cause and electrical safety are unknown.",
+          "reported_entity_id": "ups-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:backup_power_fault/ups_fault_report",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 1000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_supporting_ups_fault_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "second_ups_fault_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "A second synthetic observation reports the same UPS abnormal condition.",
+          "reported_entity_id": "ups-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:backup_power_fault/second_ups_fault_report",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 31000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_maintenance_scope_question",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "maintenance_scope_question",
+        "modality": "field_report",
+        "observed_offset_ms": 60000,
+        "payload": {
+          "observation": "Affected service scope and equipment-specific maintenance authority remain unverified.",
+          "reported_entity_id": "power-panel-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:backup_power_fault/maintenance_scope_question",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 61000,
+      "sequence": 3
+    }
+  ],
+  "evidence_variant": "clean",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "scenario_id": "backup_power_fault",
+  "scenario_input_id": "reports_with_copies",
+  "scenario_instance_id": "backup_power_fault.clean",
+  "schema_id": "scenario_definition",
+  "split": "sample"
+}

@@ -1,4 +1,4 @@
-"""PLAN-04 §4.2 timezone-qualified timestamps, normalized without precision loss."""
+"""Write times in UTC and keep their exact precision."""
 
 import re
 from datetime import UTC, datetime
@@ -6,6 +6,8 @@ from typing import Annotated
 
 from pydantic import BeforeValidator
 from pydantic_core import PydanticCustomError
+
+from incident_platform.contracts.errors import INVALID_TIMESTAMP
 
 _RFC3339 = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt]"
@@ -15,23 +17,22 @@ _RFC3339 = re.compile(
 
 
 def normalize_timestamp(value: object) -> str:
-    """Reject naive/coerced/unrepresentable times and sub-microsecond input."""
+    """Require a known time zone offset and precision of up to six decimal places."""
     if (
         not isinstance(value, str)
         or _RFC3339.fullmatch(value) is None
-        # RFC 3339 reserves -00:00 for an unknown local offset. Evidence requires
-        # a known instant, so it cannot be normalized as though it meant UTC.
+        # Evidence needs a known time. RFC 3339 uses -00:00 for an unknown offset.
         or value.endswith("-00:00")
     ):
         raise PydanticCustomError(
-            "INVALID_TIMESTAMP",
+            INVALID_TIMESTAMP,
             "expected timezone-qualified RFC 3339 with at most six fractional digits",
         )
     try:
         instant = datetime.fromisoformat(value.upper()).astimezone(UTC)
     except (ValueError, OverflowError) as exc:
         raise PydanticCustomError(
-            "INVALID_TIMESTAMP", "timestamp is not representable as a UTC datetime"
+            INVALID_TIMESTAMP, "timestamp is not representable as a UTC datetime"
         ) from exc
     return instant.isoformat(timespec="microseconds").replace("+00:00", "Z")
 

@@ -1,22 +1,24 @@
-"""Run-owned accepted working State; every mutation uses the existing engine/source gates."""
+"""Apply role proposals through state and source checks."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Final
 
-from incident_platform.agents.projections import EvidenceKey, project_role_state
 from incident_platform.agents.responses import DomainGate, DtGate, RoleProposal, SopGate
+from incident_platform.agents.role_input import EvidenceKey, build_role_input
 from incident_platform.agents.roles import ROLE_SET, RoleDefinition
 from incident_platform.contracts.errors import ContractViolation
 from incident_platform.digital_twin.context_service import ContextService
-from incident_platform.digital_twin.state_integration import apply_dt_context_delta
+from incident_platform.digital_twin.state_updates import apply_dt_context_delta
 from incident_platform.evidence.loader import dump_evidence, parse_evidence
 from incident_platform.evidence.model import AnyEvidenceRecord
-from incident_platform.sop.source_context import SopSourceReader
-from incident_platform.sop.state_integration import (
+from incident_platform.sop.source_interfaces import SopSourceReader
+from incident_platform.sop.state_updates import (
     apply_sop_applicability_delta,
     apply_sop_missing_information_delta,
 )
 from incident_platform.state.binding import StateBinding, bind_incident_state
+from incident_platform.state.change_error_codes import DUPLICATE_DELTA_ID
 from incident_platform.state.delta import (
     AddMissingInformation,
     DeltaActor,
@@ -29,15 +31,18 @@ from incident_platform.state.delta import (
     revalidate_state_delta,
 )
 from incident_platform.state.loader import dump_incident_state, parse_incident_state
-from incident_platform.state.model import IncidentState
+from incident_platform.state.model import PLAN_UNCERTAIN, IncidentState
 from incident_platform.state.replay import replay_state_deltas
 from incident_platform.state.transition import StateTransitionError, apply_state_delta
-from incident_platform.tools.source_material import (
-    EvaluationOwner,
+from incident_platform.tools.checked_state_sources import (
+    SopEvaluationReader,
     SourceMaterialPolicy,
     SourceSelection,
     StateSourceFactory,
 )
+
+SOURCE_SCOPE_MISMATCH: Final = "SOURCE_SCOPE_MISMATCH"
+
 
 ROUTER_ACTOR = DeltaActor(kind="service", actor_id="adaptive-router", role=None)
 
@@ -55,29 +60,29 @@ class AcceptedRoleHistory:
 
 
 class RoleStateSession:
-    """A fresh instance for one workflow; no scenario metadata or provider memory."""
+    """Create one session for each workflow."""
 
     def __init__(
         self,
         state: IncidentState,
-        canonical_evidence: Mapping[EvidenceKey, AnyEvidenceRecord],
+        stored_evidence: Mapping[EvidenceKey, AnyEvidenceRecord],
         *,
         source_reader: SopSourceReader,
-        evaluation_owner: EvaluationOwner,
+        evaluation_reader: SopEvaluationReader,
         context_service: ContextService | None,
         source_material_policy: SourceMaterialPolicy,
     ) -> None:
         self._initial = self._state = parse_incident_state(dump_incident_state(state))
         self._evidence = {
-            key: parse_evidence(dump_evidence(record)) for key, record in canonical_evidence.items()
+            key: parse_evidence(dump_evidence(record)) for key, record in stored_evidence.items()
             if key in {(ref.run_id, ref.evidence_id) for ref in self._state.evidence_refs}
         }
         self.source_reader = source_reader
-        self.evaluation_owner = evaluation_owner
+        self.evaluation_reader = evaluation_reader
         self.context_service = context_service
         self.source_factory = StateSourceFactory(
             policy=source_material_policy, source_reader=source_reader,
-            evaluation_owner=evaluation_owner, context_service=context_service,
+            evaluation_reader=evaluation_reader, context_service=context_service,
         )
         self._deltas: list[StateDelta] = []
         self._used = False
@@ -87,7 +92,7 @@ class RoleStateSession:
         return self._state
 
     @property
-    def canonical_evidence(self) -> Mapping[EvidenceKey, AnyEvidenceRecord]:
+    def stored_evidence(self) -> Mapping[EvidenceKey, AnyEvidenceRecord]:
         return {
             key: parse_evidence(dump_evidence(record)) for key, record in self._evidence.items()
         }
@@ -102,12 +107,12 @@ class RoleStateSession:
 
     def begin(self, role: RoleDefinition) -> None:
         if self._used:
-            _reject("ROLE_SESSION_ALREADY_USED", "each workflow needs a fresh application session")
-        project_role_state(role, self._state, self._evidence)
+            _reject("ROLE_SESSION_ALREADY_USED", "Start a new session for each workflow.")
+        build_role_input(role, self._state, self._evidence)
         self._used = True
 
     def record_routing_attempt(self, delta: StateDelta) -> StateDelta:
-        """Application-owned attempt accounting using only the existing Delta1 counter."""
+        """Count attempts in the app using the incident state counter."""
         checked = revalidate_state_delta(delta)
         if not self._used:
             _reject("ROLE_SESSION_NOT_STARTED", "routing requires a started application session")
@@ -116,7 +121,7 @@ class RoleStateSession:
         ):
             _reject("ROUTING_COUNTER_ONLY", "router accounting permits one installed counter change")
         if any(previous.delta_id == checked.delta_id for previous in self._deltas):
-            _reject("DUPLICATE_DELTA_ID", "an accepted delta identity cannot be reused")
+            _reject(DUPLICATE_DELTA_ID, "an accepted delta identity cannot be reused")
         after = apply_state_delta(self._state, checked)
         self._deltas.append(checked)
         self._state = after
@@ -130,7 +135,7 @@ class RoleStateSession:
 
         The workflow supplies only the successful material selection delivered to
         this invocation. Direct application callers must explicitly select a scope;
-        source recomputation and independent DT permissions remain mandatory.
+        source checks and independent Digital Twin permissions remain mandatory.
         """
         if role not in ROLE_SET:
             _reject("UNREGISTERED_ROLE", "only the installed role definitions can propose")
@@ -140,7 +145,7 @@ class RoleStateSession:
         if any(change.op not in role.allowed_operations for change in delta.changes):
             _reject("ROLE_OPERATION_DENIED", "proposal exceeds the installed role permissions")
         if any(previous.delta_id == delta.delta_id for previous in self._deltas):
-            _reject("DUPLICATE_DELTA_ID", "an accepted delta identity cannot be reused")
+            _reject(DUPLICATE_DELTA_ID, "an accepted delta identity cannot be reused")
         available = {(ref.run_id, ref.evidence_id) for ref in self._state.evidence_refs}
         if any(
             (reference.run_id, reference.evidence_id) not in available
@@ -149,7 +154,7 @@ class RoleStateSession:
             _reject("UNAVAILABLE_ROLE_EVIDENCE", "proposal cites evidence outside accepted State")
         if any(
             isinstance(change, SetRecommendation)
-            and change.recommendation_verification.verification_status != "uncertain"
+            and change.recommendation_verification.verification_status != PLAN_UNCERTAIN
             for change in delta.changes
         ):
             _reject("SELF_VERIFICATION_DENIED", "planning cannot independently verify itself")
@@ -163,7 +168,7 @@ class RoleStateSession:
                 or len(checked_scope.evaluations) > self.source_factory.policy.max_evaluations
                 or len(checked_scope.contexts) > self.source_factory.policy.max_contexts
             ):
-                _reject("SOURCE_SCOPE_MISMATCH", "source scope differs from current State or bounds")
+                _reject(SOURCE_SCOPE_MISMATCH, "source scope differs from current incident state or configured limits")
             permitted = (
                 gate.evaluation in checked_scope.evaluations if isinstance(gate, SopGate)
                 else gate.context in checked_scope.contexts
@@ -175,7 +180,7 @@ class RoleStateSession:
                 change, SetSopApplicability | SetDigitalTwinContext
                 | AddMissingInformation | ResolveMissingInformation
             ) for change in delta.changes):
-                _reject("VERIFIED_SOURCE_REQUIRED", "SOP/DT/missing changes need their source gate")
+                _reject("VERIFIED_SOURCE_REQUIRED", "Check the source before changing a procedure result, Digital Twin result or missing item.")
             after = apply_state_delta(self._state, delta)
         elif isinstance(gate, DtGate):
             if self.context_service is None:

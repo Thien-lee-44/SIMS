@@ -1,0 +1,97 @@
+{
+  "locked_at_utc": "2026-12-01T06:22:56+00:00",
+  "outcomes_read_when_written": false,
+  "design": {
+    "episodes": 216,
+    "fault_episodes": 180,
+    "normal_episodes": 36,
+    "worlds": [
+      "baseline",
+      "correlation_only",
+      "missing",
+      "both"
+    ],
+    "budgets": [
+      4,
+      6,
+      8
+    ],
+    "policies": [
+      "expected_loss",
+      "eced_per_cost",
+      "effecxtive",
+      "information_gain_per_cost",
+      "myopic_value_per_cost"
+    ]
+  },
+  "primary_family": {
+    "world": "baseline",
+    "budget": 6,
+    "population": "all_fault_episodes",
+    "metric": "correct",
+    "comparisons": "expected_loss minus each of four published-ranking comparators",
+    "test": "two-sided exact McNemar",
+    "multiplicity": "Holm step-down adjustment over these four p-values only",
+    "alpha": 0.05
+  },
+  "bootstrap": {
+    "replicates": 5000,
+    "seed": 2026120599,
+    "strata": [
+      "layout",
+      "handler",
+      "mechanism"
+    ],
+    "unit": "whole episode_id",
+    "pairing": "same episode resampling weights across policies and all twelve world/budget cells",
+    "interval": "pointwise 2.5th and 97.5th percentile",
+    "scope": "within-model episode uncertainty conditional on the declared layouts and strata; not independent-building uncertainty"
+  },
+  "sensitivity_090": "Use the supplied .90 gate columns on the same replay; do not tune the cutoff from these outcomes or add its tests to the primary family.",
+  "cpu": "Total CPU = decision_cpu_ms + likelihood_cpu_ms + initial_cpu_ms + tracking_cpu_ms. Timeout totals are retained; unavailable component means are blank, never treated as measured zero.",
+  "subgroups": [
+    "overall all/fault/normal",
+    "layout all/fault/normal",
+    "layout_split all/fault/normal",
+    "expected_source",
+    "mechanism",
+    "normal_variant"
+  ],
+  "pooled_inference": "No inferential table pools the twelve world/budget cells as independent episodes. The full design is 216 base episodes, not 12960 independent observations.",
+  "interpretation": [
+    "All non-primary intervals are pointwise and exploratory; no simultaneous-coverage claim.",
+    "At boundary outcomes, a percentile bootstrap may give a degenerate interval; this does not establish zero risk.",
+    "Conditional timing compares selected sets and cannot replace the penalized timing metric.",
+    "CPU bootstrap variation is across these episodes in this run, not repeated independent hardware runs.",
+    "Keep every observed tie, safety tradeoff and adverse result; do not infer improvement when intervals or error tradeoffs do not support it.",
+    "The correlation axis changes raw persistent noise. The v-history transform can cancel the persistent common factor; do not describe it as isolated harder posterior correlation."
+  ],
+  "authority_protocol_sha256": "9d4af759b7e61f670494d71d49ca28c3b106f64ac39a93b04779d2edf149b19d",
+  "analysis_addendum_sha256": "54a1f119a587f10cd8c559aff931d6d99372d998f4430af6f5b0a4cc9a867d9b",
+  "absolute_rate_intervals": "Companion pointwise Wilson95 binomial intervals for absolute rates, using the applicable case counts; the paired effects retain stratified bootstrap intervals. Wilson intervals are not building-clustered.",
+  "interaction": "Prespecified descriptive B6 interaction per episode/policy: both - correlation_only - missing + baseline. Report paired bootstrap95% intervals for fault-correct,wrong,unknown,false_normal,normal_false_commit,missed_room_minutes,extra_room_minutes,point_reads,totalCPU.",
+  "secondary_subgroups": [
+    "handler",
+    "normal_variant",
+    "fault_applied_to_initial_query_sample",
+    "sensor_bias_unobservable_in_query_window",
+    "sensor_bias_unobservable_in_passive_and_query_window",
+    "predeclared_strength_band"
+  ],
+  "severity_bands": {
+    "equipment_loss_1_minus_strength": "[0,.2),[.2,.45),[.45,1]",
+    "sensor_bias_abs_kelvin": "[0,.75),[.75,1.5),[1.5,infinity)"
+  },
+  "alignment_changes_before_reading_study_outcomes": true,
+  "truth_null_rule": "Only fault_applied_to_initial_query_sample null on a normal episode is not applicable and equals false in replay metadata; no blanket null-boolean coercion.",
+  "case_count_rules": {
+    "correct_wrong_undecided": "all episodes in the reported group; no intersection of successfully committed cases",
+    "false_normal": "fault episodes only",
+    "normal_false_commit": "normal episodes only",
+    "conditional_commit_median": "episodes with a non-null commit, with eligible counts and valid bootstrap counts",
+    "correct_commit_median": "correctly committed episodes only",
+    "penalized_time_seconds": "commit_seconds if correct, otherwise 600 seconds",
+    "false_normal_active_fault": "all fault episodes; joint event false-normal and fault still active at decision, not conditional on the policy-dependent active subset"
+  },
+  "kind": "appleworm_analysis_settings"
+}

@@ -1,0 +1,23 @@
+{
+  "expanded_cases": {
+    "entry_module": "interaction_study.expanded_launcher",
+    "original_manifest_sha256": "9e12d96cdb76f579f8b38f2e5c7b41abcd644b6374b976ff91569a232680bdb3",
+    "rubric_sha256": "d1d407e6adb67eb3b24693fc78b747409340df48339ae83cfbe264870ffe7afb",
+    "study_sha256": "98bd73ae8b3429a412b50e0ec4195d207406f63f241347ff7701d7ed81782050",
+    "workflow_sha256": "8ad195055f714d2d9f6a27187ae9e52bd1be47c849380bcecac75b4b9ac90329"
+  },
+  "new_operating_situations": {
+    "entry_module": "interaction_study.study_launcher",
+    "original_manifest_sha256": "9da2b2d2df24437044261f99de8d7cba78c190303d2123a712ff85cdcc4fb038",
+    "rubric_sha256": "d1d407e6adb67eb3b24693fc78b747409340df48339ae83cfbe264870ffe7afb",
+    "study_sha256": "c2444aab457a5867cab135686a28404d9e3a527eaa7d3fc4e9017e8c450e60a1",
+    "workflow_sha256": "c817ab3f399bec3a0b82995efabf41f657c50aea3a7d52827ac139f2b7aa156f"
+  },
+  "shared_action_context": {
+    "entry_module": "interaction_study.study_launcher",
+    "original_manifest_sha256": "2334f24d820c50ab59cd0b6b3e45b864730d387a6d4b0aeb3e94caa74287024b",
+    "rubric_sha256": "d1d407e6adb67eb3b24693fc78b747409340df48339ae83cfbe264870ffe7afb",
+    "study_sha256": "ab67f822fca010ad6e41b6a6557ec3eccb94bd8ba4a40c8b02636df444249000",
+    "workflow_sha256": "c817ab3f399bec3a0b82995efabf41f657c50aea3a7d52827ac139f2b7aa156f"
+  }
+}

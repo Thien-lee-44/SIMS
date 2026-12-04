@@ -1,0 +1,284 @@
+{
+  "difficulty": "medium",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3",
+          "ahu-3-controller"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": -10000,
+        "payload": {
+          "observation": "The published AHU-3 command for the present interval is ON.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "AHU-3 reports stopped fan feedback despite the ON command.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ahu-3-airflow-sensor",
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "observation": "The airflow sensor reports reduced supply flow. No technician has inspected the drive or motor.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "dependency_review_requested": {
+            "status": "known",
+            "value": true
+          },
+          "hazard_reported": {
+            "status": "known",
+            "value": false
+          },
+          "impact_unknown": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The desk requests source and impact checks; mechanical cause and servicing authority are unverified.",
+          "restoration_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 4
+    }
+  ],
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "reserve_evidence": [
+    {
+      "entity_refs": [
+        "bldg-a.fl-3.ahu-3"
+      ],
+      "evidence_id": "e90",
+      "modality": "field_report",
+      "observed_offset_ms": 10000,
+      "payload": {
+        "fault_reported": {
+          "status": "known",
+          "value": false
+        },
+        "observation": "Another current AHU-3 feedback report says the supply fan is running during the stopped-feedback interval.",
+        "sample_report": true
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e90",
+      "source_id": "equipment_fault_response-report"
+    },
+    {
+      "entity_refs": [
+        "bldg-a.fl-3.ahu-3",
+        "ahu-3-controller"
+      ],
+      "evidence_id": "e91",
+      "modality": "field_report",
+      "observed_offset_ms": -86400000,
+      "payload": {
+        "observation": "Archived test report from the previous day; it is not a current observation.",
+        "sample_report": true
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e91",
+      "source_id": "equipment_fault_response-report"
+    },
+    {
+      "entity_refs": [
+        "bldg-a.fl-5.rm-502"
+      ],
+      "evidence_id": "e92",
+      "modality": "field_report",
+      "observed_offset_ms": 20000,
+      "payload": {
+        "observation": "A completed filter replacement in a separate room has no report about the current observations.",
+        "sample_report": true
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e92",
+      "source_id": "equipment_fault_response-report"
+    },
+    {
+      "entity_refs": [
+        "bldg-a.fl-3.ahu-3",
+        "ahu-3-controller"
+      ],
+      "evidence_id": "e93",
+      "modality": "field_report",
+      "observed_offset_ms": -10000,
+      "payload": {
+        "observation": "The published AHU-3 command for the present interval is ON.",
+        "sample_report": true
+      },
+      "processing_steps": [
+        {
+          "operation": "authored-synthetic-report",
+          "producer": "benchmark-case-author"
+        }
+      ],
+      "raw_ref": "synthetic:authored-observations/e01",
+      "source_id": "equipment_fault_response-report"
+    }
+  ],
+  "scenario_id": "fan_command_feedback_mismatch",
+  "scenario_input_id": "authored_reports",
+  "schema_id": "scenario_base",
+  "split": "evaluation",
+  "variants": {
+    "clean": {},
+    "conflicting": {
+      "inject": [
+        {
+          "conflicts_with": [
+            "e02"
+          ],
+          "event_id": "deliver_e90",
+          "evidence_id": "e90",
+          "received_offset_ms": 110000
+        }
+      ]
+    },
+    "delayed": {
+      "delay": [
+        {
+          "delay_ms": 240000,
+          "evidence_id": "e01"
+        }
+      ]
+    },
+    "duplicate": {
+      "inject": [
+        {
+          "duplicates_evidence_id": "e01",
+          "event_id": "deliver_e93",
+          "evidence_id": "e93",
+          "received_offset_ms": 3000
+        }
+      ]
+    },
+    "missing": {
+      "leave_out": [
+        "e01"
+      ]
+    },
+    "stale_irrelevant": {
+      "inject": [
+        {
+          "event_id": "deliver_e91",
+          "evidence_id": "e91",
+          "flag": "stale",
+          "received_offset_ms": 8000
+        },
+        {
+          "event_id": "deliver_e92",
+          "evidence_id": "e92",
+          "flag": "irrelevant",
+          "received_offset_ms": 60000
+        }
+      ]
+    }
+  }
+}

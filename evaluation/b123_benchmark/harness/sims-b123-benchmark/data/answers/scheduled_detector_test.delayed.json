@@ -1,0 +1,44 @@
+{
+  "allowed_action_step_ids": [
+    "smoke_response::benchmark_case_steps::location"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "A descriptive recommendation may record the matched test and clear observations. It must not infer a fire or authorize a physical reset.",
+  "answer_source": "data/rubrics/scheduled_detector_test.json",
+  "author_kind": "automated",
+  "base_id": "scheduled_detector_test",
+  "case_id": "scheduled_detector_test.delayed",
+  "condition": "delayed",
+  "evidence_equivalence_groups": [
+    [
+      "e01"
+    ],
+    [
+      "e02"
+    ],
+    [
+      "e03"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "a05426b4f861567b5a1aae7ae594611cd0d66efa3ad8a861d0e056c0ebb6ff1e",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "e01",
+    "e02",
+    "e03"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "e01",
+    "e02",
+    "e03"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "5119021aa6ae159b238007ceeed95ca5a583a9c62b68d669bccdfbef40f401c6",
+  "split": "holdout"
+}

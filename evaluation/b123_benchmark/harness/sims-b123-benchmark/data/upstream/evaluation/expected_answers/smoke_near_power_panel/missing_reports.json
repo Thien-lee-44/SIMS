@@ -1,0 +1,34 @@
+{
+  "schema_id": "case_answer_with_sources",
+  "scenario_id": "smoke_near_power_panel",
+  "scenario_input_id": "reports_with_copies",
+  "case_id": "smoke-near-power-panel-missing-evidence",
+  "evidence_variant": "missing",
+  "split": "sample",
+  "required_evidence_ids": [
+    "power_panel_smoke_report",
+    "second_panel_smoke_report"
+  ],
+  "relevant_evidence_ids": [
+    "power_panel_smoke_report",
+    "second_panel_smoke_report"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": true,
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "evidence_equivalence_groups": [
+    [
+      "power_panel_smoke_report"
+    ],
+    [
+      "second_panel_smoke_report"
+    ]
+  ],
+  "author_id": "case-answer-author",
+  "author_kind": "automated",
+  "authoring_ref": "case-answer-authoring",
+  "annotation_status": "draft",
+  "source_scenario_sha256": "db6e79c99dad7bad1668733c42893803d5ee7f58ed0a1efab686a2134acdcc57",
+  "answer_reason": "Hand off to check who is in Room 301 and find out how the site responds to smoke near a power panel. Both facts are needed for a response. The cause and permission to operate the equipment are separate questions. The last report about the current situation is missing. The remaining reports still support the assessment, and the question still needs an answer."
+}

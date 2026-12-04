@@ -1,23 +1,23 @@
-"""Application boundary for accepting canonical evidence deliveries (DATA-02)."""
+"""Check and save evidence when it arrives."""
 
 from incident_platform.ingestion.service import (
     AcceptedEvidence,
-    EvidenceCanonicalStore,
+    EvidenceStore,
     EvidenceDelivery,
     EvidenceIngestionService,
     EvidenceRegistration,
     EvidenceStoreProtocolError,
-    InMemoryEvidenceCanonicalStore,
+    InMemoryEvidenceStore,
     record_from_submission,
 )
 
 __all__ = [
     "AcceptedEvidence",
-    "EvidenceCanonicalStore",
+    "EvidenceStore",
     "EvidenceDelivery",
     "EvidenceIngestionService",
     "EvidenceRegistration",
     "EvidenceStoreProtocolError",
-    "InMemoryEvidenceCanonicalStore",
+    "InMemoryEvidenceStore",
     "record_from_submission",
 ]

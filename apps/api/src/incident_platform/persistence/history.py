@@ -5,21 +5,21 @@ from dataclasses import dataclass
 
 from incident_platform.state.binding import StateBinding
 from incident_platform.state.delta import StateDelta
-from incident_platform.state.reconstruction import (
+from incident_platform.state.rebuild import (
     CommittedHistoryUnavailable,
-    CommittedSnapshotRecord,
+    CommittedSavedState,
 )
 
 
 @dataclass(frozen=True)
 class PostgresHistoryView:
-    snapshot_id: str
+    saved_state_id: str
     target: StateBinding
-    records: tuple[CommittedSnapshotRecord, ...]
+    records: tuple[CommittedSavedState, ...]
     deltas: tuple[StateDelta, ...]
 
-    def snapshot_records(self, snapshot_id: str) -> Sequence[CommittedSnapshotRecord]:
-        if snapshot_id != self.snapshot_id:
+    def saved_state_records(self, saved_state_id: str) -> Sequence[CommittedSavedState]:
+        if saved_state_id != self.saved_state_id:
             raise CommittedHistoryUnavailable("history view belongs to another request")
         return self.records
 

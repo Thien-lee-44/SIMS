@@ -1,35 +1,50 @@
-"""Exact, content-addressed common acceptance policy (ADR 0016)."""
+"""Read the settings used to check an output and identify them by their contents."""
 
 from collections.abc import Mapping
-from hashlib import sha256
-from typing import Literal, cast
+from typing import Annotated, Literal, cast
 
-import rfc8785
-from pydantic import JsonValue, ValidationError, field_validator
+from pydantic import Field, JsonValue, ValidationError, field_validator
 
-from incident_platform.contracts.envelope import check_envelope
+from incident_platform.common.content_hash import hash_bytes
+from incident_platform.common.json_bytes import write_stable_json
 from incident_platform.contracts.errors import (
+    INVALID_JSON_VALUE,
+    NOT_AN_OBJECT,
     ArtifactRejectedError,
     ContractViolation,
     violations_from_pydantic,
 )
-from incident_platform.contracts.fields import StableId
-from incident_platform.contracts.source_snapshot import SourceSnapshotError, source_snapshot
+from incident_platform.contracts.fields import StableId, StateVersion
+from incident_platform.contracts.source_copy import SourceCopyError, copy_source_values
 from incident_platform.contracts.strict_json import find_json_value_problem, strict_json_loads
 from incident_platform.contracts.text import NonBlankText
 from incident_platform.inference.model import PositiveInt
 from incident_platform.output.full_model import FullRecord
-from incident_platform.output.full_validator import OutputValidationPolicy
 
 ACCEPTANCE_POLICY_ID = "full-output-acceptance"
+
+
+class ExecutionCounts(FullRecord):
+    retrieval_count: StateVersion
+    replan_count: StateVersion
+    agent_call_count: StateVersion
+
+
+class OutputValidationPolicy(FullRecord):
+    policy_id: StableId
+    policy_version: StableId
+    max_retrievals: StateVersion
+    max_replans: StateVersion
+    max_agent_calls: StateVersion
+    max_raw_output_chars: Annotated[int, Field(strict=True, ge=1)]
 
 
 class AssessorIdentity(FullRecord):
     """Installed assessor identity and all effective non-secret settings.
 
     This identity pins application selection, not proof of semantic correctness.
-    Model-backed assessors require their own inference accounting and are not part
-    of the one-call runner's in-process profile.
+    Count the assessor's model calls separately. The one-call runner
+    uses only assessors that run without a model.
     """
 
     kind: Literal["in_process", "verification_role"]
@@ -40,8 +55,7 @@ class AssessorIdentity(FullRecord):
     @field_validator("settings", mode="before")
     @classmethod
     def _settings_arrays(cls, value: object) -> object:
-        # FullRecord first preserves/checks original attributes using source_snapshot.
-        # That safe snapshot represents JSON arrays as tuples; JsonValue requires lists.
+        # FullRecord copies arrays as tuples. Pydantic needs lists for JSON values.
         return _json_arrays(value)
 
 
@@ -54,10 +68,7 @@ def _json_arrays(value: object) -> object:
 
 
 class AcceptancePolicyBundle(FullRecord):
-    schema_id: Literal["acceptance_policy_bundle"]
-    schema_version: Literal["1.0.0"]
-    validator_version: Literal["full-output-validator-r1"]
-    output_schema_version: Literal["2.0.0"]
+    schema_id: Literal["state_output_policy"]
     policy: OutputValidationPolicy
     assessor: AssessorIdentity
     assessor_timeout_ms: PositiveInt
@@ -75,25 +86,24 @@ class AcceptancePolicyError(ArtifactRejectedError):
 
 def parse_acceptance_policy(value: object) -> AcceptancePolicyBundle:
     try:
-        document = source_snapshot(value)
-    except SourceSnapshotError as exc:
+        document = copy_source_values(value)
+    except SourceCopyError as exc:
         raise AcceptancePolicyError(exc.violations) from exc
     except AttributeError as exc:
         raise AcceptancePolicyError(
             (
                 ContractViolation(
-                    "INVALID_JSON_VALUE",
+                    INVALID_JSON_VALUE,
                     (),
                     "policy metadata is unreadable",
                 ),
             )
         ) from exc
     if not isinstance(document, Mapping):
-        raise AcceptancePolicyError((ContractViolation("NOT_AN_OBJECT", (), "expected policy"),))
-    check_envelope(document, "acceptance_policy_bundle", frozenset({"1.0.0"}))
+        raise AcceptancePolicyError((ContractViolation(NOT_AN_OBJECT, (), "expected policy"),))
     problem = find_json_value_problem(document)
     if problem is not None:
-        raise AcceptancePolicyError((ContractViolation("INVALID_JSON_VALUE", (), problem),))
+        raise AcceptancePolicyError((ContractViolation(INVALID_JSON_VALUE, (), problem),))
     try:
         return AcceptancePolicyBundle.model_validate(document)
     except ValidationError as exc:
@@ -108,6 +118,6 @@ def dump_acceptance_policy(value: AcceptancePolicyBundle) -> dict[str, JsonValue
     return cast(dict[str, JsonValue], parse_acceptance_policy(value).model_dump(mode="json"))
 
 
-def acceptance_policy_version(value: AcceptancePolicyBundle) -> str:
-    """Every effective value participates; no hash or caller ID grants authority."""
-    return "sha256-" + sha256(rfc8785.dumps(dump_acceptance_policy(value))).hexdigest()
+def acceptance_policy_hash(value: AcceptancePolicyBundle) -> str:
+    """Hash the full set of rules used to check a reply."""
+    return "sha256-" + hash_bytes(write_stable_json(dump_acceptance_policy(value)))

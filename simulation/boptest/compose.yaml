@@ -1,0 +1,58 @@
+x-proxy-settings: &proxy_settings
+  HTTP_PROXY: ''
+  HTTPS_PROXY: ''
+  ALL_PROXY: ''
+  http_proxy: ''
+  https_proxy: ''
+  all_proxy: ''
+  NO_PROXY: '*'
+  no_proxy: '*'
+x-service-settings: &service_settings
+  <<: *proxy_settings
+  AWS_ACCESS_KEY_ID: simulation
+  AWS_SECRET_ACCESS_KEY: simulation-only-object-store
+  BOPTEST_REGION: us-west-1
+  BOPTEST_S3_BUCKET: boptest
+  BOPTEST_INTERNAL_S3_URL: http://objects:9000
+  BOPTEST_REDIS_HOST: redis
+  BOPTEST_TIMEOUT: '30'
+  BOPTEST_MESSAGE_TIMEOUT: '30000'
+  BOPTEST_DASHBOARD_SERVER: http://127.0.0.1:9
+services:
+  web:
+    image: ghcr.io/ibpsa/boptest-web:v0.9.0@sha256:707cdc0fd0144b944b7c6812f6fa21564c3c1320ac87b28d305ce72002d31ebc
+    environment:
+      <<: *service_settings
+      NODE_ENV: production
+      BOPTEST_PUBLIC_S3_URL: http://objects:9000
+      BOPTEST_USE_TEST_USERS: 'false'
+    networks: [default, loopback]
+    ports:
+      - '127.0.0.1::80'
+    depends_on:
+      - redis
+      - objects
+  worker:
+    image: ${BOPTEST_WORKER_IMAGE:-ghcr.io/ibpsa/boptest-worker:v0.9.0@sha256:08ae9e6f49ff05c38847174fb776e547888c962f2d0b283ae45ebc6f972f0bb7}
+    environment:
+      <<: *service_settings
+      BOPTEST_LOGLEVEL: INFO
+    depends_on:
+      - redis
+      - objects
+  redis:
+    image: redis:7.4.2@sha256:fbdbaea47b9ae4ecc2082ecdb4e1cea81e32176ffb1dcf643d422ad07427e5d9
+  objects:
+    image: chrislusf/seaweedfs:3.85@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a
+    environment: *proxy_settings
+    command: server -dir=/data -master.volumeSizeLimitMB=16 -volume.minFreeSpace=64MiB -volume.max=16 -ip=objects -ip.bind=0.0.0.0 -s3 -s3.port=9000 -s3.config=/run/keys/access.json
+    volumes:
+      - './storage_access.json:/run/keys/access.json:ro'
+      - boptest_files:/data
+volumes:
+  boptest_files:
+networks:
+  default:
+    internal: true
+  loopback:
+    driver: bridge

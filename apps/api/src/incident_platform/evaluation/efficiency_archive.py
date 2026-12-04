@@ -1,40 +1,43 @@
-"""ADR0041: immutable efficiency lineage, distinct from source authorization."""
+"""immutable efficiency lineage, distinct from source authorization."""
 
 import os
 import stat
 from dataclasses import dataclass
-from hashlib import sha256
 from pathlib import Path
 from typing import Annotated, Literal, Self, get_args
 
 from pydantic import Field, model_validator
 
-from incident_platform.contracts.envelope import check_envelope
+from incident_platform.common.content_hash import hash_bytes
 from incident_platform.contracts.fields import StableId
 from incident_platform.contracts.strict_json import strict_json_loads
-from incident_platform.evaluation.paired_dev import (
+from incident_platform.evaluation.paired_report_inputs import (
+    EfficiencyMetric,
+    _build_paired_metric_input,
+    _CheckedBatchInputs,
+    _verified_efficiency_source,
+)
+from incident_platform.evaluation.paired_run_stats import (
     MAX_ARTIFACT_BYTES,
     PairedAnalysis,
-    analyze_paired_dev,
+    analyze_paired_runs,
     load_paired_analysis,
     serialize_paired_analysis,
 )
-from incident_platform.evaluation.paired_source import (
-    EfficiencyMetric,
-    _EfficiencySource,
-    _project_efficiency,
-    _verified_efficiency_source,
+from incident_platform.experiments.inputs.tool_run_plan import (
+    TOOL_RUN_MANIFEST,
+    SourceToolRunPlan,
+    ToolRunManifestKind,
 )
-from incident_platform.experiments.archive_publication import publish_inspected_files
-from incident_platform.experiments.common_plan import FrozenCommonPlan
-from incident_platform.experiments.common_runner import CommonAttemptEnvironment
-from incident_platform.experiments.export import (
+from incident_platform.experiments.runs.run_tool_cases import CommonAttemptEnvironment
+from incident_platform.experiments.storage.batch_export import (
     ExportIntegrityError,
     _entry_mode,
     _require_empty_target,
 )
-from incident_platform.experiments.records import Sha256Hex
-from incident_platform.experiments.role_replay import typed_bytes
+from incident_platform.experiments.storage.publish_files import publish_inspected_files
+from incident_platform.experiments.storage.replay_roles import typed_bytes
+from incident_platform.experiments.storage.run_records import Sha256Hex
 from incident_platform.inference.model import NonNegativeInt, PositiveInt
 from incident_platform.output.full_model import FullRecord
 
@@ -45,8 +48,7 @@ _FILENAMES = frozenset(f"{metric}.json" for metric in _METRICS)
 
 
 class EfficiencySourceReference(FullRecord):
-    schema_id: Literal["export_manifest"]
-    schema_version: Literal["4.0.0"]
+    schema_id: ToolRunManifestKind
     export_id: StableId
     suite_id: StableId
     batch_id: StableId
@@ -56,8 +58,7 @@ class EfficiencySourceReference(FullRecord):
 class EfficiencyResultReference(FullRecord):
     metric_id: EfficiencyMetric
     path: str
-    schema_id: Literal["dev_base_paired_analysis"]
-    schema_version: Literal["1.0.0"]
+    schema_id: Literal["paired_case_analysis"]
     byte_length: Annotated[PositiveInt, Field(le=MAX_ARTIFACT_BYTES)]
     bytes_sha256: Sha256Hex
 
@@ -69,13 +70,10 @@ class EfficiencyResultReference(FullRecord):
 
 
 class EfficiencyIndex(FullRecord):
-    schema_id: Literal["dev_efficiency_index"]
-    schema_version: Literal["1.0.0"]
-    purpose: Literal["development_efficiency_lineage_only"]
-    derivation_version: Literal["common-efficiency-input-r1"]
+    schema_id: Literal["efficiency_report_index"]
     source: EfficiencySourceReference
     results: Annotated[tuple[EfficiencyResultReference, ...], Field(min_length=1, max_length=4)]
-    publication_offline_assessments: NonNegativeInt
+    output_reviews_during_save: NonNegativeInt
 
     @model_validator(mode="after")
     def _inventory(self) -> Self:
@@ -87,7 +85,7 @@ class EfficiencyIndex(FullRecord):
 
 @dataclass(frozen=True)
 class InspectedEfficiencyBundle:
-    """Structural inspection only; parsed references do not establish authority."""
+    """Read the saved fields for review. Check sources and permissions before using them."""
 
     index: EfficiencyIndex
     reports: tuple[PairedAnalysis, ...]
@@ -96,10 +94,10 @@ class InspectedEfficiencyBundle:
 
 @dataclass(frozen=True)
 class VerifiedEfficiencyBundle:
-    """Result of this fresh operation, not a serialized or reusable access grant."""
+    """Hold the result for the current check."""
 
     bundle: InspectedEfficiencyBundle
-    offline_assessments: int
+    output_reviews_during_check: int
 
 
 def load_efficiency_index(raw: str | bytes) -> EfficiencyIndex:
@@ -108,13 +106,12 @@ def load_efficiency_index(raw: str | bytes) -> EfficiencyIndex:
     document = strict_json_loads(raw)
     if not isinstance(document, dict):
         raise TypeError("efficiency index must be an object")
-    check_envelope(document, "dev_efficiency_index", frozenset({"1.0.0"}))
     return EfficiencyIndex.model_validate(document)
 
 
-def _read_bounded(path: Path, limit: int) -> bytes:
+def _read_with_size_limit(path: Path, limit: int) -> bytes:
     if not stat.S_ISREG(_entry_mode(path)) or path.stat().st_size > limit:
-        raise ExportIntegrityError("efficiency artifact is not a bounded regular file")
+        raise ExportIntegrityError("The efficiency file must be a regular file within the size limit.")
     with path.open("rb") as stream:
         raw = stream.read(limit + 1)
     if len(raw) > limit:
@@ -126,7 +123,7 @@ def inspect_efficiency_bundle(directory: Path) -> InspectedEfficiencyBundle:
     if not stat.S_ISDIR(_entry_mode(directory)):
         raise ExportIntegrityError("efficiency bundle must be an ordinary directory")
     paths: list[str] = []
-    # Flat and bounded: never descend into caller-selected paths or subdirectories.
+    # Read only the files directly inside the report directory.
     with os.scandir(directory) as entries:
         for directory_entry in entries:
             path = directory / directory_entry.name
@@ -139,16 +136,16 @@ def inspect_efficiency_bundle(directory: Path) -> InspectedEfficiencyBundle:
             paths.append(path.name)
     if INDEX_PATH not in paths:
         raise ExportIntegrityError("efficiency index is missing")
-    raw_index = _read_bounded(directory / INDEX_PATH, MAX_INDEX_BYTES)
+    raw_index = _read_with_size_limit(directory / INDEX_PATH, MAX_INDEX_BYTES)
     index = load_efficiency_index(raw_index)
     if set(paths) != {INDEX_PATH, *(entry.path for entry in index.results)}:
         raise ExportIntegrityError("efficiency bundle differs from exact index inventory")
     content = {INDEX_PATH: raw_index}
     reports = []
     for entry in index.results:
-        raw = _read_bounded(directory / entry.path, MAX_ARTIFACT_BYTES)
-        if len(raw) != entry.byte_length or sha256(raw).hexdigest() != entry.bytes_sha256:
-            raise ExportIntegrityError("efficiency report differs from retained bytes")
+        raw = _read_with_size_limit(directory / entry.path, MAX_ARTIFACT_BYTES)
+        if len(raw) != entry.byte_length or hash_bytes(raw) != entry.bytes_sha256:
+            raise ExportIntegrityError("efficiency report differs from saved bytes")
         report = load_paired_analysis(raw)
         if report.input.metric.metric_id != entry.metric_id or (
             report.input.suite_id,
@@ -171,25 +168,24 @@ def _selection(metrics: tuple[EfficiencyMetric, ...]) -> tuple[EfficiencyMetric,
     return tuple(sorted(metrics))
 
 
-def _source_reference(source: _EfficiencySource) -> EfficiencySourceReference:
+def _source_reference(source: _CheckedBatchInputs) -> EfficiencySourceReference:
     manifest = source.checked.manifest
     return EfficiencySourceReference(
-        schema_id="export_manifest",
-        schema_version="4.0.0",
+        schema_id=TOOL_RUN_MANIFEST,
         export_id=manifest.export_id,
         suite_id=manifest.suite_id,
         batch_id=manifest.batch_id,
-        manifest_bytes_sha256=sha256(source.checked.content["manifest.json"]).hexdigest(),
+        manifest_bytes_sha256=hash_bytes(source.checked.content["manifest.json"]),
     )
 
 
-def _derive_files(
-    source: _EfficiencySource, metrics: tuple[EfficiencyMetric, ...]
+def _build_report_files(
+    source: _CheckedBatchInputs, metrics: tuple[EfficiencyMetric, ...]
 ) -> dict[str, bytes]:
     files = {}
     references = []
     for metric in metrics:
-        report = analyze_paired_dev(_project_efficiency(source, metric))
+        report = analyze_paired_runs(_build_paired_metric_input(source, metric))
         raw = serialize_paired_analysis(report).encode("utf-8")
         path = f"{metric}.json"
         files[path] = raw
@@ -197,20 +193,16 @@ def _derive_files(
             EfficiencyResultReference(
                 metric_id=metric,
                 path=path,
-                schema_id="dev_base_paired_analysis",
-                schema_version="1.0.0",
+                schema_id="paired_case_analysis",
                 byte_length=len(raw),
-                bytes_sha256=sha256(raw).hexdigest(),
+                bytes_sha256=hash_bytes(raw),
             )
         )
     index = EfficiencyIndex(
-        schema_id="dev_efficiency_index",
-        schema_version="1.0.0",
-        purpose="development_efficiency_lineage_only",
-        derivation_version="common-efficiency-input-r1",
+        schema_id="efficiency_report_index",
         source=_source_reference(source),
         results=tuple(references),
-        publication_offline_assessments=source.checked.offline_assessments,
+        output_reviews_during_save=source.checked.output_reviews_during_check,
     )
     files[INDEX_PATH] = typed_bytes(index)
     load_efficiency_index(files[INDEX_PATH])
@@ -227,26 +219,26 @@ async def verify_efficiency_bundle(
     directory: Path,
     *,
     source_directory: Path,
-    expected_plan: FrozenCommonPlan,
+    expected_plan: SourceToolRunPlan,
     environment: CommonAttemptEnvironment,
 ) -> VerifiedEfficiencyBundle:
     _separate(directory, source_directory)
     inspected = inspect_efficiency_bundle(directory)
     source = await _verified_efficiency_source(source_directory, expected_plan, environment)
     metrics = tuple(entry.metric_id for entry in inspected.index.results)
-    expected = _derive_files(source, metrics)
+    expected = _build_report_files(source, metrics)
     if dict(inspected.content) != expected:
         raise ExportIntegrityError(
-            "efficiency lineage or analysis differs from freshly verified source"
+            "efficiency lineage or analysis differs from checked again source"
         )
-    return VerifiedEfficiencyBundle(inspected, source.checked.offline_assessments)
+    return VerifiedEfficiencyBundle(inspected, source.checked.output_reviews_during_check)
 
 
 async def write_efficiency_bundle(
     directory: Path,
     *,
     source_directory: Path,
-    expected_plan: FrozenCommonPlan,
+    expected_plan: SourceToolRunPlan,
     environment: CommonAttemptEnvironment,
     metrics: tuple[EfficiencyMetric, ...],
 ) -> VerifiedEfficiencyBundle:
@@ -256,12 +248,12 @@ async def write_efficiency_bundle(
         _entry_mode(directory)
     _require_empty_target(directory)
     source = await _verified_efficiency_source(source_directory, expected_plan, environment)
-    files = _derive_files(source, selected)
+    files = _build_report_files(source, selected)
 
     async def inspect_staging(path: Path) -> VerifiedEfficiencyBundle:
         inspected = inspect_efficiency_bundle(path)
         if dict(inspected.content) != files:
-            raise ExportIntegrityError("efficiency staging bytes differ from verified derivation")
-        return VerifiedEfficiencyBundle(inspected, source.checked.offline_assessments)
+            raise ExportIntegrityError("staged efficiency bytes differ from the checked calculation")
+        return VerifiedEfficiencyBundle(inspected, source.checked.output_reviews_during_check)
 
     return await publish_inspected_files(directory, files, inspect_staging)

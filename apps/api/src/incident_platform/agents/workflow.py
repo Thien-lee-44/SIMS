@@ -1,17 +1,15 @@
-"""Executable B3 fixed workflow using the shared inference/tool/output application boundaries.
+"""Run and check the five roles used by the fixed and adaptive workflows."""
 
-This is a callable artifact path, not a frozen comparison batch or empirical B3 result.
-It introduces no alternate State, provider framework or config/run wire version.
-"""
 
 import asyncio
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Literal, Protocol
+from typing import Final, Literal, Protocol, get_args
 
-from incident_platform.agents.capture import (
-    AcceptanceCapture,
+from incident_platform.agents.fixed_schedule import drive_fixed_roles
+from incident_platform.agents.record_actions import (
+    AcceptanceTrace,
     actor_for,
     begin_delta,
     begin_inference,
@@ -22,14 +20,28 @@ from incident_platform.agents.capture import (
     finish_role,
     state_basis,
 )
-from incident_platform.agents.fixed_schedule import drive_fixed_roles
-from incident_platform.agents.projections import project_role_state
 from incident_platform.agents.responses import RoleResponse, load_role_response
-from incident_platform.agents.roles import ROLE_SET, RoleDefinition, RoleId
-from incident_platform.agents.state_session import AcceptedRoleHistory, RoleStateSession, role_actor
+from incident_platform.agents.role_ids import (
+    ROLE_PLANNING,
+    ROLE_SOP_CONTEXT_RETRIEVAL,
+    ROLE_VERIFICATION,
+    RoleId,
+)
+from incident_platform.agents.role_input import build_role_input
+from incident_platform.agents.roles import ROLE_SET, RoleDefinition
+from incident_platform.agents.state_session import (
+    SOURCE_SCOPE_MISMATCH,
+    AcceptedRoleHistory,
+    RoleStateSession,
+    role_actor,
+)
 from incident_platform.contracts.errors import ArtifactRejectedError
+from incident_platform.contracts.reply_check_codes import ACCEPTANCE_DEPENDENCY_FAILURE
 from incident_platform.contracts.strict_json import InvalidJsonError
 from incident_platform.inference.model import (
+    CALL_COMPLETED,
+    CALL_PROVIDER_ERROR,
+    ROLE_INPUT_FIELD,
     GenerationSettings,
     InferenceRequest,
     InferenceResult,
@@ -41,37 +53,65 @@ from incident_platform.inference.model import (
     ToolRequest,
 )
 from incident_platform.inference.port import InferencePort
-from incident_platform.output.acceptance import AcceptanceResult, assess_full_output
-from incident_platform.output.full_model import FullRecord, FullStructuredOutput, StateOutputBasis
-from incident_platform.output.full_validator import (
-    ExecutionCounts,
-    FullOutputContext,
-    VerificationClaim,
+from incident_platform.output.acceptance import (
+    ACCEPTANCE_CANCELLED,
+    ACCEPTANCE_FAILED,
+    AcceptanceResult,
+    assess_full_output,
 )
+from incident_platform.output.full_model import FullRecord, FullStructuredOutput, StateOutputBasis
+from incident_platform.output.full_validator import FullOutputContext, VerificationClaim
+from incident_platform.output.operator_response import operator_response_instructions
+from incident_platform.output.policy import ExecutionCounts
 from incident_platform.state.binding import verify_state_binding
 from incident_platform.state.model import IncidentState
-from incident_platform.tools.executor import ToolExecutor, ToolRegistry
-from incident_platform.tools.model import ToolExecution, ToolLimits, ToolPermissions, ToolScope
-from incident_platform.tools.source_material import (
+from incident_platform.tools.checked_state_sources import (
     SourceMaterial,
     SourceMaterialPolicy,
     SourceSelection,
 )
-from incident_platform.tracing.model import DiagnosticCode, InputRef, ToolPolicy, _TraceRecord
+from incident_platform.tools.executor import ToolExecutor, ToolRegistry
+from incident_platform.tools.model import (
+    TOOL_CALL_SUCCEEDED,
+    TOOL_CALL_TIMED_OUT,
+    ToolExecution,
+    ToolLimits,
+    ToolPermissions,
+    ToolScope,
+)
+from incident_platform.tracing.errors import (
+    ACTION_CANCELLED_CODE,
+    ACTION_TIMEOUT_CODE,
+    INVALID_RESULT,
+    OPERATION_ERROR,
+    POLICY_REJECTED,
+    STATE_TRANSITION_REJECTED,
+)
+from incident_platform.tracing.model import (
+    TRACE_ACTION_ERROR,
+    ActionIssueCode,
+    InputRef,
+    ToolPolicy,
+    _TraceRecord,
+)
 from incident_platform.tracing.session import ActionHandle, TraceSession
 
 
 class RoleExecutionPolicy(FullRecord):
-    """Shared role bounds; orchestration supplies its own explicit policy."""
+    """Set role limits and take the policy from the workflow."""
 
     max_rounds_per_role: PositiveInt
     max_tool_rounds: NonNegativeInt
     max_proposals_per_response: NonNegativeInt
 
 
+FixedPolicyId = Literal["run_roles_in_fixed_order"]
+RUN_ROLES_IN_FIXED_ORDER: Final = get_args(FixedPolicyId)[0]
+
+
 class FixedWorkflowPolicy(RoleExecutionPolicy):
-    policy_id: Literal["b3-fixed-five-role"]
-    policy_version: Literal["fixed-workflow-r1"]
+    policy_id: FixedPolicyId
+
     failure_policy: Literal["stop_on_failure"]
 
 
@@ -90,6 +130,16 @@ class WorkflowTools:
     timeout_ms: int
 
 
+ROLE_STEP_SUCCEEDED: Final = "succeeded"
+ROLE_STEP_REJECTED: Final = "rejected"
+ROLE_STEP_TIMED_OUT: Final = "timeout"
+ROLE_STEP_ERROR: Final = "error"
+ROLE_STEP_NOT_STARTED: Final = "not_started"
+
+
+ROLE_STEP_CANCELLED: Final = "cancelled"
+
+
 StageStatus = Literal["succeeded", "rejected", "error", "timeout", "cancelled", "not_started"]
 
 
@@ -106,7 +156,7 @@ class RoleStageOutcome:
 
 
 @dataclass
-class _Progress:
+class RoleProgress:
     role: RoleDefinition
     status: StageStatus = "not_started"
     error_code: str | None = None
@@ -124,6 +174,11 @@ class _Progress:
         )
 
 
+WORKFLOW_COMPLETED: Final = "completed"
+WORKFLOW_FAILED: Final = "failed"
+WORKFLOW_CANCELLED: Final = "cancelled"
+
+
 @dataclass(frozen=True)
 class FixedWorkflowResult:
     status: Literal["completed", "failed", "cancelled"]
@@ -137,22 +192,22 @@ class FixedWorkflowResult:
 
 
 class WorkflowRecorder(Protocol):
-    """Retain every started workflow, including safe failures and cancellation."""
+    """Save every started workflow, including failures and cancellation."""
 
     def record(self, result: FixedWorkflowResult) -> None: ...
 
 
-class _StageFailure(Exception):
+class RoleRunError(Exception):
     def __init__(
-        self, code: str, *, status: StageStatus = "rejected",
-        diagnostic: DiagnosticCode = "INVALID_RESULT",
+        self, code: str, *, status: StageStatus = ROLE_STEP_REJECTED,
+        trace_code: ActionIssueCode = INVALID_RESULT,
     ) -> None:
         super().__init__(code)
-        self.code, self.status, self.diagnostic = code, status, diagnostic
+        self.code, self.status, self.trace_code = code, status, trace_code
 
 
 class RoleExecutor:
-    """One role/acceptance executor shared by fixed and experimental orchestration."""
+    """Run roles and check their answers for the fixed and adaptive workflows."""
 
     def __init__(
         self,
@@ -169,10 +224,11 @@ class RoleExecutor:
         assessor_timeout_ms: int | None = None,
         before_inference: Callable[[], None] | None = None,
         before_publication: Callable[[], None] | None = None,
+        keep_settings: bool = False,
     ) -> None:
         self.state_session = state_session
         self.inference = WorkflowInference.model_validate(inference)
-        self._execution_policy = RoleExecutionPolicy.model_validate(policy.model_dump(include={
+        self.execution_policy = RoleExecutionPolicy.model_validate(policy.model_dump(include={
             "max_rounds_per_role", "max_tool_rounds", "max_proposals_per_response",
         }))
         self.port, self.trace, self.tools = port, trace, tools
@@ -185,10 +241,9 @@ class RoleExecutor:
         self.before_inference = before_inference
         self.before_publication = before_publication
         self.max_agent_calls = max_agent_calls
-        self._progress = [_Progress(role) for role in ROLE_SET]
         self._results: dict[str, InferenceResult] = {}
         self._call_ids: set[str] = set()
-        self._acceptance: AcceptanceResult | None = None
+        self.acceptance: AcceptanceResult | None = None
         self._acceptance_context: FullOutputContext | None = None
         state = self.state_session.current_state
         if (state.run_id, state.incident_id) != (trace.context_ids[0], trace.context_ids[2]):
@@ -196,9 +251,23 @@ class RoleExecutor:
         if not 0 < tools.timeout_ms <= tools.limits.max_timeout_ms:
             raise ValueError("tool timeout exceeds the installed tool policy")
 
-    @property
-    def execution_policy(self) -> RoleExecutionPolicy:
-        return self._execution_policy
+        self._keep_settings = keep_settings
+
+    _settings_fields = frozenset({
+        "state_session", "inference", "execution_policy", "port", "trace", "tools",
+        "output_context", "new_call_id", "before_inference", "assessor_timeout_ms",
+        "max_agent_calls", "before_publication",
+    })
+
+    def __setattr__(self, name: str, value: object) -> None:
+        if getattr(self, "_keep_settings", False) and name in self._settings_fields:
+            raise AttributeError("checked role settings cannot be replaced")
+        super().__setattr__(name, value)
+
+    def __delattr__(self, name: str) -> None:
+        if getattr(self, "_keep_settings", False) and name in self._settings_fields:
+            raise AttributeError("checked role settings cannot be removed")
+        super().__delattr__(name)
 
     def result_for(self, call_id: str) -> object | None:
         return self._results.get(call_id)
@@ -214,7 +283,7 @@ class RoleExecutor:
             state_version=self.state_session.current_state.state_version, role=role.role_id,
         )
 
-    def _output_context(self) -> FullOutputContext:
+    def build_output_context(self) -> FullOutputContext:
         state = self.state_session.current_state
         context = FullOutputContext.model_validate(self.output_context(
             state, ExecutionCounts(
@@ -224,47 +293,46 @@ class RoleExecutor:
             ),
         ))
         if not isinstance(context.basis, StateOutputBasis):
-            raise _StageFailure("STATE_OUTPUT_BASIS_REQUIRED")
+            raise RoleRunError("STATE_OUTPUT_BASIS_REQUIRED")
         verify_state_binding(context.basis.state, state)
         return context
 
-    async def _invoke(
+    async def _build_request(
         self,
-        progress: _Progress,
-        parent: ActionHandle,
+        progress: RoleProgress,
         *,
         extra: dict[str, object],
         assessment_context: FullOutputContext | None = None,
-    ) -> InferenceResult:
+    ) -> InferenceRequest:
         progress.source_scope = None
         context = (FullOutputContext.model_validate(assessment_context)
-                   if assessment_context is not None else self._output_context())
+                   if assessment_context is not None else self.build_output_context())
         if assessment_context is not None:
-            if progress.role.role_id != "verification" or not isinstance(context.basis, StateOutputBasis):
-                raise _StageFailure("ASSESSMENT_CONTEXT_SCOPE_MISMATCH")
+            if progress.role.role_id != ROLE_VERIFICATION or not isinstance(context.basis, StateOutputBasis):
+                raise RoleRunError("ASSESSMENT_CONTEXT_SCOPE_MISMATCH")
             state = self.state_session.current_state
             verify_state_binding(context.basis.state, state)
             if context.counts != ExecutionCounts(retrieval_count=state.routing_metadata.retrieval_count,
                 replan_count=state.routing_metadata.replan_count, agent_call_count=self.actual_agent_calls):
-                raise _StageFailure("ASSESSMENT_CONTEXT_SCOPE_MISMATCH")
+                raise RoleRunError("ASSESSMENT_CONTEXT_SCOPE_MISMATCH")
         if (
             self.actual_agent_calls >= context.policy.max_agent_calls
             or (self.max_agent_calls is not None and self.actual_agent_calls >= self.max_agent_calls)
         ):
-            raise _StageFailure("AGENT_CALL_LIMIT", diagnostic="POLICY_REJECTED")
+            raise RoleRunError("AGENT_CALL_LIMIT", trace_code=POLICY_REJECTED)
         role = progress.role
-        projection = project_role_state(
-            role, self.state_session.current_state, self.state_session.canonical_evidence,
+        role_input = build_role_input(
+            role, self.state_session.current_state, self.state_session.stored_evidence,
         )
         source_material: object = {}
-        if role.role_id in ("sop_context_retrieval", "planning"):
+        if role.role_id in (ROLE_SOP_CONTEXT_RETRIEVAL, ROLE_PLANNING):
             selection = self._source_selection(context)
             executor = self._executor(progress, context=context)
             execution = await self._execute_tool(
                 progress, executor,
                 ToolRequest(
                     name=self.state_session.source_factory.declaration.name,
-                    version=self.state_session.source_factory.declaration.version,
+                    source_kind=self.state_session.source_factory.declaration.source_kind,
                     arguments_json=selection.model_dump_json(),
                 ),
             )
@@ -274,25 +342,25 @@ class RoleExecutor:
                 material.selection != selection
                 or material.policy != self.state_session.source_factory.policy
             ):
-                raise _StageFailure("SOURCE_SCOPE_MISMATCH", diagnostic="POLICY_REJECTED")
+                raise RoleRunError(SOURCE_SCOPE_MISMATCH, trace_code=POLICY_REJECTED)
             verify_state_binding(material.selection.state, self.state_session.current_state)
             progress.source_scope = material.selection
             source_material = material.model_dump(mode="json")
         call_id = self.new_call_id()
         if call_id in self._call_ids:
-            raise _StageFailure("DUPLICATE_CALL_ID")
+            raise RoleRunError("DUPLICATE_CALL_ID")
         self._call_ids.add(call_id)
-        request = InferenceRequest(
+        return InferenceRequest(
             call_id=call_id, context=self._context(role), model=self.inference.model,
             settings=self.inference.settings, prompt=role.prompt,
             messages=(
                 Message(
-                    role="system", content=role.instructions + "\nResponse JSON Schema: " +
+                    role="system", content=operator_response_instructions(role.instructions, role.role_id, role_input.json_text) + "\nResponse JSON Schema: " +
                     json.dumps(RoleResponse.model_json_schema(), sort_keys=True, separators=(",", ":")),
                 ),
                 Message(
                     role="user", content=json.dumps({
-                        "projection": json.loads(projection.json_text),
+                        ROLE_INPUT_FIELD: json.loads(role_input.json_text),
                         "installed_actor": role_actor(role).model_dump(mode="json"),
                         "permitted_delta_operations": role.allowed_operations,
                         "source_material": source_material,
@@ -302,71 +370,82 @@ class RoleExecutor:
             ),
             allowed_tools=role.allowed_tools, timeout_ms=self.inference.timeout_ms,
         )
+
+    async def _invoke(
+        self,
+        progress: RoleProgress,
+        parent: ActionHandle,
+        *,
+        extra: dict[str, object],
+        assessment_context: FullOutputContext | None = None,
+    ) -> InferenceResult:
+        request = await self._build_request(progress, extra=extra, assessment_context=assessment_context)
+        role = progress.role
         progress.requests.append(request)
-        capture = begin_inference(
+        recording = begin_inference(
             self.trace, request, role, self.state_session.current_state, parent,
         )
         try:
-            # All awaited preparation and application ID/trace callbacks have finished.
-            # A frozen installation must recheck immediately before provider dispatch.
+            # ID and trace callbacks may change settings before the call starts.
             if self.before_inference is not None:
                 self.before_inference()
             result = await self.port.invoke(request)
         except asyncio.CancelledError as cancelled:
-            cancel_action(self.trace, capture.handle, "llm_call", cancelled)
+            cancel_action(self.trace, recording.handle, "llm_call", cancelled)
             raise
-        except Exception:  # noqa: BLE001 - retain safe outcome for injected application failures
-            failure(self.trace, capture.handle, "llm_call", status="error", code="OPERATION_ERROR")
-            raise _StageFailure("INFERENCE_DEPENDENCY_FAILURE", status="error") from None
+        # Report the inference error without details from the installed service.
+        except Exception:  # noqa: BLE001
+            failure(self.trace, recording.handle, "llm_call", status=TRACE_ACTION_ERROR, code=OPERATION_ERROR)
+            raise RoleRunError("INFERENCE_DEPENDENCY_FAILURE", status="error") from None
         progress.results.append(result)
         self._results[result.call_id] = result
-        capture.finish(self.trace, result)
-        # Preserve actual inference accounting, but never consume a result after
-        # an awaited provider or its capture callbacks changed the installation.
+        recording.finish(self.trace, result)
+        # Count the model call. Do not use a result after
+        # an awaited provider or its recording callbacks changed the installation.
         if self.before_publication is not None:
             self.before_publication()
-        if result.status != "completed":
-            raise _StageFailure(
+        if result.status != CALL_COMPLETED:
+            raise RoleRunError(
                 result.error.code if result.error else "INFERENCE_FAILURE",
-                status="error" if result.status == "provider_error" else result.status,
-                diagnostic=result.error.code if result.error else "OPERATION_ERROR",
+                status="error" if result.status == CALL_PROVIDER_ERROR else result.status,
+                trace_code=result.error.code if result.error else OPERATION_ERROR,
             )
         return result
 
-    def _response(self, progress: _Progress, result: InferenceResult) -> RoleResponse:
+    def _response(self, progress: RoleProgress, result: InferenceResult) -> RoleResponse:
         if result.completion_text is None:
-            raise _StageFailure("MISSING_ROLE_RESPONSE")
+            raise RoleRunError("MISSING_ROLE_RESPONSE")
         try:
             response = load_role_response(result.completion_text)
         except (ArtifactRejectedError, InvalidJsonError, ValueError):
-            raise _StageFailure("INVALID_ROLE_RESPONSE") from None
+            raise RoleRunError("INVALID_ROLE_RESPONSE") from None
         role = progress.role
-        projection = project_role_state(
-            role, self.state_session.current_state, self.state_session.canonical_evidence,
+        role_input = build_role_input(
+            role, self.state_session.current_state, self.state_session.stored_evidence,
         )
         if (
-            response.role_id != role.role_id or response.role_version != role.version
-            or response.basis != projection.basis
+            response.role_id != role.role_id or response.role_profile != role.version
+            or response.basis != role_input.basis
         ):
-            raise _StageFailure("ROLE_RESPONSE_SCOPE_MISMATCH")
+            raise RoleRunError("ROLE_RESPONSE_SCOPE_MISMATCH")
         if len(response.proposals) > self.execution_policy.max_proposals_per_response:
-            raise _StageFailure("ROLE_PROPOSAL_LIMIT", diagnostic="POLICY_REJECTED")
+            raise RoleRunError("ROLE_PROPOSAL_LIMIT", trace_code=POLICY_REJECTED)
         return response
 
     def _source_selection(self, context: FullOutputContext) -> SourceSelection:
         assert isinstance(context.basis, StateOutputBasis)
         return SourceSelection(
-            schema_id="state_source_selection", schema_version="1.0.0",
+            schema_id="state_source_selection",
             state=context.basis.state, evaluations=context.sop_evaluations,
             contexts=context.dt_contexts,
         )
 
     def _executor(
-        self, progress: _Progress, *, context: FullOutputContext | None = None,
+        self, progress: RoleProgress, *, context: FullOutputContext | None = None,
     ) -> ToolExecutor:
         registry = self.tools.registry
-        if progress.role.role_id in ("sop_context_retrieval", "planning"):
-            selected = self._source_selection(context or self._output_context())
+        if progress.role.role_id in (ROLE_SOP_CONTEXT_RETRIEVAL, ROLE_PLANNING):
+            selected = self._source_selection(context or self.build_output_context())
             registry = registry.extended((
                 self.state_session.source_factory.definition(
                     self.state_session.current_state, selected,
@@ -384,30 +463,30 @@ class RoleExecutor:
         )
 
     async def _execute_tool(
-        self, progress: _Progress, executor: ToolExecutor, request: ToolRequest,
+        self, progress: RoleProgress, executor: ToolExecutor, request: ToolRequest,
         *, requesting_call_id: str | None = None, ordinal: int | None = None,
     ) -> ToolExecution:
         if len(progress.tools) >= self.tools.limits.max_attempts:
-            raise _StageFailure("TOOL_ATTEMPT_LIMIT", diagnostic="POLICY_REJECTED")
+            raise RoleRunError("TOOL_ATTEMPT_LIMIT", trace_code=POLICY_REJECTED)
         progress.tool_requests.append(request)
         execution = await executor.execute(
             request, timeout_ms=self.tools.timeout_ms,
             requesting_call_id=requesting_call_id, request_ordinal=ordinal,
         )
         progress.tools.append(execution)
-        if execution.status != "succeeded":
-            raise _StageFailure(
+        if execution.status != TOOL_CALL_SUCCEEDED:
+            raise RoleRunError(
                 execution.error_code or "TOOL_FAILURE", status=execution.status,
-                diagnostic=(
-                    "TIMEOUT" if execution.status == "timeout" else
-                    "OPERATION_ERROR" if execution.status == "error" else "POLICY_REJECTED"
+                trace_code=(
+                    ACTION_TIMEOUT_CODE if execution.status == TOOL_CALL_TIMED_OUT else
+                    OPERATION_ERROR if execution.status == "error" else POLICY_REJECTED
                 ),
             )
         return execution
 
-    async def _run_stage(self, progress: _Progress) -> FullStructuredOutput | None:
+    async def run_role(self, progress: RoleProgress) -> FullStructuredOutput | None:
         handle = begin_role(self.trace, progress.role, self.state_session.current_state)
-        progress.status = "succeeded"
+        progress.status = ROLE_STEP_SUCCEEDED
         tool_rounds = 0
         returned_tools: list[dict[str, object]] = []
         executor: ToolExecutor | None = None
@@ -416,7 +495,7 @@ class RoleExecutor:
                 result = await self._invoke(progress, handle, extra={"tool_results": returned_tools})
                 if result.tool_requests:
                     if tool_rounds >= self.execution_policy.max_tool_rounds:
-                        raise _StageFailure("TOOL_ROUND_LIMIT", diagnostic="POLICY_REJECTED")
+                        raise RoleRunError("TOOL_ROUND_LIMIT", trace_code=POLICY_REJECTED)
                     tool_rounds += 1
                     if executor is None:
                         executor = self._executor(progress)
@@ -448,101 +527,104 @@ class RoleExecutor:
                     except asyncio.CancelledError as cancelled:
                         cancel_action(self.trace, transition, "state_transition", cancelled)
                         raise
-                    except Exception:  # noqa: BLE001 - retain safe outcome for injected application failures
+                    # Record the failed state change without details from the installed service.
+                    except Exception:  # noqa: BLE001
                         failure(
                             self.trace, transition, "state_transition",
-                            code="STATE_TRANSITION_REJECTED",
+                            code=STATE_TRANSITION_REJECTED,
                         )
-                        raise _StageFailure("STATE_PROPOSAL_REJECTED") from None
+                        raise RoleRunError("STATE_PROPOSAL_REJECTED") from None
                     progress.deltas.append(accepted.delta_id)
                     finish_delta(self.trace, transition, self.state_session.current_state)
-                if progress.role.role_id == "planning" and response.output is None:
-                    # Planning proposes through State first, then emits against a fresh binding.
+                if progress.role.role_id == ROLE_PLANNING and response.output is None:
+                    # Planning proposes through State first, then builds the reply from the updated state.
                     continue
                 finish_role(self.trace, handle)
                 return response.output
-            raise _StageFailure("ROLE_ROUND_LIMIT", diagnostic="POLICY_REJECTED")
+            raise RoleRunError("ROLE_ROUND_LIMIT", trace_code=POLICY_REJECTED)
         except asyncio.CancelledError as cancelled:
-            progress.status, progress.error_code = "cancelled", "CANCELLED"
+            progress.status, progress.error_code = ROLE_STEP_CANCELLED, ACTION_CANCELLED_CODE
             cancel_action(self.trace, handle, "role_action", cancelled)
             raise
-        except _StageFailure as exc:
+        except RoleRunError as exc:
             progress.status, progress.error_code = exc.status, exc.code
-            failure(self.trace, handle, "role_action", status=exc.status, code=exc.diagnostic)
+            failure(self.trace, handle, "role_action", status=exc.status, code=exc.trace_code)
             raise
-        except Exception:  # noqa: BLE001 - retain safe outcome for injected application failures
-            progress.status, progress.error_code = "error", "ROLE_DEPENDENCY_FAILURE"
-            failure(self.trace, handle, "role_action", status="error", code="OPERATION_ERROR")
-            raise _StageFailure("ROLE_DEPENDENCY_FAILURE", status="error") from None
+        # Record a role failure without details from the installed service.
+        except Exception:  # noqa: BLE001
+            progress.status, progress.error_code = ROLE_STEP_ERROR, "ROLE_DEPENDENCY_FAILURE"
+            failure(self.trace, handle, "role_action", status=TRACE_ACTION_ERROR, code=OPERATION_ERROR)
+            raise RoleRunError("ROLE_DEPENDENCY_FAILURE", status="error") from None
 
     @property
     def acceptance_context(self) -> FullOutputContext | None:
-        """Exact assessment-entry observation, not a later verifier projection selection."""
+        """Exact assessment-entry observation, not a inputs selected by the verifier later."""
         return (FullOutputContext.model_validate(self._acceptance_context)
                 if self._acceptance_context is not None else None)
 
-    async def _verify(self, candidate: FullStructuredOutput, progress: _Progress) -> None:
+    async def verify(self, candidate: FullStructuredOutput, progress: RoleProgress) -> None:
         self._acceptance_context = None
         reference = InputRef(
             input_id="output-" + progress.role.role_id, representation="structured_output",
         )
         state = self.state_session.current_state
         handle = begin_role(self.trace, progress.role, state, candidate=reference)
-        progress.status = "succeeded"
-        capture: AcceptanceCapture | None = None
+        progress.status = ROLE_STEP_SUCCEEDED
+        recording: AcceptanceTrace | None = None
         role_finished = False
         try:
-            context = self._output_context()
+            context = self.build_output_context()
             self._acceptance_context = FullOutputContext.model_validate(context)
-            capture = AcceptanceCapture(self.trace, state, reference, handle)
-            assessor = _VerificationAssessor(self, progress, handle, capture, context)
+            recording = AcceptanceTrace(self.trace, state, reference, handle, context.policy)
+            assessor = _VerificationAssessor(self, progress, handle, recording, context)
             result = await assess_full_output(
-                candidate, context, retained_state=state,
+                candidate, context, saved_state=state,
                 source_reader=self.state_session.source_reader, assessor=assessor,
-                recorder=capture, context_service=self.state_session.context_service,
-                evaluation_owner=self.state_session.source_factory.evaluation_owner,
+                recorder=recording, context_service=self.state_session.context_service,
+                evaluation_reader=self.state_session.source_factory.evaluation_reader,
             )
             if self.before_publication is not None:
                 self.before_publication()
-            self._acceptance = result
-            if result.outcome == "failed":
-                progress.status, progress.error_code = "error", "ACCEPTANCE_DEPENDENCY_FAILURE"
-                failure(self.trace, handle, "role_action", status="error", code="OPERATION_ERROR")
+            self.acceptance = result
+            if result.outcome == ACCEPTANCE_FAILED:
+                progress.status, progress.error_code = ROLE_STEP_ERROR, ACCEPTANCE_DEPENDENCY_FAILURE
+                failure(self.trace, handle, "role_action", status=TRACE_ACTION_ERROR, code=OPERATION_ERROR)
             else:
                 finish_role(self.trace, handle, reference)
             role_finished = True
-            capture.terminal(
+            recording.record_output_decision(
                 accepted=result.output is not None, before_publish=self.before_publication,
             )
         except asyncio.CancelledError as cancelled:
-            self._acceptance = capture.result if capture is not None else None
+            self.acceptance = recording.result if recording is not None else None
             if self.before_publication is not None and (
-                self._acceptance is not None
-                and self._acceptance.outcome not in ("failed", "cancelled")
+                self.acceptance is not None
+                and self.acceptance.outcome not in (ACCEPTANCE_FAILED, ACCEPTANCE_CANCELLED)
             ):
-                self._acceptance = None
-            progress.status, progress.error_code = "cancelled", "CANCELLED"
+                self.acceptance = None
+            progress.status, progress.error_code = ROLE_STEP_CANCELLED, ACTION_CANCELLED_CODE
             if not role_finished:
                 cancel_action(self.trace, handle, "role_action", cancelled)
             raise
-        except Exception:  # noqa: BLE001 - retain safe outcome for injected application failures
-            self._acceptance = None
-            progress.status, progress.error_code = "error", "ACCEPTANCE_DEPENDENCY_FAILURE"
+        # Clear the accepted result if the service that checks it fails.
+        except Exception:  # noqa: BLE001
+            self.acceptance = None
+            progress.status, progress.error_code = ROLE_STEP_ERROR, ACCEPTANCE_DEPENDENCY_FAILURE
             if not role_finished:
-                failure(self.trace, handle, "role_action", status="error", code="OPERATION_ERROR")
-            raise _StageFailure("ACCEPTANCE_DEPENDENCY_FAILURE", status="error") from None
+                failure(self.trace, handle, "role_action", status=TRACE_ACTION_ERROR, code=OPERATION_ERROR)
+            raise RoleRunError(ACCEPTANCE_DEPENDENCY_FAILURE, status="error") from None
 
 
 class _VerificationAssessor:
     """The fifth role IS the independent assessor, not a separate self-approval call."""
 
     def __init__(
-        self, workflow: RoleExecutor, progress: _Progress, parent: ActionHandle,
-        capture: AcceptanceCapture, context: FullOutputContext,
+        self, workflow: RoleExecutor, progress: RoleProgress, parent: ActionHandle,
+        recording: AcceptanceTrace, context: FullOutputContext,
     ) -> None:
         self.context = FullOutputContext.model_validate(context)
-        self.workflow, self.progress, self.parent, self.capture = (
-            workflow, progress, parent, capture,
+        self.workflow, self.progress, self.parent, self.recording = (
+            workflow, progress, parent, recording,
         )
 
     async def assess(self, claims: tuple[VerificationClaim, ...]) -> object:
@@ -553,7 +635,7 @@ class _VerificationAssessor:
             return await self._assess(claims)
 
     async def _assess(self, claims: tuple[VerificationClaim, ...]) -> object:
-        self.capture.begin_verification()
+        self.recording.begin_verification()
         material: list[dict[str, object]] = [
             {
                 "claim_id": claim.claim_id, "statement": claim.statement,
@@ -568,75 +650,96 @@ class _VerificationAssessor:
             self.progress, self.parent, extra={"material_claims": material}, assessment_context=self.context,
         )
         response = self.workflow._response(self.progress, result)
-        return [judgment.model_dump(mode="json") for judgment in response.judgments]
+        return [claim_check.model_dump(mode="json") for claim_check in response.claim_checks]
 
 
-class FixedWorkflow(RoleExecutor):
+class FixedWorkflow:
+    """Run the same five roles in order for every B3 attempt."""
+
     def __init__(
-        self, state_session: RoleStateSession, *, inference: WorkflowInference,
-        policy: FixedWorkflowPolicy, port: InferencePort, trace: TraceSession,
-        tools: WorkflowTools,
-        output_context: Callable[[IncidentState, ExecutionCounts], FullOutputContext],
-        new_call_id: Callable[[], str], recorder: WorkflowRecorder,
-        assessor_timeout_ms: int | None = None,
-        before_inference: Callable[[], None] | None = None,
-        before_publication: Callable[[], None] | None = None,
+        self, executor: RoleExecutor, *, policy: FixedWorkflowPolicy, recorder: WorkflowRecorder,
+        check_result: Callable[[], None] | None = None,
     ) -> None:
-        self.policy = FixedWorkflowPolicy.model_validate(policy)
-        self.recorder = recorder
+        self._executor = executor
+        self._policy = FixedWorkflowPolicy.model_validate(policy)
+        if executor.execution_policy.model_dump() != self._policy.model_dump(
+            include=set(RoleExecutionPolicy.model_fields),
+        ):
+            raise ValueError("role limits differ from the fixed workflow policy")
+        self._recorder = recorder
+        self._check_result = check_result
         self.result: FixedWorkflowResult | None = None
-        super().__init__(
-            state_session, inference=inference, policy=self.policy, port=port, trace=trace,
-            tools=tools, output_context=output_context, new_call_id=new_call_id,
-            assessor_timeout_ms=assessor_timeout_ms, before_inference=before_inference,
-            before_publication=before_publication,
-        )
+        self._stages = {role.role_id: RoleProgress(role) for role in ROLE_SET}
 
     @property
-    def execution_policy(self) -> RoleExecutionPolicy:
-        return self.policy
+    def executor(self) -> RoleExecutor:
+        return self._executor
+
+    @property
+    def policy(self) -> FixedWorkflowPolicy:
+        return self._policy
+
+    @property
+    def recorder(self) -> WorkflowRecorder:
+        return self._recorder
 
     async def run(self) -> FixedWorkflowResult:
-        self.state_session.begin(ROLE_SET[0])
+        executor = self.executor
+        executor.state_session.begin(ROLE_SET[0])
         try:
             candidate: FullStructuredOutput | None = None
+
             async def stage(role_id: RoleId) -> None:
                 nonlocal candidate
-                progress = next(p for p in self._progress if p.role.role_id == role_id)
-                if role_id == "verification":
+                progress = self._stages[role_id]
+                if role_id == ROLE_VERIFICATION:
                     assert candidate is not None
-                    await self._verify(candidate, progress)
+                    await executor.verify(candidate, progress)
                 else:
-                    candidate = await self._run_stage(progress) or candidate
+                    candidate = await executor.run_role(progress) or candidate
 
             await drive_fixed_roles(stage)
             status: Literal["completed", "failed", "cancelled"] = (
-                "failed" if self._acceptance is None or self._acceptance.outcome == "failed"
-                else "completed"
+                WORKFLOW_FAILED if executor.acceptance is None or executor.acceptance.outcome == ACCEPTANCE_FAILED
+                else WORKFLOW_COMPLETED
             )
         except asyncio.CancelledError as cancelled:
             try:
-                result = self._snapshot("cancelled")
+                result = self.build_workflow_result(WORKFLOW_CANCELLED)
                 self.result = result
                 self.recorder.record(result)
-            except (Exception, asyncio.CancelledError):  # noqa: BLE001 - preserve original cancellation
+            # Let the cancellation reach the caller if recording it fails.
+            except (Exception, asyncio.CancelledError):  # noqa: BLE001
                 cancelled.add_note("fixed workflow cancellation recording failed")
             raise
-        except _StageFailure:
-            status = "failed"
-        except Exception:  # noqa: BLE001 - sanitize independently installed dependency failures
-            status = "failed"
-            self._acceptance = None
-        result = self._snapshot(status)
+        except RoleRunError:
+            status = WORKFLOW_FAILED
+        # Return a failed run without details from the installed service.
+        except Exception:  # noqa: BLE001
+            status = WORKFLOW_FAILED
+            executor.acceptance = None
+
+        if status == WORKFLOW_COMPLETED and self._check_result is not None:
+            try:
+                self._check_result()
+            # Stop publication if the settings used for the result changed.
+            except Exception:  # noqa: BLE001
+                status = WORKFLOW_FAILED
+                executor.acceptance = None
+                verification = self._stages[ROLE_VERIFICATION]
+                verification.status = "error"
+                verification.error_code = ACCEPTANCE_DEPENDENCY_FAILURE
+        result = self.build_workflow_result(status)
         self.recorder.record(result)
         self.result = result
         return result
 
-    def _snapshot(
+    def build_workflow_result(
         self, status: Literal["completed", "failed", "cancelled"],
     ) -> FixedWorkflowResult:
+        executor = self.executor
         return FixedWorkflowResult(
-            status, self.policy, ROLE_SET, self.state_session.source_factory.policy,
-            tuple(progress.outcome() for progress in self._progress),
-            self.state_session.history, self._acceptance, self.trace.snapshot(),
+            status, self.policy, ROLE_SET, executor.state_session.source_factory.policy,
+            tuple(progress.outcome() for progress in self._stages.values()),
+            executor.state_session.history, executor.acceptance, executor.trace.read_trace(),
         )

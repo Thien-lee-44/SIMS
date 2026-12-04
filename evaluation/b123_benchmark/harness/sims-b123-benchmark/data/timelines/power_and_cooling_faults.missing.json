@@ -1,0 +1,179 @@
+{
+  "difficulty": "complex",
+  "events": [
+    {
+      "event_id": "deliver_power_panel_fault_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "power_panel_fault_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "An abnormal power-panel condition is reported; no isolation or de-energized state is established.",
+          "reported_entity_id": "power-panel-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:power_and_cooling_faults/power_panel_fault_report",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 1000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_supporting_panel_fault_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "power-panel-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "second_panel_fault_report",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "A separate synthetic observation corroborates the same abnormal panel condition.",
+          "reported_entity_id": "power-panel-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:power_and_cooling_faults/second_panel_fault_report",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 31000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_ups_fault_during_panel_fault",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ups-3",
+          "bldg-a.fl-3.rm-302"
+        ],
+        "evidence_id": "ups_fault_during_panel_fault",
+        "modality": "field_report",
+        "observed_offset_ms": 60000,
+        "payload": {
+          "observation": "A concurrent UPS abnormality is reported; temporal association is not a proven cause.",
+          "reported_entity_id": "ups-3",
+          "reported_location_id": "bldg-a.fl-3.rm-302",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:power_and_cooling_faults/ups_fault_during_panel_fault",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 61000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_air_handler_cooling_report",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-3.ahu-3",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "air_handler_cooling_report",
+        "modality": "field_report",
+        "observed_offset_ms": 90000,
+        "payload": {
+          "observation": "Cooling degradation is concurrently reported for AHU3.",
+          "reported_entity_id": "bldg-a.fl-3.ahu-3",
+          "reported_location_id": "bldg-a.fl-3.rm-301",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:power_and_cooling_faults/air_handler_cooling_report",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 91000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_airflow_and_service_question",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "ahu-3-airflow-sensor",
+          "bldg-a.fl-3.rm-301"
+        ],
+        "evidence_id": "airflow_and_service_question",
+        "modality": "field_report",
+        "observed_offset_ms": 120000,
+        "payload": {
+          "observation": "Airflow status and service impact remain unverified.",
+          "reported_entity_id": "ahu-3-airflow-sensor",
+          "reported_location_id": "bldg-a.fl-3.rm-301",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "write_sample_report",
+            "producer": "sample_reports"
+          }
+        ],
+        "raw_ref": "sample:power_and_cooling_faults/airflow_and_service_question",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 121000,
+      "sequence": 5
+    }
+  ],
+  "evidence_variant": "missing",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "scenario_id": "power_and_cooling_faults",
+  "scenario_input_id": "reports_with_copies",
+  "scenario_instance_id": "power_and_cooling_faults.missing",
+  "schema_id": "scenario_definition",
+  "split": "sample"
+}

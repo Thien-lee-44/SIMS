@@ -1,13 +1,7 @@
-"""Deterministic transition `I_(k+1) = F(I_k, δ_(k+1); rules_version)` (STATE-02B, #19).
+"""Check and apply one change to incident state.
 
-Pure: no clock, I/O, randomness or hidden state (ADR 0002 §2). A delta applies
-entirely or not at all. Atomic persistence and the committed log are WP9 work
-(ADR 0003 §2).
-
-Trust boundary: the engine cannot authenticate the delta's actor. The trusted
-command layer (an authenticated operator session or the orchestrator) must set
-`actor`; it is never taken from model output.
-"""
+The change applies in full or leaves the state unchanged. The caller checks
+who may request it; the state engine checks the change itself."""
 
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -19,12 +13,24 @@ from incident_platform.contracts.errors import (
     ContractViolation,
     violations_from_pydantic,
 )
+from incident_platform.contracts.procedure_check_codes import (
+    INVALID_RECORD_NOT_IN_CONFLICT,
+    NON_ADJACENT_STATE_VERSIONS,
+)
+from incident_platform.digital_twin.result_status import MAP_RESOLVED
+from incident_platform.state.change_error_codes import (
+    CIRCULAR_RESOLUTION_BASIS,
+    UNSUPPORTED_TRANSITION_RULES,
+)
 from incident_platform.state.delta import (
+    RETRIEVAL_COUNTER,
+    STATE_DELTA_KIND,
     AddConflict,
     AddEvidenceRef,
     AddHypothesis,
     AddMissingInformation,
     AssessHypothesis,
+    DeltaActor,
     IncrementRoutingCounter,
     ReplaceCurrentPlan,
     ResolveConflict,
@@ -34,10 +40,12 @@ from incident_platform.state.delta import (
     SetSopApplicability,
     StateChange,
     StateDelta,
+    parse_state_delta,
     revalidate_state_delta,
 )
 from incident_platform.state.loader import IncidentStateValidationError
 from incident_platform.state.model import (
+    CONFLICT_RESOLVED,
     Conflict,
     DigitalTwinContextReference,
     DigitalTwinResolutionBasis,
@@ -55,9 +63,9 @@ from incident_platform.state.model import (
 )
 
 # Identity of the transition rules below. A change to any rule needs a new version;
-# replay uses the version a delta was proposed under (ADR 0003 §5).
-TRANSITION_RULES_VERSION = "state-transition-r1"
-SUPPORTED_TRANSITION_RULES_VERSIONS = frozenset({TRANSITION_RULES_VERSION})
+# replay uses the version a delta was proposed under.
+OPEN_INCIDENT_CHANGE_RULE = "update_open_incident"
+SUPPORTED_OPEN_INCIDENT_CHANGE_RULES = frozenset({OPEN_INCIDENT_CHANGE_RULE})
 
 Loc = tuple[str | int, ...]
 SopKey = tuple[str, str, str]
@@ -77,7 +85,7 @@ class StateTransitionError(ArtifactRejectedError):
 
 
 class StateVersionConflictError(StateTransitionError):
-    """ADR 0002 §3 conflict result: re-evaluate against the current state, never rebase."""
+    """The change uses an earlier state and must be checked against the current state."""
 
     def __init__(self, violation: ContractViolation, *, current_state_version: int) -> None:
         super().__init__((violation,))
@@ -85,6 +93,38 @@ class StateVersionConflictError(StateTransitionError):
 
     def to_dict(self) -> dict[str, object]:
         return {**super().to_dict(), "current_state_version": self.current_state_version}
+
+
+def evidence_registration_delta(
+    state: IncidentState, actor: DeltaActor, reference: EvidenceReference, *,
+    delta_id: str, created_at: str,
+) -> StateDelta:
+    """Build the state change for an accepted report."""
+    return parse_state_delta(
+        {
+            "schema_id": STATE_DELTA_KIND,
+            "delta_id": delta_id,
+            "run_id": state.run_id,
+            "incident_id": state.incident_id,
+            "from_state_version": state.state_version,
+            "to_state_version": state.state_version + 1,
+            "actor": actor.model_dump(mode="json"),
+            "cause": "The run accepted the evidence.",
+            "created_at": created_at,
+            "change_rule": OPEN_INCIDENT_CHANGE_RULE,
+            "references": {
+                "evidence_refs": [reference.model_dump(mode="json")],
+                "sop_refs": [],
+                "digital_twin_refs": [],
+            },
+            "changes": [
+                {
+                    "op": "add_evidence_ref",
+                    "evidence_ref": reference.model_dump(mode="json"),
+                }
+            ],
+        }
+    )
 
 
 def apply_state_delta(state: IncidentState, delta: StateDelta) -> IncidentState:
@@ -103,7 +143,7 @@ def apply_state_delta(state: IncidentState, delta: StateDelta) -> IncidentState:
 
 
 def revalidate_state(state: IncidentState) -> IncidentState:
-    """Validate a state at the boundary; copy/construct APIs skip validation."""
+    """Check the state again because copying or constructing it can skip validation."""
     try:
         return IncidentState.model_validate(state)
     except ValidationError as exc:
@@ -111,17 +151,17 @@ def revalidate_state(state: IncidentState) -> IncidentState:
 
 
 def _transition_validated(state: IncidentState, delta: StateDelta) -> IncidentState:
-    """The transition for inputs already validated in this package (replay validates
-    each input once instead of once per step). Never call it with unvalidated input:
-    `apply_state_delta` is the public boundary."""
+    """Apply validated inputs so history replay can check each input once."""
     _check_target(state, delta)
-    draft = _Draft.of(state)
+    draft = _StateCopy.from_state(state)
     violations: list[ContractViolation] = []
     for index, change in enumerate(delta.changes):
         violations.extend(_apply_change(draft, change, ("changes", index)))
     if violations:
         raise StateTransitionError(tuple(violations))
-    result = _build(draft, state, delta)
+    result = _build_next_state(draft, state, delta)
+    # A delta can add the source needed by another change in the same delta.
+    # Check links on the complete result and keep the reported error order stable.
     contexts = _dt_members(result)
     resolved_contexts = _dt_members(result, resolved_only=True)
     unresolved = [
@@ -141,11 +181,11 @@ def _check_target(state: IncidentState, delta: StateDelta) -> None:
         for name in ("run_id", "incident_id")
         if getattr(delta, name) != getattr(state, name)
     ]
-    if delta.transition_rules_version not in SUPPORTED_TRANSITION_RULES_VERSIONS:
+    if delta.change_rule not in SUPPORTED_OPEN_INCIDENT_CHANGE_RULES:
         mismatches.append(
             ContractViolation(
-                "UNSUPPORTED_TRANSITION_RULES",
-                ("transition_rules_version",),
+                UNSUPPORTED_TRANSITION_RULES,
+                ("change_rule",),
                 "this engine does not implement the delta's transition rules",
             )
         )
@@ -159,7 +199,7 @@ def _check_target(state: IncidentState, delta: StateDelta) -> None:
         raise StateTransitionError(
             (
                 ContractViolation(
-                    "NON_ADJACENT_STATE_VERSIONS",
+                    NON_ADJACENT_STATE_VERSIONS,
                     ("to_state_version",),
                     "to_state_version must be from_state_version + 1",
                 ),
@@ -183,9 +223,9 @@ def _check_target(state: IncidentState, delta: StateDelta) -> None:
 
 
 @dataclass
-class _Draft:
-    """Mutable working copy, indexed by identity so each change costs O(1) lookups.
-    Dicts keep insertion order, so component order is preserved; it is discarded when
+class _StateCopy:
+    """Look up records by ID in a working copy without scanning the other records.
+    Dicts keep insertion order, so component order is kept; it is discarded when
     any change fails."""
 
     hypotheses: dict[str, Hypothesis]
@@ -207,7 +247,7 @@ class _Draft:
     )
 
     @classmethod
-    def of(cls, state: IncidentState) -> "_Draft":
+    def from_state(cls, state: IncidentState) -> "_StateCopy":
         return cls(
             hypotheses={item.hypothesis_id: item for item in state.hypotheses},
             evidence_refs=list(state.evidence_refs),
@@ -229,12 +269,12 @@ class _Draft:
 def _dt_positions(contexts: Iterable[DigitalTwinContextReference]) -> dict[DtKey, list[int]]:
     positions: dict[DtKey, list[int]] = {}
     for index, item in enumerate(contexts):
-        positions.setdefault((item.dt_snapshot_id, item.dt_snapshot_version), []).append(index)
+        positions.setdefault((item.map_id, item.map_revision), []).append(index)
     return positions
 
 
 def _sop_key(item: SopApplicability | SopResolutionBasis) -> SopKey:
-    return (item.sop_id, item.sop_data_version, item.step_id)
+    return (item.sop_id, item.step_set, item.step_id)
 
 
 def _violation(code: str, loc: Loc, message: str) -> list[ContractViolation]:
@@ -254,7 +294,7 @@ def _validated[M: BaseModel](
         ]
 
 
-def _add_evidence_ref(draft: _Draft, change: AddEvidenceRef, loc: Loc) -> list[ContractViolation]:
+def _add_evidence_ref(draft: _StateCopy, change: AddEvidenceRef, loc: Loc) -> list[ContractViolation]:
     if change.evidence_ref in draft.evidence_set:
         return _violation(
             "DUPLICATE_EVIDENCE_REFERENCE", (*loc, "evidence_ref"), "evidence is already registered"
@@ -264,7 +304,7 @@ def _add_evidence_ref(draft: _Draft, change: AddEvidenceRef, loc: Loc) -> list[C
     return []
 
 
-def _add_hypothesis(draft: _Draft, change: AddHypothesis, loc: Loc) -> list[ContractViolation]:
+def _add_hypothesis(draft: _StateCopy, change: AddHypothesis, loc: Loc) -> list[ContractViolation]:
     new_id = change.hypothesis.hypothesis_id
     if new_id in draft.hypotheses:
         return _violation(
@@ -275,7 +315,7 @@ def _add_hypothesis(draft: _Draft, change: AddHypothesis, loc: Loc) -> list[Cont
 
 
 def _assess_hypothesis(
-    draft: _Draft, change: AssessHypothesis, loc: Loc
+    draft: _StateCopy, change: AssessHypothesis, loc: Loc
 ) -> list[ContractViolation]:
     current = draft.hypotheses.get(change.hypothesis_id)
     if current is None:
@@ -293,7 +333,7 @@ def _assess_hypothesis(
     return violations
 
 
-def _add_conflict(draft: _Draft, change: AddConflict, loc: Loc) -> list[ContractViolation]:
+def _add_conflict(draft: _StateCopy, change: AddConflict, loc: Loc) -> list[ContractViolation]:
     new_id = change.conflict.conflict_id
     if new_id in draft.conflicts:
         return _violation(
@@ -304,12 +344,12 @@ def _add_conflict(draft: _Draft, change: AddConflict, loc: Loc) -> list[Contract
 
 
 def _resolve_conflict(
-    draft: _Draft, change: ResolveConflict, loc: Loc
+    draft: _StateCopy, change: ResolveConflict, loc: Loc
 ) -> list[ContractViolation]:
     current = draft.conflicts.get(change.conflict_id)
     if current is None:
         return _violation("UNKNOWN_CONFLICT", (*loc, "conflict_id"), "no such conflict")
-    if current.status == "resolved":
+    if current.status == CONFLICT_RESOLVED:
         return _violation(
             "CONFLICT_ALREADY_RESOLVED",
             (*loc, "conflict_id"),
@@ -324,7 +364,7 @@ def _resolve_conflict(
         conflict_id=current.conflict_id,
         propositions=current.propositions,
         evidence_refs=current.evidence_refs,
-        status="resolved",
+        status=CONFLICT_RESOLVED,
         resolution_basis=change.resolution_basis,
     )
     if resolved is not None:
@@ -336,21 +376,23 @@ def _resolve_conflict(
 def _conflict_basis_problem(
     conflict: Conflict, basis: ResolutionBasis, loc: Loc
 ) -> list[ContractViolation]:
-    """Research report §3.3: a conflict is resolved by confirming that one of its own
-    records is a duplicate or invalid, or by *new* evidence that rules a proposition
-    out. Citing one side of the conflict as new evidence would be circular."""
+    """Check how evidence supports the proposed answer to a conflict.
+
+    A repeated or invalid report must already be part of the conflict. New
+    evidence must come from outside that group of reports.
+    """
     if not isinstance(basis, EvidenceResolutionBasis):
         return []
     in_conflict = basis.evidence_ref in set(conflict.evidence_refs)
     if basis.kind == "evidence" and in_conflict:
         return _violation(
-            "CIRCULAR_RESOLUTION_BASIS",
+            CIRCULAR_RESOLUTION_BASIS,
             (*loc, "resolution_basis", "evidence_ref"),
-            "evidence that resolves a conflict must not be one of its own records",
+            "Use evidence outside the set of conflicting records to resolve the conflict.",
         )
     if basis.kind == "duplicate_or_invalid_record" and not in_conflict:
         return _violation(
-            "INVALID_RECORD_NOT_IN_CONFLICT",
+            INVALID_RECORD_NOT_IN_CONFLICT,
             (*loc, "resolution_basis", "evidence_ref"),
             "a duplicate or invalid record must be one of the conflict's records",
         )
@@ -358,7 +400,7 @@ def _conflict_basis_problem(
 
 
 def _add_missing_information(
-    draft: _Draft, change: AddMissingInformation, loc: Loc
+    draft: _StateCopy, change: AddMissingInformation, loc: Loc
 ) -> list[ContractViolation]:
     new_id = change.missing_information.missing_information_id
     if new_id in draft.missing_information:
@@ -372,7 +414,7 @@ def _add_missing_information(
 
 
 def _resolve_missing_information(
-    draft: _Draft, change: ResolveMissingInformation, loc: Loc
+    draft: _StateCopy, change: ResolveMissingInformation, loc: Loc
 ) -> list[ContractViolation]:
     if change.missing_information_id not in draft.missing_information:
         return _violation(
@@ -381,11 +423,11 @@ def _resolve_missing_information(
             "no such missing-information item",
         )
     if change.resolution_basis.kind == "duplicate_or_invalid_record":
-        # Declaring a record invalid does not answer a question (report §3.4).
+        # Declaring a record invalid does not answer a question.
         return _violation(
             "INVALID_MISSING_INFORMATION_BASIS",
             (*loc, "resolution_basis", "kind"),
-            "missing information is answered by evidence, SOP/DT context or an operator",
+            "missing information is answered by evidence, SOP facts, Digital Twin data or an operator",
         )
     del draft.missing_information[change.missing_information_id]
     draft.missing_information_bases.append(((*loc, "resolution_basis"), change.resolution_basis))
@@ -393,7 +435,7 @@ def _resolve_missing_information(
     return []
 
 
-def _record_context_basis(draft: _Draft, basis: ResolutionBasis, loc: Loc) -> None:
+def _record_context_basis(draft: _StateCopy, basis: ResolutionBasis, loc: Loc) -> None:
     if isinstance(basis, SopResolutionBasis):
         draft.sop_resolution_bases.append(((*loc, "resolution_basis"), basis))
     elif isinstance(basis, DigitalTwinResolutionBasis):
@@ -401,16 +443,16 @@ def _record_context_basis(draft: _Draft, basis: ResolutionBasis, loc: Loc) -> No
 
 
 def _set_digital_twin_context(
-    draft: _Draft, change: SetDigitalTwinContext, loc: Loc
+    draft: _StateCopy, change: SetDigitalTwinContext, loc: Loc
 ) -> list[ContractViolation]:
     new = change.digital_twin_context
-    key = (new.dt_snapshot_id, new.dt_snapshot_version)
+    key = (new.map_id, new.map_revision)
     found = draft.digital_twin_index.get(key, [])
     if len(found) > 1:
         return _violation(
             "AMBIGUOUS_DIGITAL_TWIN_CONTEXT",
             (*loc, "digital_twin_context"),
-            "the state holds several contexts for this snapshot version",
+            "The state has several context records for this map revision.",
         )
     if found:
         draft.digital_twin_context_refs[found[0]] = new
@@ -420,7 +462,7 @@ def _set_digital_twin_context(
     return []
 
 
-def _apply_change(draft: _Draft, change: StateChange, loc: Loc) -> list[ContractViolation]:
+def _apply_change(draft: _StateCopy, change: StateChange, loc: Loc) -> list[ContractViolation]:
     # One rule per operation; a new operation needs a rule and a new rules version.
     match change:
         case AddEvidenceRef():
@@ -449,17 +491,16 @@ def _apply_change(draft: _Draft, change: StateChange, loc: Loc) -> list[Contract
             draft.recommendation_verification = change.recommendation_verification
             return []
         case IncrementRoutingCounter():
-            if change.counter == "retrieval":
+            if change.counter == RETRIEVAL_COUNTER:
                 draft.retrieval_count += 1
             else:
                 draft.replan_count += 1
             return []
 
 
-def _build(draft: _Draft, state: IncidentState, delta: StateDelta) -> IncidentState:
+def _build_next_state(draft: _StateCopy, state: IncidentState, delta: StateDelta) -> IncidentState:
     document = {
         "schema_id": state.schema_id,
-        "schema_version": state.schema_version,
         "run_id": state.run_id,
         "incident_id": state.incident_id,
         "state_version": delta.to_state_version,
@@ -474,7 +515,7 @@ def _build(draft: _Draft, state: IncidentState, delta: StateDelta) -> IncidentSt
         "risk_severity": state.risk_severity,
         # A plain mapping, so a counter beyond the safe range is reported, not raised.
         "routing_metadata": {
-            "rules_version": state.routing_metadata.rules_version,
+            "rule_set": state.routing_metadata.rule_set,
             "retrieval_count": draft.retrieval_count,
             "replan_count": draft.replan_count,
         },
@@ -494,7 +535,7 @@ def _build(draft: _Draft, state: IncidentState, delta: StateDelta) -> IncidentSt
 def _unresolved_references(
     delta: StateDelta, state: IncidentState, contexts: DtMembers
 ) -> list[ContractViolation]:
-    """Every reference a delta cites must resolve in the state it produces."""
+    """Check that the referenced evidence, procedure steps and map data exist in the new state."""
     violations: list[ContractViolation] = []
     declared = set(state.evidence_refs)
     sop_steps = {_sop_key(s) for s in state.sop_applicability}
@@ -502,23 +543,25 @@ def _unresolved_references(
         if reference not in declared:
             violations.append(_unresolved(("references", "evidence_refs", index)))
     for index, sop in enumerate(delta.references.sop_refs):
-        if (sop.sop_id, sop.sop_data_version, sop.step_id) not in sop_steps:
+        if (sop.sop_id, sop.step_set, sop.step_id) not in sop_steps:
             violations.append(_unresolved(("references", "sop_refs", index)))
     for index, dt in enumerate(delta.references.digital_twin_refs):
-        candidates = contexts.get((dt.dt_snapshot_id, dt.dt_snapshot_version), [])
+        candidates = contexts.get((dt.map_id, dt.map_revision), [])
         if not _covered((set(dt.entity_ids), set(dt.relation_ids)), candidates):
             violations.append(_unresolved(("references", "digital_twin_refs", index)))
     return violations
 
 
 def _dt_members(state: IncidentState, *, resolved_only: bool = False) -> DtMembers:
-    """Entity and relation sets per snapshot identity, built once per transition;
-    `resolved_only` keeps only context whose resolution_status is `resolved`."""
+    """Collect entity and relation IDs by map once per state change.
+
+    Use `resolved_only` to take IDs from checked map results.
+    """
     members: DtMembers = {}
     for item in state.digital_twin_context_refs:
-        if resolved_only and item.resolution_status != "resolved":
+        if resolved_only and item.resolution_status != MAP_RESOLVED:
             continue
-        members.setdefault((item.dt_snapshot_id, item.dt_snapshot_version), []).append(
+        members.setdefault((item.map_id, item.map_revision), []).append(
             (set(item.entity_ids), set(item.relation_ids))
         )
     return members
@@ -531,10 +574,9 @@ def _unresolved(loc: Loc) -> ContractViolation:
 
 
 def _unresolved_missing_information_bases(
-    draft: _Draft, state: IncidentState, contexts: DtMembers
+    draft: _StateCopy, state: IncidentState, contexts: DtMembers
 ) -> list[ContractViolation]:
-    """A removed missing-information item leaves its basis only in the delta, so the
-    basis must resolve exactly like a conflict's (IncidentState contract §3)."""
+    """Check the saved references for questions that leave the state after an answer."""
     declared = set(state.evidence_refs)
     sop_steps = {_sop_key(s) for s in state.sop_applicability}
     violations: list[ContractViolation] = []
@@ -544,7 +586,7 @@ def _unresolved_missing_information_bases(
         elif isinstance(basis, SopResolutionBasis):
             resolved = _sop_key(basis) in sop_steps
         elif isinstance(basis, DigitalTwinResolutionBasis):
-            candidates = contexts.get((basis.dt_snapshot_id, basis.dt_snapshot_version), [])
+            candidates = contexts.get((basis.map_id, basis.map_revision), [])
             resolved = any(basis.entity_id in entities for entities, _ in candidates)
         else:  # an operator decision ID is checked at the delta level (operator actor)
             resolved = True
@@ -557,12 +599,12 @@ def _unresolved_missing_information_bases(
     return violations
 
 
-def _sop_bases_not_applicable(draft: _Draft, state: IncidentState) -> list[ContractViolation]:
-    """An SOP step resolves uncertainty only when the evaluation in the state this delta
-    produces makes it applicable (report §3.3.2: a step evaluated 0 does not apply to
-    the incident, and ⊥ is itself unresolved, so neither is a checkable basis). The
-    check runs when the resolution is accepted; a later re-evaluation does not reopen
-    a recorded resolution."""
+def _sop_bases_not_applicable(draft: _StateCopy, state: IncidentState) -> list[ContractViolation]:
+    """Check the step when the answer is recorded.
+
+    Use a procedure step only when it applies in the new incident state. A later
+    review keeps the answer that was already recorded.
+    """
     applicability = {_sop_key(s): s.applicability for s in state.sop_applicability}
     violations: list[ContractViolation] = []
     for loc, basis in draft.sop_resolution_bases:
@@ -579,15 +621,15 @@ def _sop_bases_not_applicable(draft: _Draft, state: IncidentState) -> list[Contr
 
 
 def _dt_bases_not_resolved(
-    draft: _Draft, present: DtMembers, resolved: DtMembers
+    draft: _StateCopy, present: DtMembers, resolved: DtMembers
 ) -> list[ContractViolation]:
-    """A Digital Twin entity resolves uncertainty only through context resolved in the
-    state this delta produces: unresolved, ambiguous or stale context is itself
-    uncertain, so it is not a checkable basis (report §3.3). Like an SOP basis, it is
-    checked when the resolution is accepted."""
+    """Check the Digital Twin result when the answer is recorded.
+
+    Use the entity only when the result gives a clear answer for the new state.
+    """
     violations: list[ContractViolation] = []
     for loc, basis in draft.dt_resolution_bases:
-        key = (basis.dt_snapshot_id, basis.dt_snapshot_version)
+        key = (basis.map_id, basis.map_revision)
         if not any(basis.entity_id in entities for entities, _ in present.get(key, [])):
             continue  # reported as an unresolvable basis by the reference checks
         if not any(basis.entity_id in entities for entities, _ in resolved.get(key, [])):

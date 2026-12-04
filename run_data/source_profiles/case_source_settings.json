@@ -1,0 +1,1557 @@
+{
+  "schema_id": "case_source_profile",
+  "replay_origin": "2026-10-25T00:00:00.000000Z",
+  "dt_file": {
+    "path": "digital_twin/seed/campus_buildings.json",
+    "sha256": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+  },
+  "map_ref": {
+    "map_id": "campus_map",
+    "map_revision": "campus_buildings",
+    "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+    "hash_algorithm": "sha-256",
+    "json_format": "rfc8785",
+    "hash_fields": "building_map"
+  },
+  "cases": [
+    {
+      "scenario_id": "air_handler_fan_fault",
+      "scenario_input_id": "reports_with_copies",
+      "scenario_file": {
+        "path": "scenarios/equipment/air_handler_fan_fault/reports_with_copies.json",
+        "sha256": "f05cb6d0cc5d2d87e6f96506bc90db824be526ea64c193343028a69dbeaf802c"
+      },
+      "sop_file": {
+        "path": "sops/sample_procedures/equipment_utility/steps_for_source_checks.json",
+        "sha256": "35b73189519a4e0510b460d27d991ec2f2e2778f7f538cc41f62e7a50326002f"
+      },
+      "sop": {
+        "schema_id": "case_procedure",
+        "sop_id": "equipment_fault_response",
+        "step_set": "case_specific_steps",
+        "artifact_hash": {
+          "value": "45765493114b7b4fcd608b53e259652c876d69fcbec31eb868e8cbd11bb35c5b",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "case_procedure_document"
+        }
+      },
+      "step_ids": [
+        "intake_air_handler_fan_fault",
+        "location_air_handler_fan_fault",
+        "impact",
+        "dependency-information",
+        "hazard-screen",
+        "authorized-maintenance-review",
+        "restoration-review",
+        "handoff"
+      ],
+      "unselected_alternative_step_ids": [
+        "intake_backup_power_fault",
+        "location_backup_power_fault",
+        "intake_weak_cooling",
+        "location_weak_cooling",
+        "intake_power_and_cooling_faults",
+        "location_power_and_cooling_faults"
+      ],
+      "location_queries": [
+        {
+          "query": {
+            "query_id": "location_air_handler_fan_fault_bldg-a.fl-3.ahu-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-3.ahu-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.ahu-3",
+            "bldg-a.fl-3.rm-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-bldg-a.fl-3.ahu-3"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_air_handler_fan_fault_ahu-3-controller",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ahu-3-controller",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "ahu-3-controller",
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-ahu-3-controller"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_air_handler_fan_fault_ahu-3-airflow-sensor",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ahu-3-airflow-sensor",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "ahu-3-airflow-sensor",
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-ahu-3-airflow-sensor"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_air_handler_fan_fault_ts-301",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ts-301",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-301",
+            "ts-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-ts-301"
+          ],
+          "permitted_attribute_ids": []
+        }
+      ],
+      "baseline_sop_file": {
+        "path": "sops/sample_procedures/equipment_utility/review_steps.json",
+        "sha256": "05d1f2917b2dcceb29d936959a66c5e181ba043dc8a8df204abd0a6e311f349d"
+      }
+    },
+    {
+      "scenario_id": "weak_cooling",
+      "scenario_input_id": "reports_with_copies",
+      "scenario_file": {
+        "path": "scenarios/equipment/weak_cooling/reports_with_copies.json",
+        "sha256": "65d738692dbeb1b8f8b29b10768567fc76d65fa7e771e64d5bf0999b9c2dfb31"
+      },
+      "sop_file": {
+        "path": "sops/sample_procedures/equipment_utility/steps_for_source_checks.json",
+        "sha256": "35b73189519a4e0510b460d27d991ec2f2e2778f7f538cc41f62e7a50326002f"
+      },
+      "sop": {
+        "schema_id": "case_procedure",
+        "sop_id": "equipment_fault_response",
+        "step_set": "case_specific_steps",
+        "artifact_hash": {
+          "value": "45765493114b7b4fcd608b53e259652c876d69fcbec31eb868e8cbd11bb35c5b",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "case_procedure_document"
+        }
+      },
+      "step_ids": [
+        "intake_weak_cooling",
+        "location_weak_cooling",
+        "impact",
+        "dependency-information",
+        "hazard-screen",
+        "authorized-maintenance-review",
+        "restoration-review",
+        "handoff"
+      ],
+      "unselected_alternative_step_ids": [
+        "intake_air_handler_fan_fault",
+        "location_air_handler_fan_fault",
+        "intake_backup_power_fault",
+        "location_backup_power_fault",
+        "intake_power_and_cooling_faults",
+        "location_power_and_cooling_faults"
+      ],
+      "location_queries": [
+        {
+          "query": {
+            "query_id": "location_weak_cooling_bldg-a.fl-3.ahu-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-3.ahu-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.ahu-3",
+            "bldg-a.fl-3.rm-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-bldg-a.fl-3.ahu-3"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_weak_cooling_ahu-3-controller",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ahu-3-controller",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "ahu-3-controller",
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-ahu-3-controller"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_weak_cooling_ahu-3-airflow-sensor",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ahu-3-airflow-sensor",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "ahu-3-airflow-sensor",
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-ahu-3-airflow-sensor"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_weak_cooling_ts-301",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ts-301",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-301",
+            "ts-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-ts-301"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_weak_cooling_power-panel-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "power-panel-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-302",
+            "power-panel-3"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-302",
+            "located-power-panel-3"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_weak_cooling_ups-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ups-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-302",
+            "ups-3"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-302",
+            "located-ups-3"
+          ],
+          "permitted_attribute_ids": []
+        }
+      ],
+      "baseline_sop_file": {
+        "path": "sops/sample_procedures/equipment_utility/review_steps.json",
+        "sha256": "05d1f2917b2dcceb29d936959a66c5e181ba043dc8a8df204abd0a6e311f349d"
+      }
+    },
+    {
+      "scenario_id": "power_and_cooling_faults",
+      "scenario_input_id": "reports_with_copies",
+      "scenario_file": {
+        "path": "scenarios/equipment/power_and_cooling_faults/reports_with_copies.json",
+        "sha256": "e11282e70655c1fcc4efb6267c0081fc170c1e290fc4051029c11c3a6c36b105"
+      },
+      "sop_file": {
+        "path": "sops/sample_procedures/equipment_utility/steps_for_source_checks.json",
+        "sha256": "35b73189519a4e0510b460d27d991ec2f2e2778f7f538cc41f62e7a50326002f"
+      },
+      "sop": {
+        "schema_id": "case_procedure",
+        "sop_id": "equipment_fault_response",
+        "step_set": "case_specific_steps",
+        "artifact_hash": {
+          "value": "45765493114b7b4fcd608b53e259652c876d69fcbec31eb868e8cbd11bb35c5b",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "case_procedure_document"
+        }
+      },
+      "step_ids": [
+        "intake_power_and_cooling_faults",
+        "location_power_and_cooling_faults",
+        "impact",
+        "dependency-information",
+        "hazard-screen",
+        "authorized-maintenance-review",
+        "restoration-review",
+        "handoff"
+      ],
+      "unselected_alternative_step_ids": [
+        "intake_air_handler_fan_fault",
+        "location_air_handler_fan_fault",
+        "intake_backup_power_fault",
+        "location_backup_power_fault",
+        "intake_weak_cooling",
+        "location_weak_cooling"
+      ],
+      "location_queries": [
+        {
+          "query": {
+            "query_id": "location_power_and_cooling_faults_power-panel-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "power-panel-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-302",
+            "power-panel-3"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-302",
+            "located-power-panel-3"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_power_and_cooling_faults_ups-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ups-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-302",
+            "ups-3"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-302",
+            "located-ups-3"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_power_and_cooling_faults_bldg-a.fl-3.ahu-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-3.ahu-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.ahu-3",
+            "bldg-a.fl-3.rm-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-bldg-a.fl-3.ahu-3"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_power_and_cooling_faults_ahu-3-airflow-sensor",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ahu-3-airflow-sensor",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "ahu-3-airflow-sensor",
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301",
+            "located-ahu-3-airflow-sensor"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_power_and_cooling_faults_bldg-a.fl-5.ahu-5",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-5.ahu-5",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-5",
+            "bldg-a.fl-5.ahu-5",
+            "bldg-a.fl-5.rm-501"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-5",
+            "contains-room-501",
+            "located-bldg-a.fl-5.ahu-5"
+          ],
+          "permitted_attribute_ids": []
+        }
+      ],
+      "baseline_sop_file": {
+        "path": "sops/sample_procedures/equipment_utility/review_steps.json",
+        "sha256": "05d1f2917b2dcceb29d936959a66c5e181ba043dc8a8df204abd0a6e311f349d"
+      }
+    },
+    {
+      "scenario_id": "backup_power_fault",
+      "scenario_input_id": "reports_with_copies",
+      "scenario_file": {
+        "path": "scenarios/equipment/backup_power_fault/reports_with_copies.json",
+        "sha256": "8e82d21ebad5c600682c8d27b7c6b118531324a1e7fa434a984941fb3178f00c"
+      },
+      "sop_file": {
+        "path": "sops/sample_procedures/equipment_utility/steps_for_source_checks.json",
+        "sha256": "35b73189519a4e0510b460d27d991ec2f2e2778f7f538cc41f62e7a50326002f"
+      },
+      "sop": {
+        "schema_id": "case_procedure",
+        "sop_id": "equipment_fault_response",
+        "step_set": "case_specific_steps",
+        "artifact_hash": {
+          "value": "45765493114b7b4fcd608b53e259652c876d69fcbec31eb868e8cbd11bb35c5b",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "case_procedure_document"
+        }
+      },
+      "step_ids": [
+        "intake_backup_power_fault",
+        "location_backup_power_fault",
+        "impact",
+        "dependency-information",
+        "hazard-screen",
+        "authorized-maintenance-review",
+        "restoration-review",
+        "handoff"
+      ],
+      "unselected_alternative_step_ids": [
+        "intake_air_handler_fan_fault",
+        "location_air_handler_fan_fault",
+        "intake_weak_cooling",
+        "location_weak_cooling",
+        "intake_power_and_cooling_faults",
+        "location_power_and_cooling_faults"
+      ],
+      "location_queries": [
+        {
+          "query": {
+            "query_id": "location_backup_power_fault_ups-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "ups-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-302",
+            "ups-3"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-302",
+            "located-ups-3"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_backup_power_fault_power-panel-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "power-panel-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-302",
+            "power-panel-3"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-302",
+            "located-power-panel-3"
+          ],
+          "permitted_attribute_ids": []
+        }
+      ],
+      "baseline_sop_file": {
+        "path": "sops/sample_procedures/equipment_utility/review_steps.json",
+        "sha256": "05d1f2917b2dcceb29d936959a66c5e181ba043dc8a8df204abd0a6e311f349d"
+      }
+    },
+    {
+      "scenario_id": "smoke_in_corridor",
+      "scenario_input_id": "reports_with_copies",
+      "scenario_file": {
+        "path": "scenarios/fire/smoke_in_corridor/reports_with_copies.json",
+        "sha256": "c16c5b45e2bb397efe2d22910d7dba2630bf7f8b0481508c2ac1599b98ffeed5"
+      },
+      "sop_file": {
+        "path": "sops/sample_procedures/fire_smoke/steps_for_source_checks.json",
+        "sha256": "1d701188470709ec3b49ccd4fb5ba32da0ab55fd224975315b8e616a1353e55b"
+      },
+      "sop": {
+        "schema_id": "case_procedure",
+        "sop_id": "smoke_response",
+        "step_set": "case_specific_steps",
+        "artifact_hash": {
+          "value": "fe0c42bb6738ff8c4929d535c9c132d181c90fa65c03444649165a8e233748a4",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "case_procedure_document"
+        }
+      },
+      "step_ids": [
+        "intake_smoke_in_corridor",
+        "location_smoke_in_corridor",
+        "reporting",
+        "occupancy",
+        "route-information",
+        "responder_review",
+        "authorized-response-review",
+        "handoff"
+      ],
+      "unselected_alternative_step_ids": [
+        "intake_smoke_in_room",
+        "location_smoke_in_room",
+        "intake_smoke_near_power_panel",
+        "location_smoke_near_power_panel",
+        "intake_smoke_in_several_areas",
+        "location_smoke_in_several_areas"
+      ],
+      "location_queries": [
+        {
+          "query": {
+            "query_id": "location_smoke_in_corridor_bldg-a.fl-2.corridor-east",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-2.corridor-east",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-2",
+            "bldg-a.fl-2.corridor-east"
+          ],
+          "permitted_relation_ids": [
+            "contains-corridor-east",
+            "contains-floor-2"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_smoke_in_corridor_bldg-a.fl-2.rm-202",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-2.rm-202",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-2",
+            "bldg-a.fl-2.rm-202"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-2",
+            "contains-room-202"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_smoke_in_corridor_bldg-a.fl-5.ahu-5",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-5.ahu-5",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-5",
+            "bldg-a.fl-5.ahu-5",
+            "bldg-a.fl-5.rm-501"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-5",
+            "contains-room-501",
+            "located-bldg-a.fl-5.ahu-5"
+          ],
+          "permitted_attribute_ids": []
+        }
+      ],
+      "baseline_sop_file": {
+        "path": "sops/sample_procedures/fire_smoke/review_steps.json",
+        "sha256": "b8a64c66e8bd7b54604661be1c9c2ab557b0f3ddeaab4e6063c9948f56f765f8"
+      }
+    },
+    {
+      "scenario_id": "smoke_in_several_areas",
+      "scenario_input_id": "reports_with_copies",
+      "scenario_file": {
+        "path": "scenarios/fire/smoke_in_several_areas/reports_with_copies.json",
+        "sha256": "524f76c40d3ac909dbd1ba7c53d7e2b0f25e320f66a7fcdabfbd886bb7dfa46f"
+      },
+      "sop_file": {
+        "path": "sops/sample_procedures/fire_smoke/steps_for_source_checks.json",
+        "sha256": "1d701188470709ec3b49ccd4fb5ba32da0ab55fd224975315b8e616a1353e55b"
+      },
+      "sop": {
+        "schema_id": "case_procedure",
+        "sop_id": "smoke_response",
+        "step_set": "case_specific_steps",
+        "artifact_hash": {
+          "value": "fe0c42bb6738ff8c4929d535c9c132d181c90fa65c03444649165a8e233748a4",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "case_procedure_document"
+        }
+      },
+      "step_ids": [
+        "intake_smoke_in_several_areas",
+        "location_smoke_in_several_areas",
+        "reporting",
+        "occupancy",
+        "route-information",
+        "responder_review",
+        "authorized-response-review",
+        "handoff"
+      ],
+      "unselected_alternative_step_ids": [
+        "intake_smoke_in_room",
+        "location_smoke_in_room",
+        "intake_smoke_near_power_panel",
+        "location_smoke_near_power_panel",
+        "intake_smoke_in_corridor",
+        "location_smoke_in_corridor"
+      ],
+      "location_queries": [
+        {
+          "query": {
+            "query_id": "location_smoke_in_several_areas_bldg-a.fl-2.rm-201",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-2.rm-201",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-2",
+            "bldg-a.fl-2.rm-201"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-2",
+            "contains-room-201"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_smoke_in_several_areas_bldg-a.fl-5.rm-501",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-5.rm-501",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-5",
+            "bldg-a.fl-5.rm-501"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-5",
+            "contains-room-501"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_smoke_in_several_areas_bldg-a.fl-5.rm-502",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-5.rm-502",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-5",
+            "bldg-a.fl-5.rm-502"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-5",
+            "contains-room-502"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "find_smoke_sensor_with_two_locations",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "sensor_with_two_locations",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-2",
+            "bldg-a.fl-2.rm-201",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-301",
+            "sensor_with_two_locations"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-2",
+            "contains-floor-3",
+            "contains-room-201",
+            "contains-room-301",
+            "located-ambiguous-second",
+            "located-sensor_with_two_locations"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_smoke_in_several_areas_bldg-a.fl-5.ahu-5",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-5.ahu-5",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-5",
+            "bldg-a.fl-5.ahu-5",
+            "bldg-a.fl-5.rm-501"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-5",
+            "contains-room-501",
+            "located-bldg-a.fl-5.ahu-5"
+          ],
+          "permitted_attribute_ids": []
+        }
+      ],
+      "baseline_sop_file": {
+        "path": "sops/sample_procedures/fire_smoke/review_steps.json",
+        "sha256": "b8a64c66e8bd7b54604661be1c9c2ab557b0f3ddeaab4e6063c9948f56f765f8"
+      }
+    },
+    {
+      "scenario_id": "smoke_near_power_panel",
+      "scenario_input_id": "reports_with_copies",
+      "scenario_file": {
+        "path": "scenarios/fire/smoke_near_power_panel/reports_with_copies.json",
+        "sha256": "db6e79c99dad7bad1668733c42893803d5ee7f58ed0a1efab686a2134acdcc57"
+      },
+      "sop_file": {
+        "path": "sops/sample_procedures/fire_smoke/steps_for_source_checks.json",
+        "sha256": "1d701188470709ec3b49ccd4fb5ba32da0ab55fd224975315b8e616a1353e55b"
+      },
+      "sop": {
+        "schema_id": "case_procedure",
+        "sop_id": "smoke_response",
+        "step_set": "case_specific_steps",
+        "artifact_hash": {
+          "value": "fe0c42bb6738ff8c4929d535c9c132d181c90fa65c03444649165a8e233748a4",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "case_procedure_document"
+        }
+      },
+      "step_ids": [
+        "intake_smoke_near_power_panel",
+        "location_smoke_near_power_panel",
+        "reporting",
+        "occupancy",
+        "route-information",
+        "responder_review",
+        "authorized-response-review",
+        "handoff"
+      ],
+      "unselected_alternative_step_ids": [
+        "intake_smoke_in_room",
+        "location_smoke_in_room",
+        "intake_smoke_in_corridor",
+        "location_smoke_in_corridor",
+        "intake_smoke_in_several_areas",
+        "location_smoke_in_several_areas"
+      ],
+      "location_queries": [
+        {
+          "query": {
+            "query_id": "location_smoke_near_power_panel_power-panel-3",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "power-panel-3",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-302",
+            "power-panel-3"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-302",
+            "located-power-panel-3"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_smoke_near_power_panel_bldg-a.fl-3.rm-301",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "bldg-a.fl-3.rm-301",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-3",
+            "bldg-a.fl-3.rm-301"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-3",
+            "contains-room-301"
+          ],
+          "permitted_attribute_ids": []
+        }
+      ],
+      "baseline_sop_file": {
+        "path": "sops/sample_procedures/fire_smoke/review_steps.json",
+        "sha256": "b8a64c66e8bd7b54604661be1c9c2ab557b0f3ddeaab4e6063c9948f56f765f8"
+      }
+    },
+    {
+      "scenario_id": "smoke_in_room",
+      "scenario_input_id": "reports_with_copies",
+      "scenario_file": {
+        "path": "scenarios/fire/smoke_in_room/reports_with_copies.json",
+        "sha256": "392ee3eea8b48616241cb3bef5bed3dd91d8f0fd0ab54f3a4a52536963c3783e"
+      },
+      "sop_file": {
+        "path": "sops/sample_procedures/fire_smoke/steps_for_source_checks.json",
+        "sha256": "1d701188470709ec3b49ccd4fb5ba32da0ab55fd224975315b8e616a1353e55b"
+      },
+      "sop": {
+        "schema_id": "case_procedure",
+        "sop_id": "smoke_response",
+        "step_set": "case_specific_steps",
+        "artifact_hash": {
+          "value": "fe0c42bb6738ff8c4929d535c9c132d181c90fa65c03444649165a8e233748a4",
+          "hash_algorithm": "sha-256",
+          "json_format": "rfc8785",
+          "hash_fields": "case_procedure_document"
+        }
+      },
+      "step_ids": [
+        "intake_smoke_in_room",
+        "location_smoke_in_room",
+        "reporting",
+        "occupancy",
+        "route-information",
+        "responder_review",
+        "authorized-response-review",
+        "handoff"
+      ],
+      "unselected_alternative_step_ids": [
+        "intake_smoke_near_power_panel",
+        "location_smoke_near_power_panel",
+        "intake_smoke_in_corridor",
+        "location_smoke_in_corridor",
+        "intake_smoke_in_several_areas",
+        "location_smoke_in_several_areas"
+      ],
+      "location_queries": [
+        {
+          "query": {
+            "query_id": "location_smoke_in_room_sd-201",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "sd-201",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-2",
+            "bldg-a.fl-2.rm-201",
+            "sd-201"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-2",
+            "contains-room-201",
+            "located-sd-201"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_smoke_in_room_hd-201",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "hd-201",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-2",
+            "bldg-a.fl-2.rm-201",
+            "hd-201"
+          ],
+          "permitted_relation_ids": [
+            "contains-floor-2",
+            "contains-room-201",
+            "located-hd-201"
+          ],
+          "permitted_attribute_ids": []
+        },
+        {
+          "query": {
+            "query_id": "location_smoke_in_room_cam-2f-03",
+            "map_ref": {
+              "map_id": "campus_map",
+              "map_revision": "campus_buildings",
+              "value": "9eef71cc5d786bea98723be5cb0104bc795882524c28f1be4dc1a0f5b4f12c9e",
+              "hash_algorithm": "sha-256",
+              "json_format": "rfc8785",
+              "hash_fields": "building_map"
+            },
+            "kind": "location",
+            "target_entity_id": "cam-2f-03",
+            "relation_types": [
+              "contains",
+              "located_in"
+            ],
+            "selected_attribute_ids": [],
+            "max_depth": 3,
+            "max_nodes": 16,
+            "as_of": "2026-10-25T00:00:00.000000Z",
+            "map_age_limit": {
+              "policy_id": "map_at_report_time",
+              "max_age_ms": 0
+            }
+          },
+          "permitted_entity_ids": [
+            "bldg-a",
+            "bldg-a.fl-2",
+            "bldg-a.fl-2.corridor-east",
+            "cam-2f-03"
+          ],
+          "permitted_relation_ids": [
+            "contains-corridor-east",
+            "contains-floor-2",
+            "located-cam-2f-03"
+          ],
+          "permitted_attribute_ids": []
+        }
+      ],
+      "baseline_sop_file": {
+        "path": "sops/sample_procedures/fire_smoke/review_steps.json",
+        "sha256": "b8a64c66e8bd7b54604661be1c9c2ab557b0f3ddeaab4e6063c9948f56f765f8"
+      }
+    }
+  ]
+}

@@ -1,0 +1,641 @@
+{
+  "building": "simulation_office",
+  "alarmPanel": "entry_fire_alarm_panel",
+  "devices": [
+    {
+      "id": "entry_fire_alarm_panel",
+      "space": "ground_corridor",
+      "kind": "fire_alarm_panel",
+      "offset": [
+        1.65,
+        0.09
+      ],
+      "height": 1.35,
+      "size": [
+        0.46,
+        0.36,
+        0.12
+      ],
+      "mount": "wall"
+    },
+    {
+      "id": "ground_panel_smoke_detector",
+      "space": "ground_mechanical_room",
+      "kind": "smoke_detector",
+      "offset": [
+        2.58,
+        4.2
+      ],
+      "height": "ceiling",
+      "size": [
+        0.18,
+        0.065,
+        0.18
+      ],
+      "mount": "ceiling"
+    },
+    {
+      "id": "middle_east_smoke_detector",
+      "space": "middle_east_office",
+      "kind": "smoke_detector",
+      "offset": [
+        3.25,
+        4.85
+      ],
+      "height": "ceiling",
+      "size": [
+        0.18,
+        0.065,
+        0.18
+      ],
+      "mount": "ceiling"
+    },
+    {
+      "id": "middle_east_corridor_smoke_detector",
+      "space": "middle_corridor",
+      "kind": "smoke_detector",
+      "offset": [
+        20.95,
+        1.65
+      ],
+      "height": "ceiling",
+      "size": [
+        0.18,
+        0.065,
+        0.18
+      ],
+      "mount": "ceiling"
+    },
+    {
+      "id": "east_office_door_camera",
+      "space": "middle_corridor",
+      "kind": "security_camera",
+      "offset": [
+        20,
+        0.94
+      ],
+      "height": "ceiling",
+      "size": [
+        0.28,
+        0.24,
+        0.32
+      ],
+      "mount": "ceiling",
+      "heading": 180
+    },
+    {
+      "id": "middle_east_heat_detector",
+      "space": "middle_east_office",
+      "kind": "heat_detector",
+      "offset": [
+        4.62,
+        4.75
+      ],
+      "height": "ceiling",
+      "size": [
+        0.18,
+        0.08,
+        0.18
+      ],
+      "mount": "ceiling"
+    },
+    {
+      "id": "top_west_smoke_detector",
+      "space": "top_west_office",
+      "kind": "smoke_detector",
+      "offset": [
+        2.1,
+        2.12
+      ],
+      "height": "ceiling",
+      "size": [
+        0.18,
+        0.065,
+        0.18
+      ],
+      "mount": "ceiling"
+    },
+    {
+      "id": "middle_backup_power",
+      "space": "middle_mechanical_room",
+      "kind": "backup_power",
+      "offset": [
+        0.58,
+        4.85
+      ],
+      "height": 0,
+      "size": [
+        0.44,
+        0.72,
+        0.56
+      ],
+      "mount": "floor"
+    },
+    {
+      "id": "center_office_humidity",
+      "space": "ground_center_office",
+      "kind": "humidity_sensor",
+      "offset": [
+        1.1,
+        0.06
+      ],
+      "height": 1.48,
+      "size": [
+        0.14,
+        0.16,
+        0.07
+      ],
+      "mount": "wall"
+    },
+    {
+      "id": "center_office_light_sensor",
+      "space": "ground_center_office",
+      "kind": "light_sensor",
+      "offset": [
+        5.8,
+        4.4
+      ],
+      "height": "ceiling",
+      "size": [
+        0.1,
+        0.055,
+        0.1
+      ],
+      "mount": "ceiling"
+    },
+    {
+      "id": "center_office_light",
+      "space": "ground_center_office",
+      "kind": "ceiling_light",
+      "offset": [
+        3.3,
+        4.4
+      ],
+      "height": 2.58,
+      "size": [
+        1.18,
+        0.11,
+        0.2
+      ],
+      "mount": "ceiling"
+    },
+    {
+      "id": "east_office_humidity",
+      "space": "middle_east_office",
+      "kind": "humidity_sensor",
+      "offset": [
+        0.085,
+        1.85
+      ],
+      "height": 1.55,
+      "size": [
+        0.14,
+        0.16,
+        0.07
+      ],
+      "mount": "wall",
+      "heading": 270
+    },
+    {
+      "id": "east_office_light_sensor",
+      "space": "middle_east_office",
+      "kind": "light_sensor",
+      "offset": [
+        6.55,
+        2.25
+      ],
+      "height": "ceiling",
+      "size": [
+        0.1,
+        0.055,
+        0.1
+      ],
+      "mount": "ceiling"
+    },
+    {
+      "id": "east_office_light",
+      "space": "middle_east_office",
+      "kind": "ceiling_light",
+      "offset": [
+        5.4,
+        1.25
+      ],
+      "height": 2.58,
+      "size": [
+        1.18,
+        0.11,
+        0.2
+      ],
+      "mount": "ceiling",
+      "heading": 90
+    },
+    {
+      "id": "west_office_humidity",
+      "space": "top_west_office",
+      "kind": "humidity_sensor",
+      "offset": [
+        7.92,
+        1.18
+      ],
+      "height": 1.47,
+      "size": [
+        0.14,
+        0.16,
+        0.07
+      ],
+      "mount": "wall",
+      "heading": 90
+    },
+    {
+      "id": "west_office_light_sensor",
+      "space": "top_west_office",
+      "kind": "light_sensor",
+      "offset": [
+        5.85,
+        1.8
+      ],
+      "height": "ceiling",
+      "size": [
+        0.1,
+        0.055,
+        0.1
+      ],
+      "mount": "ceiling"
+    },
+    {
+      "id": "west_office_light",
+      "space": "top_west_office",
+      "kind": "ceiling_light",
+      "offset": [
+        4.9,
+        4.82
+      ],
+      "height": 2.58,
+      "size": [
+        1.18,
+        0.11,
+        0.2
+      ],
+      "mount": "ceiling"
+    }
+  ],
+  "rooms": [
+    {
+      "space": "ground_center_office",
+      "temperature": "ground_center_office_temperature",
+      "humidity": "center_office_humidity",
+      "light": "center_office_light_sensor",
+      "lamp": "center_office_light",
+      "dewPoint": 11,
+      "daylight": 85,
+      "lumens": 14400,
+      "lightFraction": 0.8,
+      "exampleTemperature": 22
+    },
+    {
+      "space": "middle_east_office",
+      "temperature": "middle_east_office_temperature",
+      "humidity": "east_office_humidity",
+      "light": "east_office_light_sensor",
+      "lamp": "east_office_light",
+      "dewPoint": 13,
+      "daylight": 135,
+      "lumens": 11800,
+      "lightFraction": 0.78,
+      "exampleTemperature": 23
+    },
+    {
+      "space": "top_west_office",
+      "temperature": "top_west_office_temperature",
+      "humidity": "west_office_humidity",
+      "light": "west_office_light_sensor",
+      "lamp": "west_office_light",
+      "dewPoint": 12,
+      "daylight": 200,
+      "lumens": 11900,
+      "lightFraction": 0.72,
+      "exampleTemperature": 24
+    }
+  ],
+  "cases": [
+    {
+      "id": "room_smoke_practice",
+      "title": "Office smoke with no heat report",
+      "reports": [
+        {
+          "space": "middle_east_office",
+          "object": "middle_east_smoke_detector",
+          "observedSecond": 0,
+          "second": 2,
+          "signal": "smoke_detected",
+          "state": "alarm"
+        },
+        {
+          "space": "middle_corridor",
+          "object": "east_office_door_camera",
+          "target": "middle_east_office_door",
+          "observedSpace": "middle_east_office",
+          "observedSecond": 15,
+          "second": 20,
+          "signal": "smoke_report",
+          "state": "smoke_at_door",
+          "modality": "field_report",
+          "source": {
+            "id": "east_office_door_camera",
+            "name": "Practice camera report"
+          },
+          "text": "Smoke at the east office door."
+        },
+        {
+          "space": "middle_corridor",
+          "object": "middle_east_office_door",
+          "observedSpace": "middle_east_office",
+          "observedSecond": 90,
+          "second": 120,
+          "signal": "smoke_report",
+          "state": "smoke_outside_office",
+          "modality": "field_report",
+          "source": {
+            "id": "guard_team_at_door",
+            "name": "Practice guard team at the door"
+          },
+          "text": "Smoke was reported under the east office door. The team saw no flames from the corridor."
+        }
+      ]
+    },
+    {
+      "id": "office_smoke_reports_disagree",
+      "title": "Office smoke reports disagree",
+      "reports": [
+        {
+          "space": "middle_east_office",
+          "object": "middle_east_smoke_detector",
+          "observedSecond": 0,
+          "second": 2,
+          "signal": "smoke_detected",
+          "state": "alarm"
+        },
+        {
+          "space": "middle_east_office",
+          "object": "middle_east_heat_detector",
+          "observedSecond": 3,
+          "second": 5,
+          "signal": "temperature",
+          "state": "heat_reported",
+          "temperatureC": 58,
+          "source": {
+            "id": "middle_east_heat_detector",
+            "name": "Practice heat detector"
+          }
+        },
+        {
+          "space": "middle_corridor",
+          "object": "east_office_door_camera",
+          "target": "middle_east_office_door",
+          "observedSpace": "middle_east_office",
+          "observedSecond": 15,
+          "second": 20,
+          "signal": "smoke_report",
+          "state": "smoke_at_door",
+          "modality": "field_report",
+          "source": {
+            "id": "east_office_door_camera",
+            "name": "Practice camera report"
+          },
+          "text": "Smoke at the east office door."
+        },
+        {
+          "space": "middle_east_office",
+          "object": "middle_east_office",
+          "observedSecond": 100,
+          "second": 110,
+          "signal": "smoke_report",
+          "state": "clear_inside_office",
+          "modality": "field_report",
+          "source": {
+            "id": "guard_team_inside_office",
+            "name": "Practice guard team inside the office"
+          },
+          "text": "The team reported finding no smoke or heat during its check inside the east office."
+        },
+        {
+          "space": "middle_corridor",
+          "object": "middle_east_office_door",
+          "observedSpace": "middle_east_office",
+          "observedSecond": 90,
+          "second": 120,
+          "signal": "smoke_report",
+          "state": "smoke_outside_office",
+          "modality": "field_report",
+          "source": {
+            "id": "guard_team_at_door",
+            "name": "Practice guard team at the door"
+          },
+          "text": "Smoke was reported under the east office door. The team saw no flames from the corridor."
+        }
+      ]
+    },
+    {
+      "id": "corridor_smoke_practice",
+      "title": "Smoke in the east corridor",
+      "reports": [
+        {
+          "space": "middle_corridor",
+          "object": "middle_east_corridor_smoke_detector",
+          "second": 2,
+          "signal": "smoke_detected",
+          "state": "alarm"
+        }
+      ]
+    },
+    {
+      "id": "panel_smoke_practice",
+      "title": "Smoke near a power panel",
+      "reports": [
+        {
+          "space": "ground_mechanical_room",
+          "object": "ground_panel_smoke_detector",
+          "target": "ground_power_panel",
+          "second": 2,
+          "signal": "smoke_detected",
+          "state": "alarm"
+        }
+      ]
+    },
+    {
+      "id": "several_smoke_reports",
+      "title": "Smoke on two floors",
+      "reports": [
+        {
+          "space": "middle_east_office",
+          "object": "middle_east_smoke_detector",
+          "second": 2,
+          "signal": "smoke_detected",
+          "state": "alarm"
+        },
+        {
+          "space": "top_west_office",
+          "object": "top_west_smoke_detector",
+          "second": 32,
+          "signal": "smoke_detected",
+          "state": "alarm"
+        }
+      ]
+    },
+    {
+      "id": "missing_backup_report",
+      "title": "Backup power report missing",
+      "reports": [
+        {
+          "space": "middle_mechanical_room",
+          "object": "middle_power_panel",
+          "second": 2,
+          "signal": "power_status",
+          "state": "power_lost",
+          "modality": "field_report"
+        }
+      ]
+    },
+    {
+      "id": "power_report_practice",
+      "title": "Power reports disagree",
+      "reports": [
+        {
+          "space": "middle_mechanical_room",
+          "object": "middle_power_panel",
+          "target": "middle_backup_power",
+          "second": 2,
+          "signal": "power_status",
+          "state": "power_lost",
+          "modality": "field_report"
+        },
+        {
+          "space": "middle_mechanical_room",
+          "object": "middle_backup_power",
+          "second": 25,
+          "signal": "power_status",
+          "state": "power_available",
+          "modality": "field_report"
+        }
+      ]
+    },
+    {
+      "id": "power_and_cooling_practice",
+      "title": "Power reports and weak cooling",
+      "reports": [
+        {
+          "space": "middle_mechanical_room",
+          "object": "middle_power_panel",
+          "observedSecond": 0,
+          "second": 1,
+          "signal": "equipment_condition",
+          "state": "panel_fault_reported",
+          "modality": "field_report",
+          "source": {
+            "id": "equipment_practice_reports",
+            "name": "Practice equipment report"
+          },
+          "text": "An abnormal panel condition was reported. The panel's power state is unknown."
+        },
+        {
+          "id": "supporting_panel_fault_report",
+          "space": "middle_mechanical_room",
+          "object": "middle_power_panel",
+          "observedSecond": 0,
+          "second": 31,
+          "signal": "equipment_condition",
+          "state": "panel_fault_reported",
+          "modality": "field_report",
+          "source": {
+            "id": "equipment_practice_reports",
+            "name": "Practice equipment report"
+          },
+          "text": "A separate report also describes a panel fault."
+        },
+        {
+          "space": "middle_mechanical_room",
+          "object": "middle_power_panel",
+          "observedSecond": 0,
+          "second": 45,
+          "signal": "equipment_condition",
+          "state": "panel_reported_normal",
+          "modality": "field_report",
+          "source": {
+            "id": "equipment_practice_reports",
+            "name": "Practice equipment report"
+          },
+          "text": "Another report describes the same panel as normal."
+        },
+        {
+          "space": "middle_mechanical_room",
+          "object": "middle_backup_power",
+          "observedSecond": 60,
+          "second": 61,
+          "signal": "equipment_condition",
+          "state": "backup_fault_reported",
+          "modality": "field_report",
+          "source": {
+            "id": "equipment_practice_reports",
+            "name": "Practice equipment report"
+          },
+          "text": "A UPS fault was also reported during this case. The cause is unknown."
+        },
+        {
+          "space": "middle_mechanical_room",
+          "object": "middle_air_handler",
+          "observedSpace": "middle_center_office",
+          "observedSecond": 90,
+          "second": 91,
+          "signal": "equipment_condition",
+          "state": "weak_cooling_reported",
+          "modality": "field_report",
+          "source": {
+            "id": "equipment_practice_reports",
+            "name": "Practice equipment report"
+          },
+          "text": "Weak cooling was reported for this air handler.",
+          "readingIds": [
+            "middle_center_office_temperature",
+            "middle_center_office_airflow"
+          ]
+        },
+        {
+          "space": "middle_center_office",
+          "object": "middle_center_office_airflow",
+          "observedSecond": 120,
+          "second": 121,
+          "signal": "equipment_condition",
+          "state": "airflow_unknown",
+          "modality": "field_report",
+          "source": {
+            "id": "equipment_practice_reports",
+            "name": "Practice equipment report"
+          },
+          "text": "The report leaves airflow and the effect on the office unconfirmed.",
+          "readingIds": [
+            "middle_center_office_airflow"
+          ]
+        },
+        {
+          "space": "top_mechanical_room",
+          "object": "top_air_handler",
+          "observedSpace": "top_west_office",
+          "observedSecond": 150,
+          "second": 151,
+          "signal": "equipment_condition",
+          "state": "separate_unit_report",
+          "modality": "field_report",
+          "source": {
+            "id": "equipment_practice_reports",
+            "name": "Practice equipment report"
+          },
+          "text": "Assess the other air handler separately. The reports do not establish a shared cause.",
+          "readingIds": [
+            "top_west_office_temperature",
+            "top_west_office_airflow"
+          ]
+        }
+      ]
+    }
+  ]
+}

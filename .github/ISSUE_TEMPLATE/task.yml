@@ -1,0 +1,21 @@
+name: Project task
+description: Propose work under a project requirement
+title: "[TASK] "
+labels: []
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Work to do
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: What will show the work is complete?
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Related work and rules that may change

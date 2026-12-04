@@ -1,0 +1,59 @@
+{
+  "action_rubric_source": "data/rubrics/smoke_in_several_areas.json",
+  "allowed_action_step_ids": [
+    "smoke_response::case_specific_steps::intake_smoke_in_several_areas"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "answer_reason": "Hand off to check who is in Room 502 and find the location of the unclear sensor report. Both facts matter for choosing a response across the affected areas. Finding a common cause is a separate question.",
+  "answer_source": "data/upstream/evaluation/expected_answers/smoke_in_several_areas/all_reports.json",
+  "author_kind": "automated",
+  "base_id": "smoke_in_several_areas",
+  "case_id": "smoke_in_several_areas.clean",
+  "condition": "clean",
+  "evidence_equivalence_groups": [
+    [
+      "next_room_occupancy_question"
+    ],
+    [
+      "remote_room_smoke_report"
+    ],
+    [
+      "room_smoke_alarm"
+    ],
+    [
+      "second_room_smoke_alarm"
+    ],
+    [
+      "sensor_location_question"
+    ],
+    [
+      "ventilation_and_smoke_question"
+    ]
+  ],
+  "expected_conflicts": [],
+  "expected_decision": "human_handoff",
+  "expected_end_status": "human_handoff",
+  "expects_missing_information": true,
+  "independent_reviews": [],
+  "input_sha256": "8d9b17243e553a35cf204fac428aeebc6a0bb20c9f3a27f56486757bfa1b34c6",
+  "official_score_available": false,
+  "relevant_evidence_ids": [
+    "room_smoke_alarm",
+    "second_room_smoke_alarm",
+    "remote_room_smoke_report",
+    "next_room_occupancy_question",
+    "sensor_location_question",
+    "ventilation_and_smoke_question"
+  ],
+  "required_action_step_ids": [],
+  "required_evidence_ids": [
+    "room_smoke_alarm",
+    "second_room_smoke_alarm",
+    "remote_room_smoke_report",
+    "next_room_occupancy_question",
+    "sensor_location_question"
+  ],
+  "schema_id": "synthetic_benchmark_answer",
+  "source_base_sha256": "4f0a3f0c9e3692a095661f2e2f609e5fda5ca01d67a56b80b7996726cd2e8e0e",
+  "split": "development"
+}

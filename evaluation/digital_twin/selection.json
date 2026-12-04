@@ -1,0 +1,2500 @@
+{
+  "seed": 610124,
+  "selection_rule": "Use only case_list.csv evaluation metadata. Sort size/layout cells and building IDs. Seeded shuffle of sorted task groups. Alternate the two buildings across six groups, selecting three groups per building. Seeded shuffle of case-ID-sorted candidates for each chosen group/building; take one. No answers, outcomes, or scenario labels read.",
+  "original_zip_sha256": "2f487069f218e5a35964b5ee174aa65c8831970cf5a86991958acd002951f74c",
+  "original_data_hash": "86cefe88c3cc7ab7607ca3b5748919ae0049e177f56485c4b24129b505be69fa",
+  "metadata_sha256": "376f4eb5c0f892b68964547994e6c3cb73491e34decff1e1cc1883a133b4f7d7",
+  "cases": [
+    {
+      "case_id": "event-copper-fern",
+      "split": "evaluation",
+      "group": "measurement_selection",
+      "building_id": "building-spruce-house",
+      "layout_group": "seen",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-copper-glade",
+      "split": "evaluation",
+      "group": "unclear_context",
+      "building_id": "building-spruce-house",
+      "layout_group": "seen",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-copper-meadow",
+      "split": "evaluation",
+      "group": "dependency_impact",
+      "building_id": "building-spruce-house",
+      "layout_group": "seen",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-indigo-acorn",
+      "split": "evaluation",
+      "group": "measurement_selection",
+      "building_id": "building-rowan-hall",
+      "layout_group": "heldout",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-indigo-brook",
+      "split": "evaluation",
+      "group": "unclear_context",
+      "building_id": "building-rowan-hall",
+      "layout_group": "heldout",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-indigo-lake",
+      "split": "evaluation",
+      "group": "normal_or_unrelated",
+      "building_id": "building-rowan-hall",
+      "layout_group": "heldout",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-ivory-reed",
+      "split": "evaluation",
+      "group": "complete_evidence",
+      "building_id": "building-cedar-court",
+      "layout_group": "seen",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-jade-brook",
+      "split": "evaluation",
+      "group": "changed_or_missing",
+      "building_id": "building-cedar-court",
+      "layout_group": "seen",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-jade-meadow",
+      "split": "evaluation",
+      "group": "dependency_impact",
+      "building_id": "building-cedar-court",
+      "layout_group": "seen",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-jade-peak",
+      "split": "evaluation",
+      "group": "unclear_context",
+      "building_id": "building-elm-house",
+      "layout_group": "seen",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-lilac-heath",
+      "split": "evaluation",
+      "group": "measurement_selection",
+      "building_id": "building-elm-house",
+      "layout_group": "seen",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-lilac-lake",
+      "split": "evaluation",
+      "group": "normal_or_unrelated",
+      "building_id": "building-elm-house",
+      "layout_group": "seen",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-lilac-peak",
+      "split": "evaluation",
+      "group": "dependency_impact",
+      "building_id": "building-birch-hall",
+      "layout_group": "heldout",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-lilac-reed",
+      "split": "evaluation",
+      "group": "measurement_selection",
+      "building_id": "building-birch-hall",
+      "layout_group": "heldout",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-ochre-heath",
+      "split": "evaluation",
+      "group": "complete_evidence",
+      "building_id": "building-birch-hall",
+      "layout_group": "heldout",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-ochre-peak",
+      "split": "evaluation",
+      "group": "changed_or_missing",
+      "building_id": "building-oak-centre",
+      "layout_group": "heldout",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-olive-acorn",
+      "split": "evaluation",
+      "group": "normal_or_unrelated",
+      "building_id": "building-oak-centre",
+      "layout_group": "heldout",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-olive-glade",
+      "split": "evaluation",
+      "group": "unclear_context",
+      "building_id": "building-oak-centre",
+      "layout_group": "heldout",
+      "room_count": 20
+    },
+    {
+      "case_id": "event-olive-lake",
+      "split": "evaluation",
+      "group": "complete_evidence",
+      "building_id": "building-maple-court",
+      "layout_group": "seen",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-pearl-glade",
+      "split": "evaluation",
+      "group": "dependency_impact",
+      "building_id": "building-maple-court",
+      "layout_group": "seen",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-pearl-heath",
+      "split": "evaluation",
+      "group": "measurement_selection",
+      "building_id": "building-maple-court",
+      "layout_group": "seen",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-pearl-island",
+      "split": "evaluation",
+      "group": "unclear_context",
+      "building_id": "building-pine-house",
+      "layout_group": "seen",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-pearl-trail",
+      "split": "evaluation",
+      "group": "normal_or_unrelated",
+      "building_id": "building-pine-house",
+      "layout_group": "seen",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-pearl-vale",
+      "split": "evaluation",
+      "group": "changed_or_missing",
+      "building_id": "building-pine-house",
+      "layout_group": "seen",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-plum-island",
+      "split": "evaluation",
+      "group": "dependency_impact",
+      "building_id": "building-willow-hall",
+      "layout_group": "heldout",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-plum-orchard",
+      "split": "evaluation",
+      "group": "normal_or_unrelated",
+      "building_id": "building-willow-hall",
+      "layout_group": "heldout",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-ruby-clover",
+      "split": "evaluation",
+      "group": "complete_evidence",
+      "building_id": "building-willow-hall",
+      "layout_group": "heldout",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-ruby-orchard",
+      "split": "evaluation",
+      "group": "measurement_selection",
+      "building_id": "building-ash-centre",
+      "layout_group": "heldout",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-sable-brook",
+      "split": "evaluation",
+      "group": "unclear_context",
+      "building_id": "building-ash-centre",
+      "layout_group": "heldout",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-sable-dune",
+      "split": "evaluation",
+      "group": "changed_or_missing",
+      "building_id": "building-ash-centre",
+      "layout_group": "heldout",
+      "room_count": 80
+    },
+    {
+      "case_id": "event-sable-shore",
+      "split": "evaluation",
+      "group": "unclear_context",
+      "building_id": "building-alder-court",
+      "layout_group": "seen",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-sand-glade",
+      "split": "evaluation",
+      "group": "changed_or_missing",
+      "building_id": "building-yew-centre",
+      "layout_group": "heldout",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-sand-heath",
+      "split": "evaluation",
+      "group": "complete_evidence",
+      "building_id": "building-yew-centre",
+      "layout_group": "heldout",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-sand-island",
+      "split": "evaluation",
+      "group": "dependency_impact",
+      "building_id": "building-yew-centre",
+      "layout_group": "heldout",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-teal-brook",
+      "split": "evaluation",
+      "group": "dependency_impact",
+      "building_id": "building-alder-court",
+      "layout_group": "seen",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-teal-clover",
+      "split": "evaluation",
+      "group": "measurement_selection",
+      "building_id": "building-alder-court",
+      "layout_group": "seen",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-teal-heath",
+      "split": "evaluation",
+      "group": "complete_evidence",
+      "building_id": "building-beech-house",
+      "layout_group": "seen",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-teal-peak",
+      "split": "evaluation",
+      "group": "changed_or_missing",
+      "building_id": "building-beech-house",
+      "layout_group": "seen",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-umber-acorn",
+      "split": "evaluation",
+      "group": "normal_or_unrelated",
+      "building_id": "building-beech-house",
+      "layout_group": "seen",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-umber-clover",
+      "split": "evaluation",
+      "group": "complete_evidence",
+      "building_id": "building-hazel-hall",
+      "layout_group": "heldout",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-umber-glade",
+      "split": "evaluation",
+      "group": "unclear_context",
+      "building_id": "building-hazel-hall",
+      "layout_group": "heldout",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-umber-heath",
+      "split": "evaluation",
+      "group": "normal_or_unrelated",
+      "building_id": "building-hazel-hall",
+      "layout_group": "heldout",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-violet-dune",
+      "split": "evaluation",
+      "group": "changed_or_missing",
+      "building_id": "building-fir-centre",
+      "layout_group": "heldout",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-violet-glade",
+      "split": "evaluation",
+      "group": "dependency_impact",
+      "building_id": "building-fir-centre",
+      "layout_group": "heldout",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-violet-heath",
+      "split": "evaluation",
+      "group": "measurement_selection",
+      "building_id": "building-fir-centre",
+      "layout_group": "heldout",
+      "room_count": 200
+    },
+    {
+      "case_id": "event-white-glade",
+      "split": "evaluation",
+      "group": "changed_or_missing",
+      "building_id": "building-linden-court",
+      "layout_group": "seen",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-white-orchard",
+      "split": "evaluation",
+      "group": "normal_or_unrelated",
+      "building_id": "building-linden-court",
+      "layout_group": "seen",
+      "room_count": 500
+    },
+    {
+      "case_id": "event-white-reed",
+      "split": "evaluation",
+      "group": "complete_evidence",
+      "building_id": "building-linden-court",
+      "layout_group": "seen",
+      "room_count": 500
+    }
+  ],
+  "case_ids": [
+    "event-copper-fern",
+    "event-copper-glade",
+    "event-copper-meadow",
+    "event-indigo-acorn",
+    "event-indigo-brook",
+    "event-indigo-lake",
+    "event-ivory-reed",
+    "event-jade-brook",
+    "event-jade-meadow",
+    "event-jade-peak",
+    "event-lilac-heath",
+    "event-lilac-lake",
+    "event-lilac-peak",
+    "event-lilac-reed",
+    "event-ochre-heath",
+    "event-ochre-peak",
+    "event-olive-acorn",
+    "event-olive-glade",
+    "event-olive-lake",
+    "event-pearl-glade",
+    "event-pearl-heath",
+    "event-pearl-island",
+    "event-pearl-trail",
+    "event-pearl-vale",
+    "event-plum-island",
+    "event-plum-orchard",
+    "event-ruby-clover",
+    "event-ruby-orchard",
+    "event-sable-brook",
+    "event-sable-dune",
+    "event-sable-shore",
+    "event-sand-glade",
+    "event-sand-heath",
+    "event-sand-island",
+    "event-teal-brook",
+    "event-teal-clover",
+    "event-teal-heath",
+    "event-teal-peak",
+    "event-umber-acorn",
+    "event-umber-clover",
+    "event-umber-glade",
+    "event-umber-heath",
+    "event-violet-dune",
+    "event-violet-glade",
+    "event-violet-heath",
+    "event-white-glade",
+    "event-white-orchard",
+    "event-white-reed"
+  ],
+  "case_count": 48,
+  "repeats": 1,
+  "methods": [
+    "dt_off",
+    "flat_json",
+    "text_rag",
+    "sql",
+    "sparql",
+    "typed_dt"
+  ],
+  "episode_count": 288,
+  "building_counts": {
+    "building-alder-court": 3,
+    "building-ash-centre": 3,
+    "building-beech-house": 3,
+    "building-birch-hall": 3,
+    "building-cedar-court": 3,
+    "building-elm-house": 3,
+    "building-fir-centre": 3,
+    "building-hazel-hall": 3,
+    "building-linden-court": 3,
+    "building-maple-court": 3,
+    "building-oak-centre": 3,
+    "building-pine-house": 3,
+    "building-rowan-hall": 3,
+    "building-spruce-house": 3,
+    "building-willow-hall": 3,
+    "building-yew-centre": 3
+  },
+  "cell_counts": [
+    {
+      "group": "changed_or_missing",
+      "room_count": 20,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "changed_or_missing",
+      "room_count": 20,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "changed_or_missing",
+      "room_count": 80,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "changed_or_missing",
+      "room_count": 80,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "changed_or_missing",
+      "room_count": 200,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "changed_or_missing",
+      "room_count": 200,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "changed_or_missing",
+      "room_count": 500,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "changed_or_missing",
+      "room_count": 500,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "complete_evidence",
+      "room_count": 20,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "complete_evidence",
+      "room_count": 20,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "complete_evidence",
+      "room_count": 80,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "complete_evidence",
+      "room_count": 80,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "complete_evidence",
+      "room_count": 200,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "complete_evidence",
+      "room_count": 200,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "complete_evidence",
+      "room_count": 500,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "complete_evidence",
+      "room_count": 500,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "dependency_impact",
+      "room_count": 20,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "dependency_impact",
+      "room_count": 20,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "dependency_impact",
+      "room_count": 80,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "dependency_impact",
+      "room_count": 80,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "dependency_impact",
+      "room_count": 200,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "dependency_impact",
+      "room_count": 200,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "dependency_impact",
+      "room_count": 500,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "dependency_impact",
+      "room_count": 500,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "measurement_selection",
+      "room_count": 20,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "measurement_selection",
+      "room_count": 20,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "measurement_selection",
+      "room_count": 80,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "measurement_selection",
+      "room_count": 80,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "measurement_selection",
+      "room_count": 200,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "measurement_selection",
+      "room_count": 200,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "measurement_selection",
+      "room_count": 500,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "measurement_selection",
+      "room_count": 500,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "normal_or_unrelated",
+      "room_count": 20,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "normal_or_unrelated",
+      "room_count": 20,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "normal_or_unrelated",
+      "room_count": 80,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "normal_or_unrelated",
+      "room_count": 80,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "normal_or_unrelated",
+      "room_count": 200,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "normal_or_unrelated",
+      "room_count": 200,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "normal_or_unrelated",
+      "room_count": 500,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "normal_or_unrelated",
+      "room_count": 500,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "unclear_context",
+      "room_count": 20,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "unclear_context",
+      "room_count": 20,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "unclear_context",
+      "room_count": 80,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "unclear_context",
+      "room_count": 80,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "unclear_context",
+      "room_count": 200,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "unclear_context",
+      "room_count": 200,
+      "layout_group": "seen",
+      "count": 1
+    },
+    {
+      "group": "unclear_context",
+      "room_count": 500,
+      "layout_group": "heldout",
+      "count": 1
+    },
+    {
+      "group": "unclear_context",
+      "room_count": 500,
+      "layout_group": "seen",
+      "count": 1
+    }
+  ],
+  "precision_note": "One case per cell and one pass: no within-case repeatability estimate; descriptive paired subset only. Preserve original scoring math and full-evaluation completeness flag; do not infer full-corpus or real-building performance.",
+  "protocol": "paired-context-48-one-pass",
+  "supplemental": {
+    "seed": 610125,
+    "rule": "Among unselected evaluation metadata, choose least-covered task/size/layout cell first, then heldout changed_or_missing or unclear_context, then least-covered building, then seeded tie order. This prioritizes relevant public task categories without looking at answer scenario variants, labels or outcomes. Frozen before any run.",
+    "cases": [
+      {
+        "case_id": "event-plum-meadow",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-indigo-island",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-lilac-shore",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-indigo-vale",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-umber-peak",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-ruby-island",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-violet-meadow",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-olive-island",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-jade-orchard",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-teal-vale",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-jade-shore",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-copper-shore",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-white-heath",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-sable-vale",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-pearl-peak",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-olive-shore",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ruby-dune",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ochre-shore",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-indigo-heath",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-violet-lake",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-teal-shore",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-white-fern",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-umber-orchard",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-ochre-acorn",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-jade-lake",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-copper-peak",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-pearl-lake",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-lilac-island",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sand-orchard",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-olive-peak",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-sable-acorn",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-sable-fern",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-umber-vale",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-teal-lake",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-copper-dune",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-jade-acorn",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-jade-vale",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-plum-clover",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ochre-fern",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-plum-reed",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-violet-orchard",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-indigo-fern",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-olive-trail",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-white-lake",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-ruby-heath",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ochre-trail",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sable-trail",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-sand-brook",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-plum-peak",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-indigo-meadow",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-ochre-dune",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-ruby-glade",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-umber-island",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-violet-island",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-sand-dune",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-olive-brook",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-copper-reed",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-white-peak",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-plum-fern",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-jade-clover",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sable-meadow",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-teal-orchard",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-lilac-clover",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-pearl-fern",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ruby-meadow",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-umber-dune",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-indigo-trail",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-white-vale",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-jade-dune",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-violet-fern",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-olive-dune",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sable-glade",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-pearl-reed",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-indigo-peak",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-lilac-acorn",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-plum-heath",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-lilac-orchard",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-olive-vale",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-white-brook",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-teal-reed",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-copper-clover",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-sand-lake",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-violet-reed",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-sable-reed",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-jade-glade",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-ochre-lake",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-ruby-acorn",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-white-clover",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-olive-heath",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-plum-glade",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-umber-reed",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-teal-dune",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-lilac-dune",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-copper-trail",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-pearl-brook",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-plum-trail",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ruby-peak",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-lilac-vale",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-violet-brook",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-indigo-shore",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-ochre-vale",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-umber-shore",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-indigo-dune",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-ruby-shore",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-copper-acorn",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-pearl-clover",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-jade-reed",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sable-orchard",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-teal-glade",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-ivory-vale",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-pearl-shore",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-white-trail",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-umber-meadow",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-ochre-island",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-copper-island",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-sable-peak",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-ivory-shore",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-indigo-clover",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-plum-shore",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ochre-reed",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-lilac-fern",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-olive-meadow",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ruby-lake",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-teal-trail",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-sand-acorn",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-white-island",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-pearl-orchard",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-violet-trail",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-umber-lake",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-lilac-trail",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-copper-vale",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-jade-island",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-pearl-acorn",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-olive-fern",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sable-clover",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-copper-lake",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-ruby-fern",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-sable-island",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-sand-clover",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-white-meadow",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-teal-fern",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-pearl-meadow",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-umber-fern",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-jade-fern",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-violet-shore",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-ruby-brook",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ochre-glade",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sand-meadow",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-violet-vale",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-ochre-meadow",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sand-peak",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-plum-vale",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-lilac-glade",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-copper-heath",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-indigo-glade",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-ruby-vale",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-teal-acorn",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-plum-dune",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-olive-reed",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-white-shore",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-teal-meadow",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-lilac-meadow",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-violet-peak",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-copper-orchard",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-jade-heath",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-ochre-clover",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sable-heath",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-plum-brook",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ochre-orchard",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-violet-acorn",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-white-acorn",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-olive-orchard",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ruby-reed",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-jade-trail",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-umber-brook",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-indigo-reed",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-sand-fern",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-yew-centre",
+        "layout_group": "heldout",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-ochre-brook",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-birch-hall",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-olive-clover",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-oak-centre",
+        "layout_group": "heldout",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-sable-lake",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-alder-court",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-copper-brook",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-spruce-house",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-plum-acorn",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-pine-house",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-ruby-trail",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-ash-centre",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-lilac-brook",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-elm-house",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-ivory-trail",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-cedar-court",
+        "layout_group": "seen",
+        "room_count": 20
+      },
+      {
+        "case_id": "event-violet-clover",
+        "split": "evaluation",
+        "group": "normal_or_unrelated",
+        "building_id": "building-fir-centre",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-white-dune",
+        "split": "evaluation",
+        "group": "unclear_context",
+        "building_id": "building-linden-court",
+        "layout_group": "seen",
+        "room_count": 500
+      },
+      {
+        "case_id": "event-umber-trail",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-hazel-hall",
+        "layout_group": "heldout",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-pearl-dune",
+        "split": "evaluation",
+        "group": "changed_or_missing",
+        "building_id": "building-maple-court",
+        "layout_group": "seen",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-teal-island",
+        "split": "evaluation",
+        "group": "dependency_impact",
+        "building_id": "building-beech-house",
+        "layout_group": "seen",
+        "room_count": 200
+      },
+      {
+        "case_id": "event-plum-lake",
+        "split": "evaluation",
+        "group": "measurement_selection",
+        "building_id": "building-willow-hall",
+        "layout_group": "heldout",
+        "room_count": 80
+      },
+      {
+        "case_id": "event-indigo-orchard",
+        "split": "evaluation",
+        "group": "complete_evidence",
+        "building_id": "building-rowan-hall",
+        "layout_group": "heldout",
+        "room_count": 500
+      }
+    ],
+    "case_ids": [
+      "event-plum-meadow",
+      "event-indigo-island",
+      "event-lilac-shore",
+      "event-indigo-vale",
+      "event-umber-peak",
+      "event-ruby-island",
+      "event-violet-meadow",
+      "event-olive-island",
+      "event-jade-orchard",
+      "event-teal-vale",
+      "event-jade-shore",
+      "event-copper-shore",
+      "event-white-heath",
+      "event-sable-vale",
+      "event-pearl-peak",
+      "event-olive-shore",
+      "event-ruby-dune",
+      "event-ochre-shore",
+      "event-indigo-heath",
+      "event-violet-lake",
+      "event-teal-shore",
+      "event-white-fern",
+      "event-umber-orchard",
+      "event-ochre-acorn",
+      "event-jade-lake",
+      "event-copper-peak",
+      "event-pearl-lake",
+      "event-lilac-island",
+      "event-sand-orchard",
+      "event-olive-peak",
+      "event-sable-acorn",
+      "event-sable-fern",
+      "event-umber-vale",
+      "event-teal-lake",
+      "event-copper-dune",
+      "event-jade-acorn",
+      "event-jade-vale",
+      "event-plum-clover",
+      "event-ochre-fern",
+      "event-plum-reed",
+      "event-violet-orchard",
+      "event-indigo-fern",
+      "event-olive-trail",
+      "event-white-lake",
+      "event-ruby-heath",
+      "event-ochre-trail",
+      "event-sable-trail",
+      "event-sand-brook",
+      "event-plum-peak",
+      "event-indigo-meadow",
+      "event-ochre-dune",
+      "event-ruby-glade",
+      "event-umber-island",
+      "event-violet-island",
+      "event-sand-dune",
+      "event-olive-brook",
+      "event-copper-reed",
+      "event-white-peak",
+      "event-plum-fern",
+      "event-jade-clover",
+      "event-sable-meadow",
+      "event-teal-orchard",
+      "event-lilac-clover",
+      "event-pearl-fern",
+      "event-ruby-meadow",
+      "event-umber-dune",
+      "event-indigo-trail",
+      "event-white-vale",
+      "event-jade-dune",
+      "event-violet-fern",
+      "event-olive-dune",
+      "event-sable-glade",
+      "event-pearl-reed",
+      "event-indigo-peak",
+      "event-lilac-acorn",
+      "event-plum-heath",
+      "event-lilac-orchard",
+      "event-olive-vale",
+      "event-white-brook",
+      "event-teal-reed",
+      "event-copper-clover",
+      "event-sand-lake",
+      "event-violet-reed",
+      "event-sable-reed",
+      "event-jade-glade",
+      "event-ochre-lake",
+      "event-ruby-acorn",
+      "event-white-clover",
+      "event-olive-heath",
+      "event-plum-glade",
+      "event-umber-reed",
+      "event-teal-dune",
+      "event-lilac-dune",
+      "event-copper-trail",
+      "event-pearl-brook",
+      "event-plum-trail",
+      "event-ruby-peak",
+      "event-lilac-vale",
+      "event-violet-brook",
+      "event-indigo-shore",
+      "event-ochre-vale",
+      "event-umber-shore",
+      "event-indigo-dune",
+      "event-ruby-shore",
+      "event-copper-acorn",
+      "event-pearl-clover",
+      "event-jade-reed",
+      "event-sable-orchard",
+      "event-teal-glade",
+      "event-ivory-vale",
+      "event-pearl-shore",
+      "event-white-trail",
+      "event-umber-meadow",
+      "event-ochre-island",
+      "event-copper-island",
+      "event-sable-peak",
+      "event-ivory-shore",
+      "event-indigo-clover",
+      "event-plum-shore",
+      "event-ochre-reed",
+      "event-lilac-fern",
+      "event-olive-meadow",
+      "event-ruby-lake",
+      "event-teal-trail",
+      "event-sand-acorn",
+      "event-white-island",
+      "event-pearl-orchard",
+      "event-violet-trail",
+      "event-umber-lake",
+      "event-lilac-trail",
+      "event-copper-vale",
+      "event-jade-island",
+      "event-pearl-acorn",
+      "event-olive-fern",
+      "event-sable-clover",
+      "event-copper-lake",
+      "event-ruby-fern",
+      "event-sable-island",
+      "event-sand-clover",
+      "event-white-meadow",
+      "event-teal-fern",
+      "event-pearl-meadow",
+      "event-umber-fern",
+      "event-jade-fern",
+      "event-violet-shore",
+      "event-ruby-brook",
+      "event-ochre-glade",
+      "event-sand-meadow",
+      "event-violet-vale",
+      "event-ochre-meadow",
+      "event-sand-peak",
+      "event-plum-vale",
+      "event-lilac-glade",
+      "event-copper-heath",
+      "event-indigo-glade",
+      "event-ruby-vale",
+      "event-teal-acorn",
+      "event-plum-dune",
+      "event-olive-reed",
+      "event-white-shore",
+      "event-teal-meadow",
+      "event-lilac-meadow",
+      "event-violet-peak",
+      "event-copper-orchard",
+      "event-jade-heath",
+      "event-ochre-clover",
+      "event-sable-heath",
+      "event-plum-brook",
+      "event-ochre-orchard",
+      "event-violet-acorn",
+      "event-white-acorn",
+      "event-olive-orchard",
+      "event-ruby-reed",
+      "event-jade-trail",
+      "event-umber-brook",
+      "event-indigo-reed",
+      "event-sand-fern",
+      "event-ochre-brook",
+      "event-olive-clover",
+      "event-sable-lake",
+      "event-copper-brook",
+      "event-plum-acorn",
+      "event-ruby-trail",
+      "event-lilac-brook",
+      "event-ivory-trail",
+      "event-violet-clover",
+      "event-white-dune",
+      "event-umber-trail",
+      "event-pearl-dune",
+      "event-teal-island",
+      "event-plum-lake",
+      "event-indigo-orchard"
+    ]
+  }
+}

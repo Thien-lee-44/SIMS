@@ -1,13 +1,10 @@
-"""`scenario_definition@1.0.0`: inputs of one executable scenario instance.
+"""Define the starting information for a scenario.
 
-A scenario carries inputs only. Incident membership of evidence, degradation labels
-and expected outcomes belong to the separate gold package, so extra fields are
-forbidden rather than ignored (docs/architecture/scenario-contract.md §4).
-"""
+Expected answers are stored separately so the run only receives its inputs."""
 
 import json
 from collections.abc import Mapping
-from typing import Annotated, Literal, Self, cast
+from typing import Annotated, Final, Literal, Self, cast
 
 from pydantic import (
     AfterValidator,
@@ -22,41 +19,43 @@ from pydantic import (
 )
 from pydantic_core import PydanticCustomError
 
-from incident_platform.contracts.errors import ContractViolation, raise_violations
+from incident_platform.contracts.errors import (
+    EVIDENCE_ID_CONFLICT,
+    INVALID_JSON_VALUE,
+    NULL_NOT_ALLOWED,
+    OBSERVED_AFTER_RECEIVED,
+    ContractViolation,
+    raise_violations,
+)
+from incident_platform.contracts.evidence_sources import ProcessingStep, RawRef
 from incident_platform.contracts.fields import (
-    MAX_STABLE_ID_LENGTH,
     Modality,
     StableId,
     reject_duplicates,
 )
 from incident_platform.contracts.json_values import (
-    FrozenJsonObject,
-    thaw_json_value,
-    validate_and_freeze_json_object,
+    ReadOnlyJsonObject,
+    check_and_copy_json_object,
+    copy_plain_json,
 )
-from incident_platform.contracts.provenance import ProvenanceStep, RawRef
 from incident_platform.contracts.strict_json import MAX_SAFE_INTEGER
 
-# Preserve the S0 public imports while sharing their definitions with Evidence.
 __all__ = [
     "EVIDENCE_OBJECT_DOCUMENT_DEPTH",
-    "MAX_STABLE_ID_LENGTH",
     "SCENARIO_SCHEMA_ID",
-    "SCENARIO_SCHEMA_VERSION",
-    "SUPPORTED_SCENARIO_SCHEMA_VERSIONS",
     "Difficulty",
     "EvidenceInjectionEvent",
     "EvidenceInput",
     "EvidenceVariant",
-    "FrozenContract",
     "IncidentFamilies",
     "IncidentFamily",
     "JsonObject",
     "Modality",
-    "ProvenanceStep",
+    "ProcessingStep",
     "RawRef",
     "SafeInt",
     "ScenarioDefinition",
+    "ScenarioRecord",
     "Split",
     "StableId",
     "find_timeline_violations",
@@ -64,17 +63,17 @@ __all__ = [
 ]
 
 SCENARIO_SCHEMA_ID = "scenario_definition"
-SCENARIO_SCHEMA_VERSION = "1.0.0"
-SUPPORTED_SCENARIO_SCHEMA_VERSIONS = frozenset({SCENARIO_SCHEMA_VERSION})
 
 IncidentFamily = Literal["fire_smoke", "equipment_utility"]
-# The six SDP v1.1 evidence conditions (WP10 criterion 2); stale and irrelevant
+# The six evidence conditions include stale and irrelevant
 # evidence form one condition.
+BASE_REPORTS: Final = "clean"
 EvidenceVariant = Literal[
     "clean", "missing", "delayed", "duplicate", "conflicting", "stale_irrelevant"
 ]
 Difficulty = Literal["simple", "medium", "complex"]
-Split = Literal["development", "evaluation"]
+SAMPLE_CASE_GROUP: Final = "sample"
+Split = Literal["sample", "evaluation"]
 SafeInt = Annotated[StrictInt, Field(ge=-MAX_SAFE_INTEGER, le=MAX_SAFE_INTEGER)]
 
 
@@ -82,24 +81,24 @@ SafeInt = Annotated[StrictInt, Field(ge=-MAX_SAFE_INTEGER, le=MAX_SAFE_INTEGER)]
 EVIDENCE_OBJECT_DOCUMENT_DEPTH = 5
 
 
-def _frozen_json_object(value: Mapping[str, object]) -> Mapping[str, object]:
+def _keep_json_read_only(value: Mapping[str, object]) -> Mapping[str, object]:
     try:
-        return validate_and_freeze_json_object(
+        return check_and_copy_json_object(
             value,
             document_depth=EVIDENCE_OBJECT_DOCUMENT_DEPTH,
             reject_raw_tuples=False,
         )
     except (TypeError, ValueError) as exc:
-        raise PydanticCustomError("INVALID_JSON_VALUE", "{problem}", {"problem": str(exc)}) from exc
+        raise PydanticCustomError(INVALID_JSON_VALUE, "{problem}", {"problem": str(exc)}) from exc
 
 
 def _thaw_object(value: Mapping[str, object]) -> dict[str, JsonValue]:
-    return cast(dict[str, JsonValue], thaw_json_value(cast(FrozenJsonObject, value)))
+    return cast(dict[str, JsonValue], copy_plain_json(cast(ReadOnlyJsonObject, value)))
 
 
 JsonObject = Annotated[
     Mapping[str, object],
-    AfterValidator(_frozen_json_object),
+    AfterValidator(_keep_json_read_only),
     PlainSerializer(_thaw_object),
 ]
 
@@ -109,8 +108,8 @@ IncidentFamilies = Annotated[
 ]
 
 
-def _canonical_numbers(value: object) -> object:
-    """Numbers as PLAN-04 canonical JSON compares them: 1 == 1.0 and -0.0 == 0.
+def _numbers_for_identity(value: object) -> object:
+    """Compare whole numbers such as 1 and 1.0 by value, and treat -0.0 as zero.
 
     Booleans stay distinct from numbers (true is not 1).
     """
@@ -119,17 +118,17 @@ def _canonical_numbers(value: object) -> object:
     if isinstance(value, float) and value.is_integer():
         return int(value)
     if isinstance(value, Mapping):
-        return {key: _canonical_numbers(item) for key, item in value.items()}
+        return {key: _numbers_for_identity(item) for key, item in value.items()}
     if isinstance(value, list):
-        return [_canonical_numbers(item) for item in value]
+        return [_numbers_for_identity(item) for item in value]
     return value
 
 
-class FrozenContract(BaseModel):
+class ScenarioRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
-class EvidenceInput(FrozenContract):
+class EvidenceInput(ScenarioRecord):
     """EvidenceRecord-compatible input declared by a scenario, not an EvidenceRecord.
 
     `received_at` is not here: it belongs to the delivering event, so a re-delivery
@@ -146,34 +145,34 @@ class EvidenceInput(FrozenContract):
     # so absence is never confused with a value.
     quality: JsonObject | None = None
     raw_ref: RawRef
-    provenance: Annotated[tuple[ProvenanceStep, ...], Field(min_length=1)]
+    processing_steps: Annotated[tuple[ProcessingStep, ...], Field(min_length=1)]
 
     @field_validator("quality", mode="before")
     @classmethod
     def _quality_not_null(cls, value: object) -> object:
         if value is None:
             raise PydanticCustomError(
-                "NULL_NOT_ALLOWED", "omit quality when the source supplies none"
+                NULL_NOT_ALLOWED, "Leave out quality if the source gives no value."
             )
         return value
 
     def identity_content(self, *, include_evidence_id: bool = True) -> str:
         """Comparable content for evidence-identity checks.
 
-        Numbers compare by value as in PLAN-04 canonical JSON (1 == 1.0, -0.0 == 0),
+        Numbers compare by value (1 equals 1.0, and -0.0 equals 0),
         but true is not 1, which Python equality would conflate. Set-declared
-        `entity_refs` are compared without order; `provenance` stays a sequence.
-        ADR 0011 copy validation excludes only evidence_id; ordinary identity checks
-        retain it. Optional-field presence is preserved in both comparisons.
+        `entity_refs` are compared without order; `processing_steps` stays a sequence.
+        copy validation excludes only evidence_id; ordinary identity checks
+        keep it. Optional-field presence is kept in both comparisons.
         """
         dumped = self.model_dump(mode="json", exclude_unset=True)
         if not include_evidence_id:
             del dumped["evidence_id"]
         dumped["entity_refs"] = sorted(dumped["entity_refs"])
-        return json.dumps(_canonical_numbers(dumped), sort_keys=True, ensure_ascii=False)
+        return json.dumps(_numbers_for_identity(dumped), sort_keys=True, ensure_ascii=False)
 
 
-class EvidenceInjectionEvent(FrozenContract):
+class EvidenceInjectionEvent(ScenarioRecord):
     event_id: StableId
     sequence: Annotated[StrictInt, Field(ge=1, le=MAX_SAFE_INTEGER)]
     event_type: Literal["evidence_injection"]
@@ -219,7 +218,7 @@ def find_timeline_violations(
         if evidence.observed_offset_ms > event.received_offset_ms:
             violations.append(
                 ContractViolation(
-                    "OBSERVED_AFTER_RECEIVED",
+                    OBSERVED_AFTER_RECEIVED,
                     (*loc, "evidence_input", "observed_offset_ms"),
                     "evidence cannot be received before it is observed",
                 )
@@ -230,7 +229,7 @@ def find_timeline_violations(
         if known is not evidence and known.identity_content() != evidence.identity_content():
             violations.append(
                 ContractViolation(
-                    "EVIDENCE_ID_CONFLICT",
+                    EVIDENCE_ID_CONFLICT,
                     (*loc, "evidence_input"),
                     f"{evidence.evidence_id!r} was already delivered with different content",
                 )
@@ -238,12 +237,11 @@ def find_timeline_violations(
     return violations
 
 
-class ScenarioDefinition(FrozenContract):
+class ScenarioDefinition(ScenarioRecord):
     schema_id: Literal["scenario_definition"]
-    schema_version: Literal["1.0.0"]
     scenario_id: StableId
-    # Scenario data version: a data revision, never the schema_version (PLAN-04 §1).
-    scenario_version: StableId
+    # This value identifies the scenario data read for the run.
+    scenario_input_id: StableId
     scenario_instance_id: StableId
     evidence_variant: EvidenceVariant
     incident_families: IncidentFamilies

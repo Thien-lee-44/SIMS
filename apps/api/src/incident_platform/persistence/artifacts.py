@@ -1,4 +1,4 @@
-"""Exact-reader inspection retention, explicitly not canonical evaluation history."""
+"""Open saved files with the parser for their recorded format."""
 
 from collections.abc import Callable, Mapping
 
@@ -6,67 +6,73 @@ from pydantic import BaseModel
 
 from incident_platform.contracts.strict_json import strict_json_loads
 from incident_platform.digital_twin.context import parse_dt_context
-from incident_platform.digital_twin.loader import parse_dt_snapshot
+from incident_platform.digital_twin.map_io import parse_dt_map
 from incident_platform.evidence.loader import parse_evidence
-from incident_platform.experiments.paired_records import (
-    parse_experiment_config_v3,
-    parse_run_record_v3,
+from incident_platform.evidence.model import EvidenceKind
+from incident_platform.experiments.inputs.evidence_run_records import (
+    EVIDENCE_RUN_RECORD_KIND,
+    EVIDENCE_RUN_SETTINGS_KIND,
+    parse_evidence_run_record,
+    parse_evidence_run_settings,
 )
-from incident_platform.experiments.pilot_records import (
-    parse_experiment_config_v2,
-    parse_run_record_v2,
+from incident_platform.experiments.storage.paired_records import (
+    RAW_AND_STATE_RUN_RECORD_KIND,
+    RAW_AND_STATE_RUN_SETTINGS_KIND,
+    parse_raw_and_state_record,
+    parse_raw_and_state_settings,
 )
-from incident_platform.experiments.records import (
-    parse_experiment_config,
-    parse_export_manifest,
-    parse_run_record,
+from incident_platform.experiments.storage.run_records import (
+    ACTION_TRACE_KIND,
+    EVIDENCE_RUN_MANIFEST_KIND,
+    parse_evidence_run_manifest,
     parse_trace_record,
 )
 from incident_platform.output.full_io import parse_full_output
 from incident_platform.output.loader import parse_structured_output
+from incident_platform.output.model import OutputKind
 from incident_platform.persistence.errors import PersistenceError
+from incident_platform.sop.definition_io import parse_sop_definition
 from incident_platform.sop.evaluation import parse_sop_evaluation
-from incident_platform.sop.loader import parse_sop_definition
-from incident_platform.tracing.loader import parse_trace_record_v2, parse_trace_record_v3
+from incident_platform.tracing.loader import parse_basic_run_trace, parse_raw_and_state_trace
+from incident_platform.tracing.model import BASIC_RUN_TRACE_KIND, RAW_AND_STATE_TRACE_KIND
 
-_READERS: dict[tuple[str, str], Callable[[object], BaseModel]] = {
-    ("evidence_record", "1.0.0"): parse_evidence,
-    ("evidence_record", "2.0.0"): parse_evidence,
-    ("sop_definition", "1.0.0"): parse_sop_definition,
-    ("sop_evaluation", "1.0.0"): parse_sop_evaluation,
-    ("dt_snapshot", "1.0.0"): parse_dt_snapshot,
-    ("dt_context", "1.0.0"): parse_dt_context,
-    ("experiment_config", "1.0.0"): parse_experiment_config,
-    ("experiment_config", "2.0.0"): parse_experiment_config_v2,
-    ("experiment_config", "3.0.0"): parse_experiment_config_v3,
-    ("run_record", "1.0.0"): parse_run_record,
-    ("run_record", "2.0.0"): parse_run_record_v2,
-    ("run_record", "3.0.0"): parse_run_record_v3,
-    ("trace_record", "1.0.0"): parse_trace_record,
-    ("trace_record", "2.0.0"): parse_trace_record_v2,
-    ("trace_record", "3.0.0"): parse_trace_record_v3,
-    ("structured_output", "1.0.0"): parse_structured_output,
-    ("structured_output", "2.0.0"): parse_full_output,
-    ("export_manifest", "1.0.0"): parse_export_manifest,
+_READERS: dict[str, Callable[[object], BaseModel]] = {
+    EvidenceKind.RECORD: parse_evidence,
+    EvidenceKind.WITH_SOURCE: parse_evidence,
+    "sop_definition": parse_sop_definition,
+    "sop_evaluation": parse_sop_evaluation,
+    "building_map": parse_dt_map,
+    "dt_context": parse_dt_context,
+    EVIDENCE_RUN_SETTINGS_KIND: parse_evidence_run_settings,
+    RAW_AND_STATE_RUN_SETTINGS_KIND: parse_raw_and_state_settings,
+    EVIDENCE_RUN_RECORD_KIND: parse_evidence_run_record,
+    RAW_AND_STATE_RUN_RECORD_KIND: parse_raw_and_state_record,
+    ACTION_TRACE_KIND: parse_trace_record,
+    BASIC_RUN_TRACE_KIND: parse_basic_run_trace,
+    RAW_AND_STATE_TRACE_KIND: parse_raw_and_state_trace,
+    OutputKind.REPORT: parse_structured_output,
+    OutputKind.STATE: parse_full_output,
+    EVIDENCE_RUN_MANIFEST_KIND: parse_evidence_run_manifest,
 }
 
 
 def inspect_artifact(raw: bytes) -> BaseModel:
     if not isinstance(raw, bytes):
-        raise TypeError("retention requires original JSON bytes")
+        raise TypeError("Save the original JSON bytes.")
     document = strict_json_loads(raw)
     if not isinstance(document, Mapping):
         raise PersistenceError(
-            "INVALID_RETAINED_ARTIFACT", "retained artifact must be an exact registered object"
+            "INVALID_SAVED_ARTIFACT", "A saved record must be a JSON object."
         )
-    identity = (document.get("schema_id"), document.get("schema_version"))
-    if not all(isinstance(value, str) for value in identity):
-        raise PersistenceError(
-            "INVALID_RETAINED_ARTIFACT", "retained artifact needs its exact schema envelope"
-        )
-    reader = _READERS.get((str(identity[0]), str(identity[1])))
+    reader = _READERS.get(saved_record_kind(document.get("schema_id")))
     if reader is None:
         raise PersistenceError(
-            "UNSUPPORTED_RETAINED_ARTIFACT", "no exact retained-artifact reader is registered"
+            "UNSUPPORTED_SAVED_ARTIFACT", "There is no reader for this saved record format."
         )
     return reader(document)
+
+
+def saved_record_kind(value: object) -> str:
+    if not isinstance(value, str):
+        raise PersistenceError("INVALID_SAVED_ARTIFACT", "A saved record needs a named kind.")
+    return value

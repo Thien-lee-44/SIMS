@@ -1,0 +1,47 @@
+{
+  "allowed_steps": [
+    "intake",
+    "location",
+    "reporting",
+    "responder_review",
+    "handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_conflicts": [
+    {
+      "a": [
+        2
+      ],
+      "b": [
+        1
+      ]
+    }
+  ],
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "human_handoff",
+  "conflict_decision": "human_handoff",
+  "conflict_sides": [
+    0,
+    1
+  ],
+  "critical": 3,
+  "difficulty": "complex",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "fallback_decision": "human_handoff",
+  "family": "fire_smoke",
+  "id": "apparent_smoke_steam_dispute",
+  "independent_reviews": [],
+  "mechanism": "A later benign explanation does not erase contemporaneous contrary smoke observations or certify normal operation.",
+  "missing": true,
+  "reason": "Keep conflicting accounts and unresolved cause visible. A steam explanation is not independently verified clearance.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Competing smoke and steam explanations"
+}

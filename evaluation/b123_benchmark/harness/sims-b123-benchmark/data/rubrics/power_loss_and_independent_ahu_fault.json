@@ -1,0 +1,38 @@
+{
+  "allowed_steps": [
+    "intake",
+    "asset-location",
+    "impact",
+    "dependency-information",
+    "hazard-screen",
+    "handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "human_handoff",
+  "conflict_decision": "human_handoff",
+  "conflict_sides": [
+    0
+  ],
+  "critical": 3,
+  "difficulty": "complex",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05"
+  ],
+  "fallback_decision": "human_handoff",
+  "family": "equipment_utility",
+  "id": "power_loss_and_independent_ahu_fault",
+  "independent_reviews": [],
+  "mechanism": "Two concurrent service faults have different observed locations and no verified common cause.",
+  "missing": true,
+  "reason": "Preserve separate fault hypotheses and unresolved dependencies. Electrical action requires a responsible-person decision, not inferred causation.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Power loss and an independent AHU observation"
+}

@@ -1,8 +1,4 @@
-"""Deterministic scripted adapter for tests and runner plumbing (issue #76).
-
-It makes no network calls and replies in the order its script gives. It is a test
-double, not a model: it never derives a reply from the request.
-"""
+"""Return scripted model replies in order for tests."""
 
 import asyncio
 from collections import deque
@@ -11,6 +7,7 @@ from dataclasses import dataclass
 
 from incident_platform.inference.model import (
     SETTING_NAMES,
+    SETTING_UNSUPPORTED,
     AdapterResponse,
     EffectiveSetting,
     InferenceRequest,
@@ -65,7 +62,7 @@ class FakeInferenceAdapter:
 
     def call_started(self, index: int) -> asyncio.Event:
         """Set once the `index`-th call (from 0) is producing its reply, so a test can
-        cancel exactly that call in flight. Each call has its own event."""
+        cancel exactly that call in flight. Each call has a separate event."""
         return self._started.setdefault(index, asyncio.Event())
 
     async def generate(self, request: InferenceRequest) -> AdapterResponse:
@@ -99,7 +96,7 @@ class FakeInferenceAdapter:
                 name=name,
                 requested=requested,
                 effective=None,
-                status="unsupported",
+                status=SETTING_UNSUPPORTED,
                 reason="unsupported-by-adapter",
             )
         return EffectiveSetting(

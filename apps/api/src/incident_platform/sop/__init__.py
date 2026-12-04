@@ -1,34 +1,18 @@
-"""SOP source/inspection boundaries and evidence-backed deterministic evaluation."""
+"""Read SOP documents and check which steps apply to the evidence."""
 
-from incident_platform.sop.canonical import (
-    SOP_CANONICALIZATION_ID,
-    SOP_DEFINITION_PROJECTION_ID,
-    SOP_HASH_ALGORITHM,
+from incident_platform.sop.definition_hash import (
     SopDefinitionHash,
-    canonical_sop_definition_bytes,
+    sop_definition_json_bytes,
     hash_sop_definition,
 )
-from incident_platform.sop.evaluation import (
-    SopEvaluationValidationError,
-    canonical_sop_evaluation_bytes,
-    dump_sop_evaluation,
-    hash_sop_evaluation,
-    load_sop_evaluation_json,
-    parse_sop_evaluation,
-)
-from incident_platform.sop.evaluation_model import SopEvaluation
-from incident_platform.sop.evaluator import evaluate_sop, recompute_sop_evaluation
-from incident_platform.sop.loader import (
+from incident_platform.sop.definition_io import (
     SopValidationError,
     dump_sop_definition,
     load_sop_definition_json,
     parse_requirement_ref,
     parse_sop_definition,
 )
-from incident_platform.sop.model import (
-    SOP_DEFINITION_SCHEMA_ID,
-    SOP_DEFINITION_SCHEMA_VERSION,
-    SUPPORTED_SOP_DEFINITION_SCHEMA_VERSIONS,
+from incident_platform.sop.definition_model import (
     BooleanValueType,
     CompoundPredicate,
     DtAttributeSourceSpec,
@@ -49,20 +33,24 @@ from incident_platform.sop.model import (
     SourceSpec,
     ValueType,
 )
+from incident_platform.sop.evaluation import (
+    SopEvaluationValidationError,
+    sop_evaluation_json_bytes,
+    dump_sop_evaluation,
+    hash_sop_evaluation,
+    load_sop_evaluation_json,
+    parse_sop_evaluation,
+)
+from incident_platform.sop.evaluation_model import SopEvaluation
+from incident_platform.sop.evaluator import evaluate_sop, recompute_sop_evaluation
 from incident_platform.sop.references import resolve_requirement_ref
-from incident_platform.sop.source_context import RetainedEvaluationHistory, SopSourceReader
-from incident_platform.sop.state_integration import (
+from incident_platform.sop.source_interfaces import SavedEvaluationHistory, SopSourceReader
+from incident_platform.sop.state_updates import (
     SopMissingInformationTransition,
     apply_sop_missing_information_delta,
 )
 
 __all__ = [
-    "SOP_CANONICALIZATION_ID",
-    "SOP_DEFINITION_PROJECTION_ID",
-    "SOP_DEFINITION_SCHEMA_ID",
-    "SOP_DEFINITION_SCHEMA_VERSION",
-    "SOP_HASH_ALGORITHM",
-    "SUPPORTED_SOP_DEFINITION_SCHEMA_VERSIONS",
     "BooleanValueType",
     "CompoundPredicate",
     "DtAttributeSourceSpec",
@@ -74,7 +62,7 @@ __all__ = [
     "OperatorGrantSourceSpec",
     "Predicate",
     "RequirementRef",
-    "RetainedEvaluationHistory",
+    "SavedEvaluationHistory",
     "SopActionTemplate",
     "SopDefinition",
     "SopDefinitionHash",
@@ -90,8 +78,8 @@ __all__ = [
     "SourceSpec",
     "ValueType",
     "apply_sop_missing_information_delta",
-    "canonical_sop_definition_bytes",
-    "canonical_sop_evaluation_bytes",
+    "sop_definition_json_bytes",
+    "sop_evaluation_json_bytes",
     "dump_sop_definition",
     "dump_sop_evaluation",
     "evaluate_sop",

@@ -1,0 +1,146 @@
+/* The workspace scrolls vertically; long lists and records keep bounded keyboard-accessible panels. */
+.sims-app[data-page="building"] { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+.sims-app[data-page="building"] > .site-nav { position: relative; top: auto; height: var(--site-nav-height); min-height: var(--site-nav-height); flex: 0 0 auto; padding-block: 0; }
+.sims-app[data-page="building"] > #page-content { flex: 1; min-height: 0; overflow: hidden; }
+.sims-app[data-page="building"] .building-workspace { height: 100%; min-height: 0; }
+.sims-app[data-page="building"] .map-page { height: 100%; min-height: 0; max-width: none; margin: 0; padding: 0; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable; scroll-padding-block: 12px; }
+.sims-app .building-workspace .map-page > * { flex-shrink: 0; }
+.sims-app .building-workspace .map-header { min-height: 0; padding: 8px 16px; gap: 16px; }
+.sims-app .building-workspace .map-header h1 { font-size: 18px; letter-spacing: -.02em; line-height: 1.25; }
+.sims-app .building-workspace .map-header :is(.workspace-description, .header-name .workspace-eyebrow) { display: none; }
+.sims-app .building-workspace .workspace-summary { gap: 16px; }
+.sims-app .building-workspace .workspace-summary > div { gap: 2px; }
+.sims-app .building-workspace .workspace-summary > div > span { font-size: 11px; }
+.sims-app .building-workspace .workspace-summary strong { font-size: 12px; }
+.sims-app .building-workspace .workspace-files { z-index: 20; }
+.sims-app .building-workspace .workspace-files > summary { min-height: 36px; padding: 6px 10px; }
+.sims-app .building-workspace .run-panel { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 6px 16px; margin: 0; border-radius: 0; border-inline: 0; }
+.sims-app .building-workspace .run-panel-title { gap: 8px; }
+.sims-app .building-workspace .run-panel-title h2 { font-size: 12px; }
+.sims-app .building-workspace .run-settings { flex: 1; gap: 12px; }
+.sims-app .building-workspace .run-settings label { min-width: 0; width: 190px; gap: 2px; font-size: 11px; }
+.sims-app .building-workspace .run-settings select { height: 32px; min-width: 0; padding-block: 3px; }
+.sims-app .building-workspace .run-buttons { flex-wrap: nowrap; }
+.sims-app .building-workspace .run-buttons button { min-height: 32px; white-space: nowrap; }
+.run-records { position: relative; flex-basis: 100%; min-width: 0; font-size: 12px; }
+.run-records > summary { padding: 8px; cursor: pointer; }
+.run-records > div { position: relative; width: 100%; max-height: 40dvh; overflow-x: hidden; overflow-y: scroll; scrollbar-gutter: stable; padding: 16px; border: 1px solid var(--site-line); border-radius: 6px; background: var(--site-surface); box-shadow: 0 12px 36px #0003; }
+.sims-app .building-workspace .run-message { flex-basis: 100%; margin: 0; }
+.workspace-switcher { display: flex; align-items: center; gap: 12px; padding: 4px 12px; border-bottom: 1px solid var(--site-line); background: var(--site-surface); }
+.workspace-switcher button { min-height: 36px; border: 1px solid var(--site-button-line); border-radius: 5px; padding: 6px 12px; background: var(--site-button); color: var(--site-button-ink); cursor: pointer; font-size: 12px; }
+.workspace-switcher button:hover { background: var(--site-button-hover); }
+.workspace-tabs { display: flex; flex: 1; gap: 4px; }
+.workspace-tabs [role="tab"] { border-color: transparent; background: transparent; color: var(--site-muted); }
+.workspace-tabs [aria-selected="true"] { border-color: var(--site-accent); background: var(--site-selected); color: var(--site-ink); }
+.workspace-tabs span { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.compact-panel-toggle { display: none; }
+.sims-app .building-workspace .map-page > .map-layout { position: relative; flex: 1 0 60dvh; min-height: 360px; min-width: 0; margin: 8px 12px; display: grid; grid-template-columns: var(--explorer-width) 8px minmax(0, 1fr) 8px var(--selection-width); gap: 0; overflow: hidden; align-items: stretch; }
+.workspace-center { grid-column: 3; grid-row: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.sims-app .building-workspace .map-layout > .object-list { grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; height: 100%; max-height: none; overflow: auto; }
+.sims-app .building-workspace .map-layout > .inspector { grid-column: 5; grid-row: 1; min-width: 0; min-height: 0; height: 100%; max-height: none; overflow: auto; }
+.sims-app .building-workspace .map-page[data-explorer="false"] .object-list,
+.sims-app .building-workspace .map-page[data-selection="false"] .inspector { visibility: hidden; }
+.panel-resize { cursor: col-resize; touch-action: none; position: relative; min-width: 0; }
+.panel-resize::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: transparent; }
+.panel-resize:is(:hover, :focus-visible)::after { background: var(--site-accent); }
+.panel-resize:focus-visible { outline: 1px solid var(--site-accent); outline-offset: -1px; }
+.panel-resize[aria-orientation="horizontal"] { cursor: row-resize; }
+.panel-resize[aria-orientation="horizontal"]::after { left: 0; right: 0; top: 3px; bottom: auto; height: 2px; width: auto; }
+.map-layout > .panel-resize { grid-row: 1; }
+.map-layout > .panel-resize:nth-child(2) { grid-column: 2; }
+.map-layout > .panel-resize:nth-last-child(2) { grid-column: 4; }
+.sims-app .building-workspace .workspace-center > .map-view { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+.sims-app .building-workspace .workspace-center > [hidden] { display: none; }
+.sims-app .building-workspace .viewport-heading { padding: 8px 12px; min-height: 0; }
+.sims-app .building-workspace .view-actions { padding: 6px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; flex-shrink: 0; }
+.sims-app .building-workspace .map-toolbar-top { flex: 1 1 320px; }
+.sims-app .building-workspace .view-context-controls { flex: 1 1 240px; justify-content: flex-end; gap: 6px; }
+.sims-app .building-workspace .view-actions :is(button, .view-choice-trigger) { min-height: 32px; }
+.sims-app .building-workspace .view-actions .view-choice-trigger { width: 180px; }
+.sims-app .building-workspace .view-actions .view-choice-trigger > span { display: flex; gap: 6px; align-items: center; }
+.sims-app .building-workspace .view-actions .view-choice-trigger > span > span { white-space: nowrap; font-size: 11px; }
+.sims-app .building-workspace .workspace-center .map-canvas { flex: 1; height: auto; min-height: 0; overflow: hidden; }
+.sims-app .building-workspace .floor-plan { min-height: 0; }
+.sims-app .building-workspace .floor-plan-selection { height: 44px; padding-block: 4px; }
+.sims-app .building-workspace .floor-plan-key { padding-block: 4px; }
+.sims-app .building-workspace .floor-plan-key ul { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.sims-app .building-workspace .floor-plan-key h3 { display: none; }
+.sims-app .building-workspace .floor-plan-single .floor-plan-drawing { min-height: 0; flex: 1; height: 100%; }
+.sims-app .building-workspace .map-canvas[data-view="combined"] { display: grid; grid-template-columns: minmax(0, var(--split-percent)) 8px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
+.sims-app .building-workspace .map-view > .view-footer { display: none; }
+.sims-app .building-workspace .map-view > :is(.practice-panel, .replay) { max-height: 30%; overflow: auto; flex-shrink: 0; }
+.workspace-status { display: flex; gap: 6px 20px; flex-wrap: wrap; padding: 5px 16px; min-height: 28px; border-top: 1px solid var(--site-line); background: var(--site-surface); color: var(--site-muted); font-size: 11px; }
+.reports-view { height: 100%; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+.sims-app .building-workspace .reports-view .report-chat { height: auto; min-height: 0; display: flex; flex-direction: column; padding: 16px 20px; border: 0; }
+.sims-app .building-workspace .reports-view .report-chat-list { flex: 1; min-height: 0; max-height: 60dvh; display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 0 8px 12px; }
+.reports-view .report-chat-list > li { width: 100%; max-width: 850px; flex-shrink: 0; }
+.sims-app .building-workspace .reports-view .report-chat-card { padding: 16px 20px; font-size: 14px; }
+.reports-view .report-chat-card p { max-width: 75ch; }
+.report-chat-new { align-self: center; flex-shrink: 0; margin-bottom: 8px; padding: 8px 12px; border: 1px solid var(--site-button-line); border-radius: 5px; background: var(--site-button); color: var(--site-button-ink); }
+.report-chat-details { margin-top: 10px; font-size: 12px; color: var(--site-muted); }
+.report-chat-details summary { width: fit-content; min-height: 32px; padding-block: 6px; cursor: pointer; }
+.report-chat-elapsed { color: var(--site-muted); font-size: 12px; }
+.sims-app .building-workspace .map-layout[data-expanded="true"] { position: fixed; inset: 8px; z-index: 100; margin: 0; display: block; }
+.sims-app .building-workspace .map-layout[data-expanded="true"] > :is(.object-list, .inspector, .panel-resize) { display: none; }
+.sims-app .building-workspace .map-layout[data-expanded="true"] > .workspace-center { height: 100%; }
+.sims-app .building-workspace .file-error { margin: 0; padding: 6px 16px; max-height: 64px; overflow: auto; }
+@media (max-width: 1100px) {
+  .desktop-panel-toggle { display: none; }
+  .compact-panel-toggle { display: block; }
+  .sims-app .building-workspace .map-page > .map-layout { grid-template-columns: minmax(0, 1fr); }
+  .workspace-center { grid-column: 1; }
+  .map-layout > .panel-resize { display: none; }
+  .sims-app .building-workspace .map-layout > :is(.object-list, .inspector) { display: none; }
+  .sims-app .building-workspace .map-page[data-mobile-panel="objects"] .object-list,
+  .sims-app .building-workspace .map-page[data-mobile-panel="details"] .inspector { position: absolute; display: block; visibility: visible; z-index: 10; inset: 0 auto 0 0; width: min(360px, 100%); height: 100%; box-shadow: 8px 0 24px #0004; }
+  .sims-app .building-workspace .map-page[data-mobile-panel="details"] .inspector { inset: 0 0 0 auto; }
+  .sims-app .building-workspace .workspace-summary > div { display: none; }
+}
+@media (max-width: 650px) {
+  .sims-app .building-workspace .map-header { flex-direction: row; align-items: center; padding: 6px 10px; gap: 8px; }
+  .sims-app .building-workspace .header-name { flex: 1; min-width: 0; }
+  .sims-app .building-workspace .map-header h1 { font-size: 14px; }
+  .sims-app .building-workspace .workspace-summary { width: auto; gap: 6px; flex-wrap: nowrap; }
+  .sims-app .building-workspace .building-map-choice { width: 140px; }
+  .sims-app .building-workspace .building-map-choice select { min-height: 36px; font-size: 11px; }
+  .sims-app .building-workspace .run-panel { gap: 4px 8px; padding: 4px 10px; }
+  .sims-app .building-workspace .run-panel-title h2 { display: none; }
+  .sims-app .building-workspace .run-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; flex-basis: 100%; }
+  .sims-app .building-workspace .run-settings label { width: auto; }
+  .sims-app .building-workspace .run-buttons { margin: 0; gap: 4px; grid-column: 1 / -1; }
+  .sims-app .building-workspace .run-buttons button { min-height: 36px; }
+  .workspace-switcher { gap: 4px; padding: 4px 6px; }
+  .workspace-switcher button { font-size: 11px; padding: 4px 6px; min-height: 40px; }
+  .workspace-tabs { gap: 0; justify-content: center; }
+  .sims-app .building-workspace .map-page > .map-layout { margin: 4px 6px; }
+  .sims-app .building-workspace .viewport-heading { display: none; }
+  .sims-app .building-workspace .view-actions { padding: 4px 6px; gap: 4px; }
+  .sims-app .building-workspace .view-context-controls { justify-content: flex-start; }
+  .sims-app .building-workspace .view-actions :is(button, .view-choice-trigger) { min-height: 36px; font-size: 11px; }
+  .sims-app .building-workspace .view-actions .view-mode-group button { padding: 4px 6px; }
+  .sims-app .building-workspace .reports-view .report-chat { padding: 12px; }
+  .sims-app .building-workspace .reports-view .report-chat-card { padding: 12px; }
+  .workspace-status { padding: 4px 10px; gap: 4px 12px; }
+  .sims-app .building-workspace .three-map-tools { gap: 4px; padding: 4px; }
+  .sims-app .building-workspace .three-map-tools :is(.view-choice, button) { flex-basis: 70px; min-height: 32px; font-size: 11px; }
+  .sims-app .building-workspace .map-canvas[data-view="combined"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--split-percent)) 8px minmax(0, 1fr); }
+  .sims-app .building-workspace .map-canvas[data-view="combined"] .three-map-tools { flex-wrap: nowrap; }
+  .sims-app .building-workspace .map-canvas[data-view="combined"] .three-map-tools .view-choice { flex: 1 1 70px; min-width: 0; }
+  .sims-app .building-workspace .map-canvas[data-view="combined"] .three-map-tools .view-choice-trigger > span > span { display: none; }
+}
+
+.sims-app .building-workspace .run-panel > .run-model-response { flex-basis: 100%; max-height: 30dvh; overflow: auto; scrollbar-gutter: stable; }
+.sims-app .building-workspace .saved-incidents { padding: 12px 16px; }
+.sims-app .building-workspace .report-chat-pane { min-height: 0; }
+
+.sims-app .building-workspace .run-panel > .run-model-response,
+.run-clock, .run-records > div {
+  scrollbar-width: auto;
+  scrollbar-color: var(--site-muted) var(--site-surface);
+  overscroll-behavior-y: auto;
+}
+.sims-app .building-workspace .run-panel > .run-model-response { overflow-y: scroll; padding-inline: 8px; }
+.run-clock { max-height: 24dvh; overflow-y: scroll; scrollbar-gutter: stable; padding: 8px; border: 1px solid var(--site-line); border-radius: 6px; }
+.run-model-response:focus-visible, .run-clock:focus-visible, .run-records > div:focus-visible { outline: 2px solid var(--site-accent); outline-offset: -2px; }
+
+.measurement-reference-origin { display: block; margin-top: 4px; color: var(--site-muted); }

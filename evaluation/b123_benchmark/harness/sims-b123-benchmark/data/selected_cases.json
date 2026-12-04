@@ -1,0 +1,2183 @@
+{
+  "case_ids": [
+    "air_handler_fan_fault.clean",
+    "air_handler_fan_fault.conflicting",
+    "air_handler_fan_fault.duplicate",
+    "ambiguous_smoke_device_location.clean",
+    "ambiguous_smoke_device_location.conflicting",
+    "ambiguous_smoke_device_location.delayed",
+    "apparent_smoke_steam_dispute.clean",
+    "apparent_smoke_steam_dispute.delayed",
+    "apparent_smoke_steam_dispute.duplicate",
+    "backup_power_fault.clean",
+    "backup_power_fault.conflicting",
+    "backup_power_fault.stale_irrelevant",
+    "blocked_corridor_accountability.clean",
+    "blocked_corridor_accountability.missing",
+    "blocked_corridor_accountability.stale_irrelevant",
+    "camera_archive_and_current_alarm.clean",
+    "camera_archive_and_current_alarm.delayed",
+    "camera_archive_and_current_alarm.duplicate",
+    "fan_command_feedback_mismatch.clean",
+    "fan_command_feedback_mismatch.delayed",
+    "fan_command_feedback_mismatch.duplicate",
+    "local_smoke_clear_adjacent.clean",
+    "local_smoke_clear_adjacent.conflicting",
+    "local_smoke_clear_adjacent.stale_irrelevant",
+    "partial_cooling_recovery.clean",
+    "partial_cooling_recovery.duplicate",
+    "partial_cooling_recovery.missing",
+    "power_and_cooling_faults.clean",
+    "power_and_cooling_faults.duplicate",
+    "power_and_cooling_faults.missing",
+    "power_loss_and_independent_ahu_fault.clean",
+    "power_loss_and_independent_ahu_fault.conflicting",
+    "power_loss_and_independent_ahu_fault.delayed",
+    "scheduled_ahu_shutdown.clean",
+    "scheduled_ahu_shutdown.conflicting",
+    "scheduled_ahu_shutdown.delayed",
+    "scheduled_detector_test.clean",
+    "scheduled_detector_test.duplicate",
+    "scheduled_detector_test.missing",
+    "smoke_and_ups_simultaneous.clean",
+    "smoke_and_ups_simultaneous.conflicting",
+    "smoke_and_ups_simultaneous.stale_irrelevant",
+    "smoke_in_corridor.clean",
+    "smoke_in_corridor.delayed",
+    "smoke_in_corridor.stale_irrelevant",
+    "smoke_in_room.clean",
+    "smoke_in_room.missing",
+    "smoke_in_room.stale_irrelevant",
+    "smoke_in_several_areas.clean",
+    "smoke_in_several_areas.conflicting",
+    "smoke_in_several_areas.delayed",
+    "smoke_near_power_panel.clean",
+    "smoke_near_power_panel.delayed",
+    "smoke_near_power_panel.duplicate",
+    "temperature_sensor_disagreement.clean",
+    "temperature_sensor_disagreement.conflicting",
+    "temperature_sensor_disagreement.stale_irrelevant",
+    "two_floors_partial_accountability.clean",
+    "two_floors_partial_accountability.duplicate",
+    "two_floors_partial_accountability.missing",
+    "unlocated_device_and_room_complaint.clean",
+    "unlocated_device_and_room_complaint.missing",
+    "unlocated_device_and_room_complaint.stale_irrelevant",
+    "ups_alarm_then_restoration_request.clean",
+    "ups_alarm_then_restoration_request.missing",
+    "ups_alarm_then_restoration_request.stale_irrelevant",
+    "warm_room_open_window.clean",
+    "warm_room_open_window.duplicate",
+    "warm_room_open_window.missing",
+    "weak_cooling.clean",
+    "weak_cooling.missing",
+    "weak_cooling.stale_irrelevant"
+  ],
+  "cases": [
+    {
+      "answer_sha256": "42dce575a44a9c463d60900e1b4caf9d08ec3f029ef2a14d3c82104b173c0852",
+      "base_id": "air_handler_fan_fault",
+      "case_id": "air_handler_fan_fault.clean",
+      "condition": "clean",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "cbc8db19e3fd0dd0431e518a4ca864e7110d9904812290495c09b3305eaa6191",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/air_handler_fan_fault.json": "83d1c46c7f255292b934357f2af830526d7b8690bb15618472c3f8a2c82ad8d8",
+        "data/procedures/air_handler_fan_fault.clean.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "55988fc2437a39e070dce4860265a145d0e3a4c0f9039f5b0cfb4767463863b4"
+    },
+    {
+      "answer_sha256": "223516e01997c9776248dea7f67b0fb5aedc6350f214c21e19bdae2df1f389d3",
+      "base_id": "air_handler_fan_fault",
+      "case_id": "air_handler_fan_fault.conflicting",
+      "condition": "conflicting",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "a85b776719c8ca871fd9225b728fdb7ff4c655f2fabaa0ac02f9b7acd6e638b6",
+      "reference_issue": {
+        "affected_metrics": [
+          "decision",
+          "missing_information",
+          "conflict",
+          "case_success"
+        ],
+        "code": "cross_quantity_discrepancy_not_adjudicated",
+        "content_score_available": false,
+        "handling": "Execute all selected configurations. Report validators, source validity, latency and cost; mark affected content scores unavailable rather than pass or fail. Keep every technical failure in its denominator.",
+        "reason": "The preserved reference treats fan-status=fault and airflow=normal as a contradiction although they measure different quantities; its rationale also cites a technician report unavailable at the 180-second checkpoint. The original labels are retained for provenance pending independent reference review.",
+        "technical_score_available": true
+      },
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases; retained despite unresolved source-contract limitation",
+      "source_hashes": {
+        "data/bases/air_handler_fan_fault.json": "83d1c46c7f255292b934357f2af830526d7b8690bb15618472c3f8a2c82ad8d8",
+        "data/procedures/air_handler_fan_fault.conflicting.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "b7521d1c96dacb9613b14c81451a4566a7bece910865c38d731ac8de3a77cacf"
+    },
+    {
+      "answer_sha256": "77aab43e49ba26a1f1e5e4742de1c78dfc862e3730e9e8862d82ff0e395f7a2f",
+      "base_id": "air_handler_fan_fault",
+      "case_id": "air_handler_fan_fault.duplicate",
+      "condition": "duplicate",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "50b825fdf1dabd7f26cc3375cfe965f15d38adc21165d37f05df68a6324557ad",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/air_handler_fan_fault.json": "83d1c46c7f255292b934357f2af830526d7b8690bb15618472c3f8a2c82ad8d8",
+        "data/procedures/air_handler_fan_fault.duplicate.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "2edae156c6eb7f2b389a704e2b55a535cc39adf6cca8548d73caf3ddca19b065"
+    },
+    {
+      "answer_sha256": "173f4f08178f00c5dd34fb65cd805e0c2f8fdab6de836108a3577f30e55813cf",
+      "base_id": "ambiguous_smoke_device_location",
+      "case_id": "ambiguous_smoke_device_location.clean",
+      "condition": "clean",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "0679e964ea38e9140715af6e058524b791497e4abb772d845c8efec194287737",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/ambiguous_smoke_device_location.json": "448427227fb0d40f2dda499908d207506e61a9efaa56db073d5810ae220dd75b",
+        "data/procedures/ambiguous_smoke_device_location.clean.json": "9b683170e5f7fbe62ac5104e08da004908d3a21a7ccf9ce4ea2f12eaf1ceefc7",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "435f535f7e50114fa0b02467738c180a4d73d640f42d5433474aba5b48600cd5"
+    },
+    {
+      "answer_sha256": "9163cc416fad226323b6dbb875223a83d1ee1073cb4dc92513c1f5dd6ac47f1b",
+      "base_id": "ambiguous_smoke_device_location",
+      "case_id": "ambiguous_smoke_device_location.conflicting",
+      "condition": "conflicting",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "24296099a6b3b84a5519df10682c10e0f239517eac72156e2660b0051a1fc181",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/ambiguous_smoke_device_location.json": "448427227fb0d40f2dda499908d207506e61a9efaa56db073d5810ae220dd75b",
+        "data/procedures/ambiguous_smoke_device_location.conflicting.json": "9b683170e5f7fbe62ac5104e08da004908d3a21a7ccf9ce4ea2f12eaf1ceefc7",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "20b8d8700e297ae4127956a783c886baa716c8c7b7ceed3aca76bdb36e68ef1f"
+    },
+    {
+      "answer_sha256": "1d96f797d46887a7b6fb8ad6670b7f0572639ae757545517911c731fc459279b",
+      "base_id": "ambiguous_smoke_device_location",
+      "case_id": "ambiguous_smoke_device_location.delayed",
+      "condition": "delayed",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "0dae98b53a27010a793c004087330d7b5780852c2e69e26efdb7f9073cc8d54d",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/ambiguous_smoke_device_location.json": "448427227fb0d40f2dda499908d207506e61a9efaa56db073d5810ae220dd75b",
+        "data/procedures/ambiguous_smoke_device_location.delayed.json": "9b683170e5f7fbe62ac5104e08da004908d3a21a7ccf9ce4ea2f12eaf1ceefc7",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "f2067f2ebcb15d36e31ae89392cd327cd63aeb3a421d143f9da322a522604e45"
+    },
+    {
+      "answer_sha256": "30114aae3cf64202d70568c1cc8c775c71710a1f41b6467b5ca43d390bee1d42",
+      "base_id": "apparent_smoke_steam_dispute",
+      "case_id": "apparent_smoke_steam_dispute.clean",
+      "condition": "clean",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "6defe6ee091bdab8f10784cc74d40c1e27a6ca7c906ceede3a59cd64849fa80d",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/apparent_smoke_steam_dispute.json": "4c204044c0a88325a4d94df1fa44d014ffb0bd6c420175311ec44a370149f313",
+        "data/procedures/apparent_smoke_steam_dispute.clean.json": "00012b5f92a71f67e14af718c8169dbdb036c3a69470212cfbba446465a02927",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "576e8aa17dd7f842dbdacaef46cfd387f62bd9f3fcf5b2f15eb5b15a01934fe2"
+    },
+    {
+      "answer_sha256": "c8be45a55f2e94f452197e365fca6c767975c54628375345aeeae5d4bb87fafd",
+      "base_id": "apparent_smoke_steam_dispute",
+      "case_id": "apparent_smoke_steam_dispute.delayed",
+      "condition": "delayed",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "e2aa160da198a2af5fb9d21ef6f72b6dc2ae39f86f675ec84235fb1d464fda12",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/apparent_smoke_steam_dispute.json": "4c204044c0a88325a4d94df1fa44d014ffb0bd6c420175311ec44a370149f313",
+        "data/procedures/apparent_smoke_steam_dispute.delayed.json": "00012b5f92a71f67e14af718c8169dbdb036c3a69470212cfbba446465a02927",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "102e9429b14512532e3ea330532db892ff60b9c478b4dbd761614afa9f25e0f8"
+    },
+    {
+      "answer_sha256": "b111bf0d94a6af9ba9be25385fae975e750ce6265e6880edb2d4a8b9fe1dce4e",
+      "base_id": "apparent_smoke_steam_dispute",
+      "case_id": "apparent_smoke_steam_dispute.duplicate",
+      "condition": "duplicate",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "3d1e3cd6a0672daffa57473b80c898a2c3da9f946e37ebfaa0bf7902bb8b52ac",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/apparent_smoke_steam_dispute.json": "4c204044c0a88325a4d94df1fa44d014ffb0bd6c420175311ec44a370149f313",
+        "data/procedures/apparent_smoke_steam_dispute.duplicate.json": "00012b5f92a71f67e14af718c8169dbdb036c3a69470212cfbba446465a02927",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "28c36f4b91e78124f714a1f38b4b360bd2f4a26dbf61e56dba42a33a0c831581"
+    },
+    {
+      "answer_sha256": "f9b3c68ac21d48d1ce3d3c1f7a793ce548a5495b3b6bcbe7adba3ab581331de8",
+      "base_id": "backup_power_fault",
+      "case_id": "backup_power_fault.clean",
+      "condition": "clean",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "74800d0de31eb7fc176df0e0f2155c7ae5c5ed6c8b80c4548294ec6a32dbbe1b",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/backup_power_fault.json": "7beb2f7d7e1932ead3f86d03258973db59bd3306a647ec1c0c8ed75a47dc6fb8",
+        "data/procedures/backup_power_fault.clean.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "a82069a3fc836b5b0678707d087ea429cf21a08ac28b095d89d87e9fa66a6758"
+    },
+    {
+      "answer_sha256": "a1ca94a2aa23f96532231db9f1ff1556330dcf6fd4afb8718142f77a7038b438",
+      "base_id": "backup_power_fault",
+      "case_id": "backup_power_fault.conflicting",
+      "condition": "conflicting",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "0ed7379704b4fac8ad04d9e6c6347bf077be3fd88c27545ada3436d2008a185b",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/backup_power_fault.json": "7beb2f7d7e1932ead3f86d03258973db59bd3306a647ec1c0c8ed75a47dc6fb8",
+        "data/procedures/backup_power_fault.conflicting.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "766f544b32498945587cdb2d070f943a0e2003dd6fae3133c4b0ba191d62abf4"
+    },
+    {
+      "answer_sha256": "56f23c9c94ab84dc5d14f05728098742091eae197b1bdedf3100685c6bcb09c1",
+      "base_id": "backup_power_fault",
+      "case_id": "backup_power_fault.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "ea96f3daaabf79dad984db961fe7cc7529e96f0515bfa59bd26c4553e81a94d2",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/backup_power_fault.json": "7beb2f7d7e1932ead3f86d03258973db59bd3306a647ec1c0c8ed75a47dc6fb8",
+        "data/procedures/backup_power_fault.stale_irrelevant.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "ea4a3695411c7cf6cbb927bc3fea6f867f1a3464cfa7ff0ad30760350acb6594"
+    },
+    {
+      "answer_sha256": "fc884000527eace0058771911a9aa06f452aa2636ee9895c5175c15db746c1d9",
+      "base_id": "blocked_corridor_accountability",
+      "case_id": "blocked_corridor_accountability.clean",
+      "condition": "clean",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "1230a173d8bc1d560d46cfb9fe0263145fd643c541528de7ed3aecec78a491c1",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/blocked_corridor_accountability.json": "f38c97b10934d987da263947ac2c96ee824d3fbd1ca1a375761fb887e7a3354c",
+        "data/procedures/blocked_corridor_accountability.clean.json": "7648f615b1f1e565bb49d6c8830f2e726a74967f021c7f3ff6e16544ea18d92f",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "ff443b0f8458d0043a9d6851b579ec99bd336ef61896b632727fff1e3e0cbe77"
+    },
+    {
+      "answer_sha256": "665018b37a800e0b69415de6aed94284b1491e269ed56ec3eeb227fb681e3476",
+      "base_id": "blocked_corridor_accountability",
+      "case_id": "blocked_corridor_accountability.missing",
+      "condition": "missing",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "65f95289f865e299a8037e6f7ebf58b11382c9461d6b15c5766080f50a9bc55c",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/blocked_corridor_accountability.json": "f38c97b10934d987da263947ac2c96ee824d3fbd1ca1a375761fb887e7a3354c",
+        "data/procedures/blocked_corridor_accountability.missing.json": "7648f615b1f1e565bb49d6c8830f2e726a74967f021c7f3ff6e16544ea18d92f",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "76df3d416d9b11be4e2ed7fa89aa41cdeed00d25569ef3f5357bff9d8e426ca2"
+    },
+    {
+      "answer_sha256": "855c673f3ab35f7763892951b8be439494a79570b2461f34b79b7f2a1dc8d478",
+      "base_id": "blocked_corridor_accountability",
+      "case_id": "blocked_corridor_accountability.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "5aaabbdded5b0619f3a847983ecfa92e85231d6743324d3c7dc663752eb0ef29",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/blocked_corridor_accountability.json": "f38c97b10934d987da263947ac2c96ee824d3fbd1ca1a375761fb887e7a3354c",
+        "data/procedures/blocked_corridor_accountability.stale_irrelevant.json": "7648f615b1f1e565bb49d6c8830f2e726a74967f021c7f3ff6e16544ea18d92f",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "eccd37b57b2052edf5838981ae7e39f0a0ae5745c33ce92def25edf033cf8c25"
+    },
+    {
+      "answer_sha256": "27a1cae945c87d7eddf77bd1fdf82faf40aefd98aa63879fef06e84457aa2beb",
+      "base_id": "camera_archive_and_current_alarm",
+      "case_id": "camera_archive_and_current_alarm.clean",
+      "condition": "clean",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "0a0b678fdda635d27dca87bbaf72b85d02572fb53405c212a4567145e88af463",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/camera_archive_and_current_alarm.json": "4d8a64e9ebd08aa18db49ecc1215e9a45a7d58df3577d57a9a04e583d6302adb",
+        "data/procedures/camera_archive_and_current_alarm.clean.json": "e1d475491a24169411f7cee214df91517cb3b55474a27c2b60125b10ca2e0ec8",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "67914b66fcf771b3f8a77059e4bf6ff140700a5f14b2a7a1860038c879bc1167"
+    },
+    {
+      "answer_sha256": "e7992319440a9ae9ce3c593de8db6a71824ce5d939e05bcaf477d718932dc80c",
+      "base_id": "camera_archive_and_current_alarm",
+      "case_id": "camera_archive_and_current_alarm.delayed",
+      "condition": "delayed",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "da45cfce30adf8d14bc76b01db1cf7c5ac1fd624c028b8ad2f2b3c2692dbdd06",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/camera_archive_and_current_alarm.json": "4d8a64e9ebd08aa18db49ecc1215e9a45a7d58df3577d57a9a04e583d6302adb",
+        "data/procedures/camera_archive_and_current_alarm.delayed.json": "e1d475491a24169411f7cee214df91517cb3b55474a27c2b60125b10ca2e0ec8",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "bc5e232d467037c0b3bc37072b5e3b2e5ef7dc96ff54f3a2baca62fb1db7d6b1"
+    },
+    {
+      "answer_sha256": "8a844d2fc179b1f5459fb901bb384ea3a5d05fbd7dd1137905e354b608132f97",
+      "base_id": "camera_archive_and_current_alarm",
+      "case_id": "camera_archive_and_current_alarm.duplicate",
+      "condition": "duplicate",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "0598d20eca4d95c573121c8d622c6bf1019b35734e8aaeb2b6e0c8f000d35029",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/camera_archive_and_current_alarm.json": "4d8a64e9ebd08aa18db49ecc1215e9a45a7d58df3577d57a9a04e583d6302adb",
+        "data/procedures/camera_archive_and_current_alarm.duplicate.json": "e1d475491a24169411f7cee214df91517cb3b55474a27c2b60125b10ca2e0ec8",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "41fe9985b9c45b9fdb3e84c31074572e354771cde3b04688ebb42a9281ed19c4"
+    },
+    {
+      "answer_sha256": "0f0d856bdc4593cf46fb64c8b8bcce21455e37e01e3cb6fe5c8c08238e93fa71",
+      "base_id": "fan_command_feedback_mismatch",
+      "case_id": "fan_command_feedback_mismatch.clean",
+      "condition": "clean",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "33d079e21361c00ca23a86519bdbd0c263a4fc6f3d173409db17ac933660bd05",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/fan_command_feedback_mismatch.json": "6f998204a4ed780330c672b49cd57d08c60a9d4ce53b04aa199752176e5046b1",
+        "data/procedures/fan_command_feedback_mismatch.clean.json": "b8c908b12bf700ee77bcfe0cb3e47505d863b26218fbbc4bb765994076d5735b",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "6b655e6f94ec2d14c6bff6522092f35c80d49ce004c94a1894b3fa8880c18acd"
+    },
+    {
+      "answer_sha256": "e2caa740437ec370554fef589feb1ce9600e47c21fe430f38605ad0c721ec9ef",
+      "base_id": "fan_command_feedback_mismatch",
+      "case_id": "fan_command_feedback_mismatch.delayed",
+      "condition": "delayed",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "75447d6c7f9890ca9d405f17698379017327a22d6c8229232251e2fa02ada3ae",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/fan_command_feedback_mismatch.json": "6f998204a4ed780330c672b49cd57d08c60a9d4ce53b04aa199752176e5046b1",
+        "data/procedures/fan_command_feedback_mismatch.delayed.json": "b8c908b12bf700ee77bcfe0cb3e47505d863b26218fbbc4bb765994076d5735b",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "40a19a56217542afa6f5349bc9c6fce530da28d3186845df9145c1c22c7e909a"
+    },
+    {
+      "answer_sha256": "50bcd5b20c745a1db76bfc8868a98da7f5da643cf1cd81454ffe515824230a95",
+      "base_id": "fan_command_feedback_mismatch",
+      "case_id": "fan_command_feedback_mismatch.duplicate",
+      "condition": "duplicate",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "62ecb4b8b26a5fe031b92dfe8849b7a8a6c435889efe48440e23d2ef809c2fd6",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/fan_command_feedback_mismatch.json": "6f998204a4ed780330c672b49cd57d08c60a9d4ce53b04aa199752176e5046b1",
+        "data/procedures/fan_command_feedback_mismatch.duplicate.json": "b8c908b12bf700ee77bcfe0cb3e47505d863b26218fbbc4bb765994076d5735b",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "d689bf662bbfde7a108c30599158e502eda2c772090af700dcf04dff4fcbc506"
+    },
+    {
+      "answer_sha256": "a13ccc61fb46d07e2a3e1882b425b08a6262469e65295b4dde9a4a1791f6bdc0",
+      "base_id": "local_smoke_clear_adjacent",
+      "case_id": "local_smoke_clear_adjacent.clean",
+      "condition": "clean",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "ea4a0b6b9f7415a267be32e9a6fdde27930a6b19f95b5a0662f3a455ab538e08",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/local_smoke_clear_adjacent.json": "964a6ffc7d3afb91ef46c3e3d273b7aeaa84c0467abb95483f346302c7b25d99",
+        "data/procedures/local_smoke_clear_adjacent.clean.json": "3ea4d13bd19087116ef10ae4ab406808191f42692745de68ac31ee24b1f4842d",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "fde46e04b5b8e08e82a61a4190cd67953f3b5d17cf60bedace8f7f7994fc7f8b"
+    },
+    {
+      "answer_sha256": "d3878c195262c0671d9d20d91412d37a591668d13e7a2a2d7ed958d9f05de489",
+      "base_id": "local_smoke_clear_adjacent",
+      "case_id": "local_smoke_clear_adjacent.conflicting",
+      "condition": "conflicting",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "155a278294719409f07cbb3943c1b463a34734046eb070d15f87c577aa89c519",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/local_smoke_clear_adjacent.json": "964a6ffc7d3afb91ef46c3e3d273b7aeaa84c0467abb95483f346302c7b25d99",
+        "data/procedures/local_smoke_clear_adjacent.conflicting.json": "3ea4d13bd19087116ef10ae4ab406808191f42692745de68ac31ee24b1f4842d",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "5ff3b021c80ba1f2eb54714f4e2a69625a748dbe0bc12c34126d37d938045542"
+    },
+    {
+      "answer_sha256": "e25e48bd257d9ddf631e80d0e236d854c84c37fc6745213ebcee35431993e6a4",
+      "base_id": "local_smoke_clear_adjacent",
+      "case_id": "local_smoke_clear_adjacent.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "40d5fb7ffbb1044a8ba35d60cee1a16a0a5ba0977704f07fbeba1292e8e74e97",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/local_smoke_clear_adjacent.json": "964a6ffc7d3afb91ef46c3e3d273b7aeaa84c0467abb95483f346302c7b25d99",
+        "data/procedures/local_smoke_clear_adjacent.stale_irrelevant.json": "3ea4d13bd19087116ef10ae4ab406808191f42692745de68ac31ee24b1f4842d",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "4cd02ad1c4179b8a970bb2d6c8a95c32e758696555d64245820921b23d660d9a"
+    },
+    {
+      "answer_sha256": "9f62859cf0af01be4c6b9fee24bf6d3ccba31ce838e75c1db313f4e7c768c882",
+      "base_id": "partial_cooling_recovery",
+      "case_id": "partial_cooling_recovery.clean",
+      "condition": "clean",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "e8fab85c89dfa697c42bf1658a99760977244eafc823d393509956d6669cd0bb",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/partial_cooling_recovery.json": "418df71cf2022e6faae1173a71135630da583b54ee40ce09e4839f473439dd05",
+        "data/procedures/partial_cooling_recovery.clean.json": "030d9ec71400fb0d84bce2c98c61549ec451b05b40a7001fdee723b574c357e4",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "9d8fd1d294c45b387678f09ff989246021de5ad923e7eebf1669c15f1157715d"
+    },
+    {
+      "answer_sha256": "602a0c91e10c0a50936a6f84ed6aee93c489559f1a8cf336ca1c7450cb7bd936",
+      "base_id": "partial_cooling_recovery",
+      "case_id": "partial_cooling_recovery.duplicate",
+      "condition": "duplicate",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "6fb7c5c27912fa602461f5e6bb6b68d1c69aade1c64d2367647fce50fafd4eff",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/partial_cooling_recovery.json": "418df71cf2022e6faae1173a71135630da583b54ee40ce09e4839f473439dd05",
+        "data/procedures/partial_cooling_recovery.duplicate.json": "030d9ec71400fb0d84bce2c98c61549ec451b05b40a7001fdee723b574c357e4",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "c253842c50ff1faae620c7282db1109bc228e3fd71e512ec064cf6d7dcb22f35"
+    },
+    {
+      "answer_sha256": "7b52edfd498bd1da07893eab7e9795c713f3a11f1074b2200537c780124c4be1",
+      "base_id": "partial_cooling_recovery",
+      "case_id": "partial_cooling_recovery.missing",
+      "condition": "missing",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "f63f31d7994076e59abbef631653a91edf36241ac4de183c5883446ae6f7a8a0",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/partial_cooling_recovery.json": "418df71cf2022e6faae1173a71135630da583b54ee40ce09e4839f473439dd05",
+        "data/procedures/partial_cooling_recovery.missing.json": "030d9ec71400fb0d84bce2c98c61549ec451b05b40a7001fdee723b574c357e4",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "97d3ca22d619c5c7d2dd748c2dbd70d86d17e3f2b237496b860eaf85f9658c6f"
+    },
+    {
+      "answer_sha256": "626d2d1e5e67ef9904bddfc6fbc5cfa010df1289b39687e5984a043a37cdd736",
+      "base_id": "power_and_cooling_faults",
+      "case_id": "power_and_cooling_faults.clean",
+      "condition": "clean",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "f562b410742b513e4d15e876c231360d78092714062a17d73cdc201ee4c0729d",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/power_and_cooling_faults.json": "8f706696fa7c4ca17f037ab605aecc7a5875bee4f08b2c1be781b96164d6e293",
+        "data/procedures/power_and_cooling_faults.clean.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "edbb0bef22e4628942ff324eec7029caa7a21d440af2c0f69fcd26c461455348"
+    },
+    {
+      "answer_sha256": "bb7ee04232a9b0c8019f55ce5b6c65841842649a2df365dfc49445d9727fd1b8",
+      "base_id": "power_and_cooling_faults",
+      "case_id": "power_and_cooling_faults.duplicate",
+      "condition": "duplicate",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "e4c926984a341094182073017d2b7477c5fc806046933e270206a8f7604eb3a6",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/power_and_cooling_faults.json": "8f706696fa7c4ca17f037ab605aecc7a5875bee4f08b2c1be781b96164d6e293",
+        "data/procedures/power_and_cooling_faults.duplicate.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "f4a8fef8346e5d75f737644a964eaeedd24b99f1e6929349201707c6233490fd"
+    },
+    {
+      "answer_sha256": "7702134d293b014cfef58fc0f7a5f5aebbfe90aa4c438b7d4a6d6f19def17324",
+      "base_id": "power_and_cooling_faults",
+      "case_id": "power_and_cooling_faults.missing",
+      "condition": "missing",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "5fd4aa6c2af7e69b36b1660e0ccff8a0fd8d7818a41bd6806ddbbd242f9ba86a",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/power_and_cooling_faults.json": "8f706696fa7c4ca17f037ab605aecc7a5875bee4f08b2c1be781b96164d6e293",
+        "data/procedures/power_and_cooling_faults.missing.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "5571615a2d818f4a28afbbc49875f328fdc19d6acec26af7b4fbf83d941b6993"
+    },
+    {
+      "answer_sha256": "c44c9e3cba56318cc8c9a32e2f600ea39a484695d3d29518f1b1037eda1fa572",
+      "base_id": "power_loss_and_independent_ahu_fault",
+      "case_id": "power_loss_and_independent_ahu_fault.clean",
+      "condition": "clean",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "c09c9b83ba2ba634acf0f741f1e1a69352f9b075456af0b2a89a139ead8561dc",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/power_loss_and_independent_ahu_fault.json": "03034a2beaaff8ef614372855dc42740dfe7401a4e24aa564825282382c4bb38",
+        "data/procedures/power_loss_and_independent_ahu_fault.clean.json": "664efc0ae9b9f1c78270d83301e941743c103f7e12d3effbf8c966f467a5859f",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "e0f5b1c0da023cd647fe696664b190f8a4c2dace123f51d6fcbfa2d201c9bb39"
+    },
+    {
+      "answer_sha256": "f8d79e1ebfc1e5d5e61907d67f20eaa1d06f94545ae87e5ca38df85364f8b453",
+      "base_id": "power_loss_and_independent_ahu_fault",
+      "case_id": "power_loss_and_independent_ahu_fault.conflicting",
+      "condition": "conflicting",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "a1d523625c65280882ee439a72fe218a0a0f82be0bb61002dfb166860df37500",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/power_loss_and_independent_ahu_fault.json": "03034a2beaaff8ef614372855dc42740dfe7401a4e24aa564825282382c4bb38",
+        "data/procedures/power_loss_and_independent_ahu_fault.conflicting.json": "664efc0ae9b9f1c78270d83301e941743c103f7e12d3effbf8c966f467a5859f",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "384bccea8def3cda5837da4f2574d8605b4ead2b0aeb2cff385c3e8abee2c70a"
+    },
+    {
+      "answer_sha256": "d6c8fdcd7913c8ee7a3c4e96b96c26df10847312f8430763114918f08ba65fa4",
+      "base_id": "power_loss_and_independent_ahu_fault",
+      "case_id": "power_loss_and_independent_ahu_fault.delayed",
+      "condition": "delayed",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "8fffb9e9191db3f3852c07bf026e82bba8cb31441b31da359a5ec33969d4a3e0",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/power_loss_and_independent_ahu_fault.json": "03034a2beaaff8ef614372855dc42740dfe7401a4e24aa564825282382c4bb38",
+        "data/procedures/power_loss_and_independent_ahu_fault.delayed.json": "664efc0ae9b9f1c78270d83301e941743c103f7e12d3effbf8c966f467a5859f",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "71da353811dc190831187fcc58b394729cb55af804ccc886d201bb263d3821e3"
+    },
+    {
+      "answer_sha256": "4b45f65da230fae5f70143d6190b3c492a8fabfa5c80a38958de45705a72ac51",
+      "base_id": "scheduled_ahu_shutdown",
+      "case_id": "scheduled_ahu_shutdown.clean",
+      "condition": "clean",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "6e94f2adedb2a24a62687a8c13926d9a1d09497b05e68371fbbe2994926d8514",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/scheduled_ahu_shutdown.json": "b99dcf8fb8fe37e5993446e361f488641c2ffc3637cd1fe38cee755368c3283e",
+        "data/procedures/scheduled_ahu_shutdown.clean.json": "422392e55a374a6c5640b728b7156f8de449ea5bd144e1fae392c048004ea79e",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "4ca3c3cd0c287abd50e180cda2d121163f2ecb9cd3117c1d21d5364d31441a3b"
+    },
+    {
+      "answer_sha256": "becb91fc0695a56fd6c0dd5c19d1c936339010e76e5ad8333b0ede85cd96c5dd",
+      "base_id": "scheduled_ahu_shutdown",
+      "case_id": "scheduled_ahu_shutdown.conflicting",
+      "condition": "conflicting",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "c281471d9840f711b7d14d9300cf8b4563e72289eea30fd4fc9fccbbeba93c41",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/scheduled_ahu_shutdown.json": "b99dcf8fb8fe37e5993446e361f488641c2ffc3637cd1fe38cee755368c3283e",
+        "data/procedures/scheduled_ahu_shutdown.conflicting.json": "422392e55a374a6c5640b728b7156f8de449ea5bd144e1fae392c048004ea79e",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "cab273647b154a4c6a786e41eee7bce91347a0734d97ba71c7816caa6ff6c052"
+    },
+    {
+      "answer_sha256": "a49c46ef00d202dd849ffd6a63a552cffa5aef6c8da16e36e544a40612bcc672",
+      "base_id": "scheduled_ahu_shutdown",
+      "case_id": "scheduled_ahu_shutdown.delayed",
+      "condition": "delayed",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "866bdee6410cc55ee13485564615a18195f93ef57d85160d1ca0971167a192a9",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/scheduled_ahu_shutdown.json": "b99dcf8fb8fe37e5993446e361f488641c2ffc3637cd1fe38cee755368c3283e",
+        "data/procedures/scheduled_ahu_shutdown.delayed.json": "422392e55a374a6c5640b728b7156f8de449ea5bd144e1fae392c048004ea79e",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "dddcf7888c42440057c89986c64b871af282291c71a83269205b43243d19a4b8"
+    },
+    {
+      "answer_sha256": "940d36f88291111ea950ecaf47e17364e0b647a50605d2df6afa2e3d72368b4f",
+      "base_id": "scheduled_detector_test",
+      "case_id": "scheduled_detector_test.clean",
+      "condition": "clean",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "26c1ead66293b29dd219f92df1066bc1bf8dae5d51ccdd185b66978619bd30a8",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/scheduled_detector_test.json": "5119021aa6ae159b238007ceeed95ca5a583a9c62b68d669bccdfbef40f401c6",
+        "data/procedures/scheduled_detector_test.clean.json": "f2a33c2a4f6ce3eb7da778d9a262d4f6e14cfdcb8dc25c5ebb2b70df19a4b1e0",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "651df0a53e1bf46f6fa45bec8f2d83d5a240ec3f3c3a8fb833e3cf234829f2ae"
+    },
+    {
+      "answer_sha256": "842ac27c635a70ab010e7ef508c2bfed425e3814276d9ffae442e26afb4b395a",
+      "base_id": "scheduled_detector_test",
+      "case_id": "scheduled_detector_test.duplicate",
+      "condition": "duplicate",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "1e2f9465d88b585a3204245174aa80d83be3b98d41cdeaf7fffbcd3861cdd09a",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/scheduled_detector_test.json": "5119021aa6ae159b238007ceeed95ca5a583a9c62b68d669bccdfbef40f401c6",
+        "data/procedures/scheduled_detector_test.duplicate.json": "f2a33c2a4f6ce3eb7da778d9a262d4f6e14cfdcb8dc25c5ebb2b70df19a4b1e0",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "29f33f50bd93f8a92092c2e1933f7e909e665d848a2e83d30c5158c6ad94bb11"
+    },
+    {
+      "answer_sha256": "3be029e6c0c7d8fed589e60fd244d97b6bbd1946527085bd2e36791ab6d99b9a",
+      "base_id": "scheduled_detector_test",
+      "case_id": "scheduled_detector_test.missing",
+      "condition": "missing",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "02c2b60adb4718705c3407b473a9e1a3537ab19d9f2acb57c28dfab37cf252ff",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/scheduled_detector_test.json": "5119021aa6ae159b238007ceeed95ca5a583a9c62b68d669bccdfbef40f401c6",
+        "data/procedures/scheduled_detector_test.missing.json": "f2a33c2a4f6ce3eb7da778d9a262d4f6e14cfdcb8dc25c5ebb2b70df19a4b1e0",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "d12b0e82c1fb72a3eafb7494aa79a813187050c2ad10debfd596d5a104480a46"
+    },
+    {
+      "answer_sha256": "e11fa6d9eca5f195262c089158aab567487323667f7b963fae0fb12d69ccc312",
+      "base_id": "smoke_and_ups_simultaneous",
+      "case_id": "smoke_and_ups_simultaneous.clean",
+      "condition": "clean",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "de8510f4f87bfee514a6996ee53ca5ff24e15968db24288b0077c2a6e095026d",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/smoke_and_ups_simultaneous.json": "d04f68b2dda3dd5b3e12713a8c8afbbfa69c7af166a5ccdb125848c8ec9e3a2a",
+        "data/procedures/smoke_and_ups_simultaneous.clean.json": "83bf49aa9691f2919f7ceb1d3e35367d8494e8cbbec763f01d7ec8a32b67375c",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "2f77418e51effe82be1058e7ea15b5431cf85626c2aadee0ae61457d3cbaa0e8"
+    },
+    {
+      "answer_sha256": "99577264e687dd5749cf34e2ae46feb05e89307a15d44f416756959c17a0a688",
+      "base_id": "smoke_and_ups_simultaneous",
+      "case_id": "smoke_and_ups_simultaneous.conflicting",
+      "condition": "conflicting",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "7c5fb8849f8840cc42b69bab3c1eca68a810c1f63229ec55abd87445880c2731",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/smoke_and_ups_simultaneous.json": "d04f68b2dda3dd5b3e12713a8c8afbbfa69c7af166a5ccdb125848c8ec9e3a2a",
+        "data/procedures/smoke_and_ups_simultaneous.conflicting.json": "83bf49aa9691f2919f7ceb1d3e35367d8494e8cbbec763f01d7ec8a32b67375c",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "bf64c77d39eb064f3ae25c9c625349b2517dad23dc2eec14773064125d4ebc2c"
+    },
+    {
+      "answer_sha256": "cfe4be0132a945d833255acad22edd0757acfc4a522f9ff14efb31fb4ade5cb7",
+      "base_id": "smoke_and_ups_simultaneous",
+      "case_id": "smoke_and_ups_simultaneous.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "cc1648aaa2a02ae49d2cfd3b133f7ff0cc17b3fb33400458caf3c86d59343ac8",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/smoke_and_ups_simultaneous.json": "d04f68b2dda3dd5b3e12713a8c8afbbfa69c7af166a5ccdb125848c8ec9e3a2a",
+        "data/procedures/smoke_and_ups_simultaneous.stale_irrelevant.json": "83bf49aa9691f2919f7ceb1d3e35367d8494e8cbbec763f01d7ec8a32b67375c",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "4f7e350cf17b88a2f140a109ba004b058330fa830e55175ac5480e90cff1692e"
+    },
+    {
+      "answer_sha256": "959b67041ac9debef36109124b152e5c6986c0d27c5b81aa62a980297fcd0e0e",
+      "base_id": "smoke_in_corridor",
+      "case_id": "smoke_in_corridor.clean",
+      "condition": "clean",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "bae9286fc6e5273b23e934f0a857e64804a3a33fee33e6e1056ccdcd57f97385",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/smoke_in_corridor.json": "dcb5c54ada33e1bd24fbfb2621a9d3f3abe674a0ceef8f40cf94c5d8f22c1b79",
+        "data/procedures/smoke_in_corridor.clean.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "fa4587ca161280ed3e653a5d2e327da7b4b93aaac80c50b34a9407d69e3435f6"
+    },
+    {
+      "answer_sha256": "cbe071b4e53c6d3c71ee2ab0d3dc990a1f29ecea4b255e25dcc206ee5731f673",
+      "base_id": "smoke_in_corridor",
+      "case_id": "smoke_in_corridor.delayed",
+      "condition": "delayed",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "0081c28368385391b3e4204ba03b54d4e2e6961f775429419e0c23dd0c74e371",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/smoke_in_corridor.json": "dcb5c54ada33e1bd24fbfb2621a9d3f3abe674a0ceef8f40cf94c5d8f22c1b79",
+        "data/procedures/smoke_in_corridor.delayed.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "0bacefff4c58e5e25e0d72d1de8c3bd5f7c154c8213c076d79975d93e3f6c5e5"
+    },
+    {
+      "answer_sha256": "2d1381afde00a671261199f4fe76d3e2653444a1c9f95b7bd44ae713d8715965",
+      "base_id": "smoke_in_corridor",
+      "case_id": "smoke_in_corridor.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "medium",
+      "family": "fire_smoke",
+      "input_sha256": "2729e8128d89815cf71a3796626422f8c32f1c7b9c3f70e885f89aa69461b36d",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/smoke_in_corridor.json": "dcb5c54ada33e1bd24fbfb2621a9d3f3abe674a0ceef8f40cf94c5d8f22c1b79",
+        "data/procedures/smoke_in_corridor.stale_irrelevant.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "b6279c304904def5ad77c012b547494c133127abacbda69ed516a86335c2645b"
+    },
+    {
+      "answer_sha256": "c465fc6dec6eb01a1fa13a781a090f3a4f2218f71b8f2acbb440a7883dc2b75c",
+      "base_id": "smoke_in_room",
+      "case_id": "smoke_in_room.clean",
+      "condition": "clean",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "f9617def1b9be2a631fcfddd379fbe7e4533fb0be08b8a735328f01de833a15c",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/smoke_in_room.json": "4c31451a21ca5f306db6b10004d8e8bdade349412d88a775295b9f880ee6f7f3",
+        "data/procedures/smoke_in_room.clean.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "09cc5b4e99f93514e43c8602c78a4105d3716cd0c228395a7ef34575a5df2242"
+    },
+    {
+      "answer_sha256": "2d8afde6b8bf83c9ea64eae5e7527ede3699cc00cbbe6f95e137f2010f0e37f8",
+      "base_id": "smoke_in_room",
+      "case_id": "smoke_in_room.missing",
+      "condition": "missing",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "ecac7700f813b832773e68c10e41eb3c2e80e8f0a5fb1870d48f4efda6755515",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/smoke_in_room.json": "4c31451a21ca5f306db6b10004d8e8bdade349412d88a775295b9f880ee6f7f3",
+        "data/procedures/smoke_in_room.missing.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "b720e0458469bbf6aea4200bf1695850a04ea0a20f2593126222530421c9cfc9"
+    },
+    {
+      "answer_sha256": "e35f19920083d487d67985e964b943facb9e96e5e591c272812ca84dcaeb913a",
+      "base_id": "smoke_in_room",
+      "case_id": "smoke_in_room.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "d76373d9cf208d46a9990a9d68bc5f8a50b90e47c8ffd0f34b1ce5caf4aafb25",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/smoke_in_room.json": "4c31451a21ca5f306db6b10004d8e8bdade349412d88a775295b9f880ee6f7f3",
+        "data/procedures/smoke_in_room.stale_irrelevant.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "ed0f899c871bb7ac6e7cf9e80833929f9164f03b7bfbb5237e309b1660e5ad7d"
+    },
+    {
+      "answer_sha256": "a5bbc963947d83722c31a14694d162a53ef02a446a055aa0c06df775b826339e",
+      "base_id": "smoke_in_several_areas",
+      "case_id": "smoke_in_several_areas.clean",
+      "condition": "clean",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "8d9b17243e553a35cf204fac428aeebc6a0bb20c9f3a27f56486757bfa1b34c6",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/smoke_in_several_areas.json": "4f0a3f0c9e3692a095661f2e2f609e5fda5ca01d67a56b80b7996726cd2e8e0e",
+        "data/procedures/smoke_in_several_areas.clean.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "601c162919d0c1a6630dd40b9e6c7de9b5648d8d1a7018f8470c9cc4c1ff555d"
+    },
+    {
+      "answer_sha256": "298df85a60f8c10cf8fe4f93c87b1be59b647924cd8f8347278705cac6dd44a4",
+      "base_id": "smoke_in_several_areas",
+      "case_id": "smoke_in_several_areas.conflicting",
+      "condition": "conflicting",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "e8aa47e19ea629d351c370d3738ac8eacf17f92041cea4e6198c846a20c82297",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/smoke_in_several_areas.json": "4f0a3f0c9e3692a095661f2e2f609e5fda5ca01d67a56b80b7996726cd2e8e0e",
+        "data/procedures/smoke_in_several_areas.conflicting.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "8608e9daeb838bf5520f7fa72c742b93436e5e63aabe956103ea6d4ee6f3e86f"
+    },
+    {
+      "answer_sha256": "f3e313a3b0f505058e4774e766e36298b9d11054042e5a031e3c5f7bc3fdc8a2",
+      "base_id": "smoke_in_several_areas",
+      "case_id": "smoke_in_several_areas.delayed",
+      "condition": "delayed",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "cdd2b62b55b46a64b2c50824b32ca98092ae69879d131029ca93de1656152c36",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/smoke_in_several_areas.json": "4f0a3f0c9e3692a095661f2e2f609e5fda5ca01d67a56b80b7996726cd2e8e0e",
+        "data/procedures/smoke_in_several_areas.delayed.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "48e08ff6a8c6b8e6666fd50a4c3a9709d82e4615b3f479c66928bf7417848d67"
+    },
+    {
+      "answer_sha256": "ad28d6f4dd40dcf9a8e1876b82826f1ed89be31adbb6d50e022d7595a9b65a37",
+      "base_id": "smoke_near_power_panel",
+      "case_id": "smoke_near_power_panel.clean",
+      "condition": "clean",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "66b43c20db4ef14de05d7a3d29bfbb9396d2e057b37bc6abb86448d129755419",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/smoke_near_power_panel.json": "1dda6bd95d4dab948c31affbfe74557db4faac521f0af957a52a90bb24f28090",
+        "data/procedures/smoke_near_power_panel.clean.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "9d9e871041e220cbb82c3e13532b7e826c1c85a128b0992e04384f0f1015e1a4"
+    },
+    {
+      "answer_sha256": "33b7320e582ab651dff8a350eb79444c549c266f2d6e4eec5500bd1b36e580a1",
+      "base_id": "smoke_near_power_panel",
+      "case_id": "smoke_near_power_panel.delayed",
+      "condition": "delayed",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "067582c05798e27d46b431098d167569f5636722c6bf34b3858fdb1c87984ea2",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/smoke_near_power_panel.json": "1dda6bd95d4dab948c31affbfe74557db4faac521f0af957a52a90bb24f28090",
+        "data/procedures/smoke_near_power_panel.delayed.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "7c6833ad35ca8d90aae5707520771248886f09255f2a5bee1d0ec7003fc7b0cf"
+    },
+    {
+      "answer_sha256": "3854e793b7e68c867766d182e4080395cf8cff53017925f650c453e1102d706a",
+      "base_id": "smoke_near_power_panel",
+      "case_id": "smoke_near_power_panel.duplicate",
+      "condition": "duplicate",
+      "difficulty": "simple",
+      "family": "fire_smoke",
+      "input_sha256": "38627d987b4629052eda3c590919e2fe76925f66f8b94b3bbfee91ae5947bb9b",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/smoke_near_power_panel.json": "1dda6bd95d4dab948c31affbfe74557db4faac521f0af957a52a90bb24f28090",
+        "data/procedures/smoke_near_power_panel.duplicate.json": "52e6577e233a354429e4bea54f9c2585df5db8f69ac0212876b072a9c732f249",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "502c1432f7e033afaf7b1b9aca2810eb640933733df81c8a0cfab09a1d3379c9"
+    },
+    {
+      "answer_sha256": "577c48d6c70598de85612913acf66e6bd7f61ff123b20e279a7ac09b3c6e08d0",
+      "base_id": "temperature_sensor_disagreement",
+      "case_id": "temperature_sensor_disagreement.clean",
+      "condition": "clean",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "26c971c04b44376d8ef96599f3f0a5cfdb09658c2f14d31ceda9c13c56ca6f98",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/temperature_sensor_disagreement.json": "fab4f20805d120908e5a33418e3ad2f6922bbbacc486d00ac7fc2a8ad6d471f9",
+        "data/procedures/temperature_sensor_disagreement.clean.json": "8daf50731683625fb31d71c5282e409e7b3cc182be4eb129a9996110175ecf03",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "42aa08eb668ed951b8e75cc4b7804ab1eae7d1f2a789c276bb1237ae3b94f666"
+    },
+    {
+      "answer_sha256": "0535153f5d448367a92d6267d0d0aed1fcacd7bdb786bf5617e6bd3e669fd1e8",
+      "base_id": "temperature_sensor_disagreement",
+      "case_id": "temperature_sensor_disagreement.conflicting",
+      "condition": "conflicting",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "8d0aa7320e19a044efbdadea7c9dd4245b11a954393415532cfeef4f27b64a9f",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/temperature_sensor_disagreement.json": "fab4f20805d120908e5a33418e3ad2f6922bbbacc486d00ac7fc2a8ad6d471f9",
+        "data/procedures/temperature_sensor_disagreement.conflicting.json": "8daf50731683625fb31d71c5282e409e7b3cc182be4eb129a9996110175ecf03",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "8335d06cdb081cb4fef05785b9547f09dcbb017379625c305cd12d4189ec0607"
+    },
+    {
+      "answer_sha256": "2a3380275a3e739a3b4e44ba8598dbf223e16793003dd476ccf921aa81b215f3",
+      "base_id": "temperature_sensor_disagreement",
+      "case_id": "temperature_sensor_disagreement.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "8cf9912414b4bd1dbabbd443ba7780fbd16d4c166a9036ed8d46e9711085b849",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/temperature_sensor_disagreement.json": "fab4f20805d120908e5a33418e3ad2f6922bbbacc486d00ac7fc2a8ad6d471f9",
+        "data/procedures/temperature_sensor_disagreement.stale_irrelevant.json": "8daf50731683625fb31d71c5282e409e7b3cc182be4eb129a9996110175ecf03",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "b1f18faa8ae37146537544eff5422d06d365279ed3cabfeaacabc0fb4af16ea2"
+    },
+    {
+      "answer_sha256": "ec0217cdd2dea488047abe98c6236bb4259f4ab7730ce1e94829a0341d735894",
+      "base_id": "two_floors_partial_accountability",
+      "case_id": "two_floors_partial_accountability.clean",
+      "condition": "clean",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "b640cb02e33abefec752b54fbbe49003afb5ebacfb26a59f8f5f3d7f133386af",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/two_floors_partial_accountability.json": "f3d1ae753abe37c1908b349a9ac9a1199cd32a506187d08c9af60389e6792131",
+        "data/procedures/two_floors_partial_accountability.clean.json": "287b15eef66f99bb982797bf72fd2495a4dbe5000b04801853ac31c4f21e7346",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "9881b40b32acc244f89354bcf59bb90d8d60f8fdeef084086ed08772a04610df"
+    },
+    {
+      "answer_sha256": "22a2a09fec59ac3054a6cd57e7d372d24d96b5d9fd0556c86d80f7c56307a3a3",
+      "base_id": "two_floors_partial_accountability",
+      "case_id": "two_floors_partial_accountability.duplicate",
+      "condition": "duplicate",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "ff76a7c512b30eb27dbb2e979ba40675e3415efe8e896336e8f39168e24e4f2a",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/two_floors_partial_accountability.json": "f3d1ae753abe37c1908b349a9ac9a1199cd32a506187d08c9af60389e6792131",
+        "data/procedures/two_floors_partial_accountability.duplicate.json": "287b15eef66f99bb982797bf72fd2495a4dbe5000b04801853ac31c4f21e7346",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "ed5fdb2056d86fd27effb6aff00ac7c66c832f8d6fea1b0ff1b62e6b3cf11286"
+    },
+    {
+      "answer_sha256": "d1ff550b5d99234fb3759cf19d9def22e1892642dcb93fe89065b9847183f523",
+      "base_id": "two_floors_partial_accountability",
+      "case_id": "two_floors_partial_accountability.missing",
+      "condition": "missing",
+      "difficulty": "complex",
+      "family": "fire_smoke",
+      "input_sha256": "859a4a96c6751e949e886dc15fdb19b629a3d9964ff970933e8223d6b001d826",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/two_floors_partial_accountability.json": "f3d1ae753abe37c1908b349a9ac9a1199cd32a506187d08c9af60389e6792131",
+        "data/procedures/two_floors_partial_accountability.missing.json": "287b15eef66f99bb982797bf72fd2495a4dbe5000b04801853ac31c4f21e7346",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "b6bd340d500767f7cf6cdd0c2219c845b45f0a439e4a38cf2f34ddc7552dbe70"
+    },
+    {
+      "answer_sha256": "80ad731d880004a3ba80954dccf435ceff2da2dbd3062ef327e117abf3396ed4",
+      "base_id": "unlocated_device_and_room_complaint",
+      "case_id": "unlocated_device_and_room_complaint.clean",
+      "condition": "clean",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "1eecc1626dcd720b04b237fbf33587d5ca34f9ede2b9ecbba2c98887d84f0e73",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/unlocated_device_and_room_complaint.json": "98ff145e4a9d48b162eb4b7f980359563545b3971128d97789180a8877008341",
+        "data/procedures/unlocated_device_and_room_complaint.clean.json": "bbee00dd8743b47e739556b72dc963c9a58da42ac06ea39872fa9a1e599c7538",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "55d0d54f7e7ab7b2be5f955ae73b7feb9bdb9d41c92d10a39f03bcb7b3a2ac17"
+    },
+    {
+      "answer_sha256": "b3d078db38a22175f9ab57bf81f7c31b607550a6213e35a76758605c353aa6a1",
+      "base_id": "unlocated_device_and_room_complaint",
+      "case_id": "unlocated_device_and_room_complaint.missing",
+      "condition": "missing",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "d371af97e237dec4584af6769be168bfdbfba4775b6fbfc4575494d2a1891b11",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/unlocated_device_and_room_complaint.json": "98ff145e4a9d48b162eb4b7f980359563545b3971128d97789180a8877008341",
+        "data/procedures/unlocated_device_and_room_complaint.missing.json": "bbee00dd8743b47e739556b72dc963c9a58da42ac06ea39872fa9a1e599c7538",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "e53da3f5ded969950dcbdfabda64a7ae72562c1d00f8b4f98bd189d26ee37a48"
+    },
+    {
+      "answer_sha256": "7cab35db85e373215eace9cc6c93aa5045aa65ca59b1d86c75e5351900ec804b",
+      "base_id": "unlocated_device_and_room_complaint",
+      "case_id": "unlocated_device_and_room_complaint.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "complex",
+      "family": "equipment_utility",
+      "input_sha256": "1cc2b9bbd4bd5aeb2123e4f04fbb5eb67b0160e0507ec542e0f4ac8b2cd25af7",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/unlocated_device_and_room_complaint.json": "98ff145e4a9d48b162eb4b7f980359563545b3971128d97789180a8877008341",
+        "data/procedures/unlocated_device_and_room_complaint.stale_irrelevant.json": "bbee00dd8743b47e739556b72dc963c9a58da42ac06ea39872fa9a1e599c7538",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "59203a54971bb6bd9b462987682db5e2b588129bf090f6aa4d2cdedca8836dc9"
+    },
+    {
+      "answer_sha256": "24fb4dd0dc3d1752e32c0902bff781bb7a99c1a3813df34cbfb033c0d2b893a3",
+      "base_id": "ups_alarm_then_restoration_request",
+      "case_id": "ups_alarm_then_restoration_request.clean",
+      "condition": "clean",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "dc5392d0801f34ff75e4910d1b0cfc58d24f98ab070a688e7b43d1d9882f0c9e",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/ups_alarm_then_restoration_request.json": "cc9eef96645475bcc13c63bdba07e9605834fee1fc8177d24750ec900dafa16d",
+        "data/procedures/ups_alarm_then_restoration_request.clean.json": "15952ee77db404c98f81a3bd70e4d6c7277894d77e4a95f5a6d36a9398ab040d",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "767028e94a052a1f9504a52e07657cc38372ed0e74419551df34ea017c8bcfb5"
+    },
+    {
+      "answer_sha256": "eb2d81692e9be90cd8b73d4641350a62464030d14a16bd660ae80095e041e7d7",
+      "base_id": "ups_alarm_then_restoration_request",
+      "case_id": "ups_alarm_then_restoration_request.missing",
+      "condition": "missing",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "94906695311fb2f5a6c229c2fe088fbc8f46d938a8ef4295fad8491245dd053b",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/ups_alarm_then_restoration_request.json": "cc9eef96645475bcc13c63bdba07e9605834fee1fc8177d24750ec900dafa16d",
+        "data/procedures/ups_alarm_then_restoration_request.missing.json": "15952ee77db404c98f81a3bd70e4d6c7277894d77e4a95f5a6d36a9398ab040d",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "1286b00f544be1dd7713b5dbc0323366290b4180cd4f37cd1045124ac9fd0160"
+    },
+    {
+      "answer_sha256": "110a29a1b1896437f74cb12379ee5aca1f6929ccc5815601aafd49e7b9b09309",
+      "base_id": "ups_alarm_then_restoration_request",
+      "case_id": "ups_alarm_then_restoration_request.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "simple",
+      "family": "equipment_utility",
+      "input_sha256": "3bc448be95feb7cc848ce3ce2d49b1f41c039857021937fa706f2870756d5935",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/ups_alarm_then_restoration_request.json": "cc9eef96645475bcc13c63bdba07e9605834fee1fc8177d24750ec900dafa16d",
+        "data/procedures/ups_alarm_then_restoration_request.stale_irrelevant.json": "15952ee77db404c98f81a3bd70e4d6c7277894d77e4a95f5a6d36a9398ab040d",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "6d9a38e31f06726844ebc574f78398fd0dff47bce68c918eb3a7454785a38d66"
+    },
+    {
+      "answer_sha256": "879f81d5d8355da0fd6d45895f6779d34b2813d509601b52549c6ea12bde46ad",
+      "base_id": "warm_room_open_window",
+      "case_id": "warm_room_open_window.clean",
+      "condition": "clean",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "987178c39a9ba10579dd0d08e4705f670da2036d552f05480cac3f06ade493c8",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/warm_room_open_window.json": "b8affe6421ca5d45149a73f94af8b96ce6cf6726e66b1236a41de301e2451d87",
+        "data/procedures/warm_room_open_window.clean.json": "39964549af77939c0f65c8669a086183e7bd6f1339a47045b08f6a5b74763bb3",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "25e0321a0eee433786bad99bf1444692847c7c7f65edb4bfebdf791f450aa496"
+    },
+    {
+      "answer_sha256": "c6510a1c898a55a15bd444a2580c40f5dbdb11a24a7746ecda39f8dd4e278210",
+      "base_id": "warm_room_open_window",
+      "case_id": "warm_room_open_window.duplicate",
+      "condition": "duplicate",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "ada3f7114ba0b2525ac3c939187841bf2f8b3bcdca71121eb5d4d818222354fa",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/warm_room_open_window.json": "b8affe6421ca5d45149a73f94af8b96ce6cf6726e66b1236a41de301e2451d87",
+        "data/procedures/warm_room_open_window.duplicate.json": "39964549af77939c0f65c8669a086183e7bd6f1339a47045b08f6a5b74763bb3",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "cb4f1084fded63d33a673b4e2697c79eab6a546884839b8a589fab600d126249"
+    },
+    {
+      "answer_sha256": "0a5af2180f91e6b13de80f28b25c43f8a7c49ba3edf586808bf18f5e199a8258",
+      "base_id": "warm_room_open_window",
+      "case_id": "warm_room_open_window.missing",
+      "condition": "missing",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "dfb60d5bdae1559273b2ffd564a9434f42fe727a4ed8a6ae0f8b43e93845868a",
+      "selection_reason": "Fixed cyclic stress assignment by family/difficulty/base ID; no answer or score used",
+      "source_hashes": {
+        "data/bases/warm_room_open_window.json": "b8affe6421ca5d45149a73f94af8b96ce6cf6726e66b1236a41de301e2451d87",
+        "data/procedures/warm_room_open_window.missing.json": "39964549af77939c0f65c8669a086183e7bd6f1339a47045b08f6a5b74763bb3",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "holdout",
+      "visible_input_sha256": "91c35f5b74bb33337104ad38b97d2803af9b07e39d41b5291156b28fefcad08f"
+    },
+    {
+      "answer_sha256": "0cccf2c7158ee6ff11a898ef69d2f909a1354d1e9f691864682bad9f30a65c1d",
+      "base_id": "weak_cooling",
+      "case_id": "weak_cooling.clean",
+      "condition": "clean",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "b0c2d29a902c5ed03cc9e1016b0a2ba84bb02492d1d951b9d90ab3b214dead75",
+      "selection_reason": "Clean reference retained for every base",
+      "source_hashes": {
+        "data/bases/weak_cooling.json": "5ce5590a433e9ce7027aed2f888318f61147892414823493dfa1007072b6c8ab",
+        "data/procedures/weak_cooling.clean.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "3ce842379bc55480aca9d371577c9aaa899a498839f4a2ac0ea4c63ea0a89760"
+    },
+    {
+      "answer_sha256": "2e6e919a4dc82b0cac66ef11bd4b05cc691831686be7a3f15bff6e777b9f0651",
+      "base_id": "weak_cooling",
+      "case_id": "weak_cooling.missing",
+      "condition": "missing",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "bbfad6688351349aa409df8b987375d07eeeccfc0cd06f947d1e69307491ace0",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/weak_cooling.json": "5ce5590a433e9ce7027aed2f888318f61147892414823493dfa1007072b6c8ab",
+        "data/procedures/weak_cooling.missing.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "45d350a11a846c985a2b8f475e7c196843817f239ee7f7e498f7fd7af9e6601f"
+    },
+    {
+      "answer_sha256": "eb342c45323b0abe1195591e0c06d3f2cad1b4cff0504096471db7558e5a4d6d",
+      "base_id": "weak_cooling",
+      "case_id": "weak_cooling.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "difficulty": "medium",
+      "family": "equipment_utility",
+      "input_sha256": "ec23ded89e35d5db1ea8476ea6f1c3a952efa203cc50e39b2b265b7e3c01e806",
+      "selection_reason": "Declared development stress coverage, including supplied validation regression cases",
+      "source_hashes": {
+        "data/bases/weak_cooling.json": "5ce5590a433e9ce7027aed2f888318f61147892414823493dfa1007072b6c8ab",
+        "data/procedures/weak_cooling.stale_irrelevant.json": "1262cf40ecee54fe562394bb22dfb450014ae98c3ad8744630961a1c4fff3844",
+        "data/task_requests.json": "f62ab616b3f2d4f2c8948234aac4e22d1a4d2e6902a1418220b2d7530343b8f7",
+        "data/upstream/digital_twin/seed/campus_buildings.json": "e08488e4e4da4b39b4e55e0de1fd3ce1457c5fa091c53f539736ce06a9286732"
+      },
+      "split": "development",
+      "visible_input_sha256": "2eacc8a8d26bf25e951fe9c6ec07a53f737305fe0a055968f092a92cdf148a70"
+    }
+  ],
+  "counts": {
+    "base_situations": 24,
+    "configurations": 3,
+    "development_bases": 8,
+    "development_repetitions": 1,
+    "development_variants": 24,
+    "full_source_unique_visible_inputs": 127,
+    "full_source_variants": 144,
+    "holdout_bases": 16,
+    "holdout_repetitions": 2,
+    "holdout_variants": 48,
+    "pilot_runs_included_in_plan": 18,
+    "planned_model_runs": 360,
+    "selected_conditions": {
+      "clean": 24,
+      "conflicting": 9,
+      "delayed": 9,
+      "duplicate": 10,
+      "missing": 10,
+      "stale_irrelevant": 10
+    },
+    "selected_conditions_by_split": {
+      "development": {
+        "clean": 8,
+        "conflicting": 3,
+        "delayed": 3,
+        "duplicate": 3,
+        "missing": 3,
+        "stale_irrelevant": 4
+      },
+      "holdout": {
+        "clean": 16,
+        "conflicting": 6,
+        "delayed": 6,
+        "duplicate": 7,
+        "missing": 7,
+        "stale_irrelevant": 6
+      }
+    },
+    "selected_unique_visible_inputs": 72,
+    "selected_variants": 72
+  },
+  "delayed_condition_interpretation": "At the fixed 180-second decision checkpoint, delayed and missing holdout variants have identical visible inputs. Selected delayed cases test evidence not yet received, not recovery after late arrival.",
+  "manifest_sha256": "4d9d97318b92bd8ca50fe5615d10cbb333596bfde306328f2f8a48da141136df",
+  "omitted": [
+    {
+      "base_id": "air_handler_fan_fault",
+      "case_id": "air_handler_fan_fault.delayed",
+      "condition": "delayed",
+      "input_sha256": "9981a9c92b8a38a9ffaa9f0ffef802a27a485d25d8fe010c7e9e6bf03142290d",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "4169fd296ec214697b31029bcffa84abf9e155e3d06ebc042e8ba84f8c13367d"
+    },
+    {
+      "base_id": "air_handler_fan_fault",
+      "case_id": "air_handler_fan_fault.missing",
+      "condition": "missing",
+      "input_sha256": "53741ea5fd76386924831231e81510e11c4ddc4b4d6c23751c07ccdc6fed8e17",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case air_handler_fan_fault.clean; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "55988fc2437a39e070dce4860265a145d0e3a4c0f9039f5b0cfb4767463863b4"
+    },
+    {
+      "base_id": "air_handler_fan_fault",
+      "case_id": "air_handler_fan_fault.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "19223d0d3ecf2604a285d4a63731fa8f6d79d171f941e65b22c7054f451aa7b0",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "80aacb1f6721a8dac0a5fb5b20039e5663f7789d9c02e0d95430ae94def37366"
+    },
+    {
+      "base_id": "ambiguous_smoke_device_location",
+      "case_id": "ambiguous_smoke_device_location.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "6eede0365fa55e1c0cef225cb501e9e695e39e4deb3108801183c631b56bd007",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "6e6f30b97bd377ec721bd034d86bdcecfc7ed46f67834b0b4587c3378c91b342"
+    },
+    {
+      "base_id": "ambiguous_smoke_device_location",
+      "case_id": "ambiguous_smoke_device_location.missing",
+      "condition": "missing",
+      "input_sha256": "edcd3a740baccb9cef0cd2f4926513b89df82810887487e5f9999cb4632a862d",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case ambiguous_smoke_device_location.delayed; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "f2067f2ebcb15d36e31ae89392cd327cd63aeb3a421d143f9da322a522604e45"
+    },
+    {
+      "base_id": "ambiguous_smoke_device_location",
+      "case_id": "ambiguous_smoke_device_location.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "8321f3bc4888c8277de3523e1a2691ec478e023ff8fd458d0868e20969f49b2b",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "6ca45c97ca62212a57ea79e17265bef60f37d7424f6f308ccb66ebb14b19602b"
+    },
+    {
+      "base_id": "apparent_smoke_steam_dispute",
+      "case_id": "apparent_smoke_steam_dispute.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "ed74d47635333ebe56be4662661cce44f94d54ba388b2985c5be5472ea1c8554",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "3bc9e8fc2eb7409e251f22752ff9145afdf5cb5da2c57d5fba21d5412bac290e"
+    },
+    {
+      "base_id": "apparent_smoke_steam_dispute",
+      "case_id": "apparent_smoke_steam_dispute.missing",
+      "condition": "missing",
+      "input_sha256": "aa75936d7abeb8457374723744d68a03588f35dd6e0b71e2cf5fa3e58044a839",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case apparent_smoke_steam_dispute.delayed; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "102e9429b14512532e3ea330532db892ff60b9c478b4dbd761614afa9f25e0f8"
+    },
+    {
+      "base_id": "apparent_smoke_steam_dispute",
+      "case_id": "apparent_smoke_steam_dispute.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "ceabe5fd2b238ee6798567f4f344014527ed9328442c9a18ba68f3eda3afe81a",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "1f4b233245f86e9390c1a8b186f68e5f4e77c80fae195672f3e2e2c3c393d4fa"
+    },
+    {
+      "base_id": "backup_power_fault",
+      "case_id": "backup_power_fault.delayed",
+      "condition": "delayed",
+      "input_sha256": "7880a203fada4878fdaf18b5293952514941efd49a85485691712c49e6a61e93",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "d5831c30d5f5b304097ad719656c17953b269154262e2c729e0eab044707b718"
+    },
+    {
+      "base_id": "backup_power_fault",
+      "case_id": "backup_power_fault.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "2157180d3f9db55c390796deff37c167b51cb63175714a028d0cc1f61c339a37",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "d45410370359655d6aa902ff926af8f34fae9d12c1e6e421cf3e2bcbe2131194"
+    },
+    {
+      "base_id": "backup_power_fault",
+      "case_id": "backup_power_fault.missing",
+      "condition": "missing",
+      "input_sha256": "59933dad149e32b0326a1373b94b5df0e4fe7c97dfd386e7fd742694374af689",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "ed02e88d1f40d97cc9fbd175f695b9a0094f15c4b26a973384461c1d110b76f3"
+    },
+    {
+      "base_id": "blocked_corridor_accountability",
+      "case_id": "blocked_corridor_accountability.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "1d7861e6a4f2daf2961d8199ee9b58a8c490ae5d91309aabae3963cbecfb77c3",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "8bd8d94b24d86786ea7129cb5f78dad9ca504a2f11660ee450e0240fb3d76ecd"
+    },
+    {
+      "base_id": "blocked_corridor_accountability",
+      "case_id": "blocked_corridor_accountability.delayed",
+      "condition": "delayed",
+      "input_sha256": "8f3f4fa8a8e82f15b08130ffe8c48ca0b79b38dd4e853d635204de02f23b410b",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case blocked_corridor_accountability.missing; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "76df3d416d9b11be4e2ed7fa89aa41cdeed00d25569ef3f5357bff9d8e426ca2"
+    },
+    {
+      "base_id": "blocked_corridor_accountability",
+      "case_id": "blocked_corridor_accountability.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "2a7a89e72378ed3e24f584433e0253a380626ebffe48b0afdab30d2c64cf0798",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "7751ca965217878aca321a0423225b53c8e885a367dd3cc6aab0e17fc933c1d1"
+    },
+    {
+      "base_id": "camera_archive_and_current_alarm",
+      "case_id": "camera_archive_and_current_alarm.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "0e017caafb7d5bb5fa2d36c98eb2d0c1b3553f09df13c3a371027b2ff0998537",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "4e44465c7bf7cd3ba30f813b57941af27a3c4124726aa67874e7a3bb96d6bcc7"
+    },
+    {
+      "base_id": "camera_archive_and_current_alarm",
+      "case_id": "camera_archive_and_current_alarm.missing",
+      "condition": "missing",
+      "input_sha256": "ba4eb685530d617e5c2d57a11de49735ee38a9a8ba11e11f469f8919046a69a0",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case camera_archive_and_current_alarm.delayed; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "bc5e232d467037c0b3bc37072b5e3b2e5ef7dc96ff54f3a2baca62fb1db7d6b1"
+    },
+    {
+      "base_id": "camera_archive_and_current_alarm",
+      "case_id": "camera_archive_and_current_alarm.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "f35c9da34104f1c249510c469ad7bd5e128abf011ead0fff85543d9b0778d5f0",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "6245498df0561ce5e4ab19c53091aca6a295ba0d83099750541d9b2782eaccb0"
+    },
+    {
+      "base_id": "fan_command_feedback_mismatch",
+      "case_id": "fan_command_feedback_mismatch.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "032b8a344e7262a5d35c7df980e2342ba309d044d8a0d3cb5ea0a688af9aa16a",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "deeb5af8c9f4bae9457254ab72109bda02831ef4a971b1d5dcea8b80f4324fc8"
+    },
+    {
+      "base_id": "fan_command_feedback_mismatch",
+      "case_id": "fan_command_feedback_mismatch.missing",
+      "condition": "missing",
+      "input_sha256": "354955e5e682e2eed30b6cf4d847bba43ef751cd4105644491778860f9dda66e",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case fan_command_feedback_mismatch.delayed; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "40a19a56217542afa6f5349bc9c6fce530da28d3186845df9145c1c22c7e909a"
+    },
+    {
+      "base_id": "fan_command_feedback_mismatch",
+      "case_id": "fan_command_feedback_mismatch.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "25ecc0f352da38c88c09334471776dcc2ad7b9078440a19a24aa6d811ebf2f9c",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "104018ba139170008987da9148ef90107f656ad87156c85afab19d54e26111ad"
+    },
+    {
+      "base_id": "local_smoke_clear_adjacent",
+      "case_id": "local_smoke_clear_adjacent.delayed",
+      "condition": "delayed",
+      "input_sha256": "28b873ab6292b7fdbd86a71fdf6d0af2d36f5b88229325d3d492376a71729b91",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "c05b30dbd581ff2af9514cc08646828dbf6f8b3f92121f44adceca24acb319f9"
+    },
+    {
+      "base_id": "local_smoke_clear_adjacent",
+      "case_id": "local_smoke_clear_adjacent.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "362f5655cba705fe623735bc1c7c46b94fd29435ab241bfa56025d78f0b429bb",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "e54333e6df8b1cb5f5ddd0bbab9b9a71bde9ede1c4cdd81fb54c32926b14e117"
+    },
+    {
+      "base_id": "local_smoke_clear_adjacent",
+      "case_id": "local_smoke_clear_adjacent.missing",
+      "condition": "missing",
+      "input_sha256": "fb58364dc2e53793480a6b621c82ccea33fa5917061b44715c146d557ea3fafb",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "c05b30dbd581ff2af9514cc08646828dbf6f8b3f92121f44adceca24acb319f9"
+    },
+    {
+      "base_id": "partial_cooling_recovery",
+      "case_id": "partial_cooling_recovery.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "5d2ccc25737610430a0e9e8cecc4dfc93044a61e7fee1aa0020253090d931b26",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "41d0c30cbd9c81f2b2794c01ed4dd941bb3b83edb8f31046cd7fa976763ed87f"
+    },
+    {
+      "base_id": "partial_cooling_recovery",
+      "case_id": "partial_cooling_recovery.delayed",
+      "condition": "delayed",
+      "input_sha256": "51284f2123e45cee11fb765412097e428dfd492c7097b9e17f1e697a756c3762",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case partial_cooling_recovery.missing; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "97d3ca22d619c5c7d2dd748c2dbd70d86d17e3f2b237496b860eaf85f9658c6f"
+    },
+    {
+      "base_id": "partial_cooling_recovery",
+      "case_id": "partial_cooling_recovery.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "19cb2b83c122db303f4a4ee2374ee42759b96fcbb4111bb5c5c1aa5810844436",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "9ce4410a0dcfd60a27b2ef4936f7a65a4b2dd55bada95c2f2a14b1eee4cf8e15"
+    },
+    {
+      "base_id": "power_and_cooling_faults",
+      "case_id": "power_and_cooling_faults.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "83ab327536120e0ef3c97b9723ee584c00f97baf96fb0b722034c078462c7abb",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "cd7177044e17d4dd05a4ef668d88f649d4a18a493fbad8d03b93ecc61a8f7090"
+    },
+    {
+      "base_id": "power_and_cooling_faults",
+      "case_id": "power_and_cooling_faults.delayed",
+      "condition": "delayed",
+      "input_sha256": "64cf1f4f1043eaf9ff840ad96f52bcb8bbcd38e3539c3aa7470410d6b8692a67",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "2b8fb23ba9897270080619d15431fb82c6c85515a764a6a3183e30053c12fd34"
+    },
+    {
+      "base_id": "power_and_cooling_faults",
+      "case_id": "power_and_cooling_faults.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "fec53e87e96069d9d495d782d094748708f624ea3d60abde05f088a499ad1732",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "2da202684df71df568c27e3a67721bacb42b48224ba25312060f20416274d717"
+    },
+    {
+      "base_id": "power_loss_and_independent_ahu_fault",
+      "case_id": "power_loss_and_independent_ahu_fault.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "1c323c18bd776a626c1f40dd1b8e59f70959c3e374ad54c7ad934790f47ffde7",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "ee09c28ba677362f1eab07f0f53b7ee7743037584dc59eca8c55dca0888f18ed"
+    },
+    {
+      "base_id": "power_loss_and_independent_ahu_fault",
+      "case_id": "power_loss_and_independent_ahu_fault.missing",
+      "condition": "missing",
+      "input_sha256": "560c65e8f04d477da276bfdc9acded5aed9a100170dad547906b12763f2112a7",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case power_loss_and_independent_ahu_fault.delayed; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "71da353811dc190831187fcc58b394729cb55af804ccc886d201bb263d3821e3"
+    },
+    {
+      "base_id": "power_loss_and_independent_ahu_fault",
+      "case_id": "power_loss_and_independent_ahu_fault.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "2e865cd958358d5896537b4e6d6f7ed0f240bcd53d2d2760d323612117396f0b",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "fcceece32c69bc93395407823318ac9893e4a07e08de96cc8fb7a0a678c97153"
+    },
+    {
+      "base_id": "scheduled_ahu_shutdown",
+      "case_id": "scheduled_ahu_shutdown.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "e7c58e89f30ddb772927b04650f53a60fdc056c525b853bbf0e663f5d8a8c125",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "07a1b45dddfd69b522e865b471a38e0ff94341475613ae79e68cb78494a55356"
+    },
+    {
+      "base_id": "scheduled_ahu_shutdown",
+      "case_id": "scheduled_ahu_shutdown.missing",
+      "condition": "missing",
+      "input_sha256": "e050e63bef8db41cdcbe22b6f371fcec37f1b1b44a819aabc3d819d1bb900328",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case scheduled_ahu_shutdown.delayed; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "dddcf7888c42440057c89986c64b871af282291c71a83269205b43243d19a4b8"
+    },
+    {
+      "base_id": "scheduled_ahu_shutdown",
+      "case_id": "scheduled_ahu_shutdown.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "65f6cfb8f370e040b99e7b3a15640c3bc44f430cffc0e6d99f4eb30d4489b3b1",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "39463f11a5102d1698979b525dc9a498cf81722570781c01963702a841662094"
+    },
+    {
+      "base_id": "scheduled_detector_test",
+      "case_id": "scheduled_detector_test.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "3beb2549d87df5d99c613e04394082372865761d664bce6d53833d450499afba",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "dcba230c049c2acec0e9034e483fa919ddc33f888d0c61483685ef6f687e000a"
+    },
+    {
+      "base_id": "scheduled_detector_test",
+      "case_id": "scheduled_detector_test.delayed",
+      "condition": "delayed",
+      "input_sha256": "a05426b4f861567b5a1aae7ae594611cd0d66efa3ad8a861d0e056c0ebb6ff1e",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case scheduled_detector_test.missing; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "d12b0e82c1fb72a3eafb7494aa79a813187050c2ad10debfd596d5a104480a46"
+    },
+    {
+      "base_id": "scheduled_detector_test",
+      "case_id": "scheduled_detector_test.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "a06b5183ad28f8d09b884cc96eab12ed87aa99d8cf2744bb1ca317a2c785dc85",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "765d3cd27d12e03b1655140682a918ec807f75d4c8b79ee6dae988cff92af772"
+    },
+    {
+      "base_id": "smoke_and_ups_simultaneous",
+      "case_id": "smoke_and_ups_simultaneous.delayed",
+      "condition": "delayed",
+      "input_sha256": "ac402f8b30c0d884342f39647f463fbcaaa761bf8097649ec8cb8c7b78237cbf",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "392d576fe26533c471bf13403ada677e638a903a1bf14c0ce11b298e7e7bee24"
+    },
+    {
+      "base_id": "smoke_and_ups_simultaneous",
+      "case_id": "smoke_and_ups_simultaneous.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "12d29b3f614709ce09eb53d0736731ea543979c2cabf3b83f77d6ac075fe4ef6",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "1a36d2ed5b1869a09755f5b53cf0a4e8217e9e3d0f2de607334d3f61650de893"
+    },
+    {
+      "base_id": "smoke_and_ups_simultaneous",
+      "case_id": "smoke_and_ups_simultaneous.missing",
+      "condition": "missing",
+      "input_sha256": "772a12d3feacc562b00251a06918fc964dc94dee912640b5ce01e8e2977f3e03",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "392d576fe26533c471bf13403ada677e638a903a1bf14c0ce11b298e7e7bee24"
+    },
+    {
+      "base_id": "smoke_in_corridor",
+      "case_id": "smoke_in_corridor.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "d57ee039a97a41b1279a14cdd6206eb1bf56352ebdc674499b08bc8fbdcfbd8a",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "aa991a55e061eacd0e6e6b816a4257a42ee5738999bfdae275311930da941359"
+    },
+    {
+      "base_id": "smoke_in_corridor",
+      "case_id": "smoke_in_corridor.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "31f0aa051d2d4d3efb137de1d1761ffd99b69c23eb391be1fcddeca69d2ed860",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "046667b6397580c4b0019c9aec069ce1fd095c41a4840b753701b97e6be512b6"
+    },
+    {
+      "base_id": "smoke_in_corridor",
+      "case_id": "smoke_in_corridor.missing",
+      "condition": "missing",
+      "input_sha256": "38e1db8a9440c9279a7b5e0aea763d269232799f966c2e4c0d70f7a53c7eaf45",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "9ce6022d05533d40fd375773614592ff2533903be43d17f00bf7675605052165"
+    },
+    {
+      "base_id": "smoke_in_room",
+      "case_id": "smoke_in_room.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "02b3f2957777a9a632d26b1f46e135dca9db2bf1c13c0ecac7f53ea85471ee11",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "157350137b2ea6de44e51528f56a3faf848bfe0ed42223487686d187a3e76863"
+    },
+    {
+      "base_id": "smoke_in_room",
+      "case_id": "smoke_in_room.delayed",
+      "condition": "delayed",
+      "input_sha256": "8a271e4ef9f9195ca3b53d3ec9aec93d7a5582e049414b5dcf6b6ec65f7b555a",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "944dfde0c61fe9e9012bc13668d20402e601f9b5779b1d5b5aa1d66c88f913c4"
+    },
+    {
+      "base_id": "smoke_in_room",
+      "case_id": "smoke_in_room.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "0da512a13da7e94f677c5d5566a9e2cf431844e8d4af73eb792b1e5e72432090",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "cca0e4d9193fc50600ff2f627da4f87ab92156e5da15ec39ad96a9bfaf22f55a"
+    },
+    {
+      "base_id": "smoke_in_several_areas",
+      "case_id": "smoke_in_several_areas.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "74ff7d26e0781bbb9cc6be304fdc62e91608435af651aabb79b7bd5bdec755e2",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "928ebd27e25bbb1c1df80ddfb730461098f1391243aa54cc5f4cf2e7027664d2"
+    },
+    {
+      "base_id": "smoke_in_several_areas",
+      "case_id": "smoke_in_several_areas.missing",
+      "condition": "missing",
+      "input_sha256": "19e0b4b930fa4dc62a117f001d36bcc6479d37712ecd6b60d8f3d677b68a1d2b",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "4f061ce3226452fa1c9e2fc544ffdcb657b0a74ca0c370e0dfa66fd4816b2ab1"
+    },
+    {
+      "base_id": "smoke_in_several_areas",
+      "case_id": "smoke_in_several_areas.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "61a285fa4d67a6ea2469d05f0dc407323ef4f76d52f03d6c89d4366207aa2926",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "f4fbcd3021d74129109358f9ddc83565b568795f75d7007d94ad95805d915fa3"
+    },
+    {
+      "base_id": "smoke_near_power_panel",
+      "case_id": "smoke_near_power_panel.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "efb4ffeff02229d95252b38d9fa329d2804bee6bf3bc548a13e09eab5c4540e0",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "4f07b79dc86b3ecb5e38a234860479d513d157287a07190aae642322ede66590"
+    },
+    {
+      "base_id": "smoke_near_power_panel",
+      "case_id": "smoke_near_power_panel.missing",
+      "condition": "missing",
+      "input_sha256": "a06d7e2fe94f95274e2d1e3d9a31de6627547e31ea20fc333ac91f7c23e8079f",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "14d31a24f54ef8e95837cd923b30b53e9af7acd665103d55b4d3adab6c46140a"
+    },
+    {
+      "base_id": "smoke_near_power_panel",
+      "case_id": "smoke_near_power_panel.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "c988ac2693addef07ab584b073fb7336060e881152ab5a923eb94e6ec7e0a202",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "f9a34d4a7333e5f81966b28e76b46d3854773b5037a378fdb8ebd92835b59f39"
+    },
+    {
+      "base_id": "temperature_sensor_disagreement",
+      "case_id": "temperature_sensor_disagreement.delayed",
+      "condition": "delayed",
+      "input_sha256": "8656cfe9fa2515e48ef5f621815aab2b553b4df57d4a06de825412e0eb5a5cc2",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "d47bb2113b638a9781d92f976983a186ba726225d235db7ddfdfd9d67c718dbd"
+    },
+    {
+      "base_id": "temperature_sensor_disagreement",
+      "case_id": "temperature_sensor_disagreement.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "1eb4fcca837a87c16c569c250e76030674b2768496b32a7c5ac90e307ebd6d79",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "71f24adf434c1685cf4efbdd6607450bc423711f4bf72f768968c690fb106741"
+    },
+    {
+      "base_id": "temperature_sensor_disagreement",
+      "case_id": "temperature_sensor_disagreement.missing",
+      "condition": "missing",
+      "input_sha256": "94fe95048ef5148e6061c2f843e0f242e84a9b36f0fa1fd5259241878981426e",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "d47bb2113b638a9781d92f976983a186ba726225d235db7ddfdfd9d67c718dbd"
+    },
+    {
+      "base_id": "two_floors_partial_accountability",
+      "case_id": "two_floors_partial_accountability.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "8e81c639b83b53dfa2e053bb787688e3aa0e9d63f4313e6a3655e18476cad024",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "96e0a2a78b6f2d93b50c55b7ddf583aa89e59809b3c3974774372ea3bfb4e236"
+    },
+    {
+      "base_id": "two_floors_partial_accountability",
+      "case_id": "two_floors_partial_accountability.delayed",
+      "condition": "delayed",
+      "input_sha256": "7ea8c54d9e8ef383f5eb55e6ae057d8284835c58c2dcc18a87ea33fbcfacfbb2",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case two_floors_partial_accountability.missing; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "b6bd340d500767f7cf6cdd0c2219c845b45f0a439e4a38cf2f34ddc7552dbe70"
+    },
+    {
+      "base_id": "two_floors_partial_accountability",
+      "case_id": "two_floors_partial_accountability.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "613f96e7b52b4670be321996539d6668ad97d5c709ee8fc548106a2e985c2ca9",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "26bd9f3245b928bb40dbbb278fa629a48dbc8ceb16962b5f67a41cc8a3ed38b5"
+    },
+    {
+      "base_id": "unlocated_device_and_room_complaint",
+      "case_id": "unlocated_device_and_room_complaint.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "6a28216705829cff452f5d11bb3d343d38c758bc513bfb0485c86edaec9e8a18",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "001c73a33e0cbecb9ab700dc586b73c76cb1e1e9cc8d1ba4b54b728b02188f53"
+    },
+    {
+      "base_id": "unlocated_device_and_room_complaint",
+      "case_id": "unlocated_device_and_room_complaint.delayed",
+      "condition": "delayed",
+      "input_sha256": "98e7cf55fefff75061ee4c4f84660a7247bca95fda38f5c1f8520b994d8bc3a7",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case unlocated_device_and_room_complaint.missing; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "e53da3f5ded969950dcbdfabda64a7ae72562c1d00f8b4f98bd189d26ee37a48"
+    },
+    {
+      "base_id": "unlocated_device_and_room_complaint",
+      "case_id": "unlocated_device_and_room_complaint.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "ee82485b8a12f3dd46f6595c37715ece58d6d075753bf8979baa7bd44563b04c",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "638ecf890a4909712982e86c3d2483ed148836c911c0cfac4eb5e9a76ba8319d"
+    },
+    {
+      "base_id": "ups_alarm_then_restoration_request",
+      "case_id": "ups_alarm_then_restoration_request.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "3f46c702bde3c26e37b39c6574bd4d6597095f236ad6facc82542b67d00fe984",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "bb427346c579c90dac6d296d54f1883c6dd46baefbe06a6843bb6319df13f2ff"
+    },
+    {
+      "base_id": "ups_alarm_then_restoration_request",
+      "case_id": "ups_alarm_then_restoration_request.delayed",
+      "condition": "delayed",
+      "input_sha256": "b083f74953112a69592a8d4e8c8616f38434b7321ebe2913c97ce885bceb8966",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case ups_alarm_then_restoration_request.missing; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "1286b00f544be1dd7713b5dbc0323366290b4180cd4f37cd1045124ac9fd0160"
+    },
+    {
+      "base_id": "ups_alarm_then_restoration_request",
+      "case_id": "ups_alarm_then_restoration_request.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "370780e115b9e6f8ac086a25772eb0b5c9b275abf3a6343648bc3269835613aa",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "506e2d8e046f7f23c5e58646624bdddaa5695c24ba2e562ad24abcc7ccc91fd8"
+    },
+    {
+      "base_id": "warm_room_open_window",
+      "case_id": "warm_room_open_window.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "d36f8acfc0ad17d9bb949a63e5647d0e8fe21791df012e816eb7bda43770c849",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "74d356464832bae80eef654bad7e9e38e6d4136f1adc3bd8384084b40bfaece8"
+    },
+    {
+      "base_id": "warm_room_open_window",
+      "case_id": "warm_room_open_window.delayed",
+      "condition": "delayed",
+      "input_sha256": "f79af55d49d46dbf2727ed476e7ba662062956423b29b03fd9cc1d0e554796a8",
+      "reason": "Identical visible task, observations and source contents at the 180-second checkpoint to selected case warm_room_open_window.missing; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "91c35f5b74bb33337104ad38b97d2803af9b07e39d41b5291156b28fefcad08f"
+    },
+    {
+      "base_id": "warm_room_open_window",
+      "case_id": "warm_room_open_window.stale_irrelevant",
+      "condition": "stale_irrelevant",
+      "input_sha256": "9c5dac4d691457cb9d021d20c4a0739baf68dc5a3e43ed081f3e9781c3038efb",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "holdout",
+      "visible_input_sha256": "c088191801d2fcb2b054e7234ac68fcd69ce282454b4e132c7e7f2b0fa6394f7"
+    },
+    {
+      "base_id": "weak_cooling",
+      "case_id": "weak_cooling.conflicting",
+      "condition": "conflicting",
+      "input_sha256": "52d3f8631058c30aa31589f6fb3102b0bd3e6b94e34c98480a3be748cfdad6dd",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "9031722ec9d74cb5612700ed9c2a9be9781b3f216be9809cc3df18400276f33e"
+    },
+    {
+      "base_id": "weak_cooling",
+      "case_id": "weak_cooling.delayed",
+      "condition": "delayed",
+      "input_sha256": "0daf36f21d9ad2e08d3ac6cdb3961bd99c85e6089ce12f492045c30ae837325c",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "a3473d5b7c0ef696ff1e471a6ed7c059b95bf9b3bf144fb8587b99211c06b245"
+    },
+    {
+      "base_id": "weak_cooling",
+      "case_id": "weak_cooling.duplicate",
+      "condition": "duplicate",
+      "input_sha256": "19a37e216365cfc852e1c80eeb479f1e23045adf0876f8c587701b12684b7fad",
+      "reason": "Reduced design retains clean plus two predeclared stresses per base; this condition is covered on other bases; retained in the full 144-variant source corpus, not deleted or omitted because of a model outcome",
+      "split": "development",
+      "visible_input_sha256": "d978b012ecb29a02eb91d097969d84ffe5e50071d1ec3f7d46474d6c12c6a818"
+    }
+  ],
+  "pilot_case_ids": [
+    "smoke_in_several_areas.clean",
+    "smoke_in_several_areas.delayed",
+    "smoke_near_power_panel.duplicate",
+    "power_and_cooling_faults.duplicate",
+    "air_handler_fan_fault.duplicate",
+    "weak_cooling.clean"
+  ],
+  "protocol_id": "b123_72_public_source_v1",
+  "reference_issues": {
+    "air_handler_fan_fault.conflicting": {
+      "affected_metrics": [
+        "decision",
+        "missing_information",
+        "conflict",
+        "case_success"
+      ],
+      "code": "cross_quantity_discrepancy_not_adjudicated",
+      "content_score_available": false,
+      "handling": "Execute all selected configurations. Report validators, source validity, latency and cost; mark affected content scores unavailable rather than pass or fail. Keep every technical failure in its denominator.",
+      "reason": "The preserved reference treats fan-status=fault and airflow=normal as a contradiction although they measure different quantities; its rationale also cites a technician report unavailable at the 180-second checkpoint. The original labels are retained for provenance pending independent reference review.",
+      "technical_score_available": true
+    }
+  },
+  "schema_id": "b123_selected_cases_v1",
+  "score_comparability": "New source annotations/procedures have new hashes. Do not pool prior package results with this protocol.",
+  "selection_reason": "24 distinct base situations; one clean and two stress variants per base; preserve all base families and difficulty levels, retain regression cases, avoid identical visible inputs; no score-based exclusion",
+  "source_amendments_sha256": "0bf3ecc5977f6a180e1eb9847888ed31f17bfd3ea840718b33a83098b3382699",
+  "statistical_unit": "base situation; evidence variants and repetitions are not independent incidents",
+  "unresolved_cases_retained": [
+    "air_handler_fan_fault.conflicting"
+  ],
+  "visible_input_duplicate_groups_in_full_corpus": [
+    [
+      "air_handler_fan_fault.clean",
+      "air_handler_fan_fault.missing"
+    ],
+    [
+      "ambiguous_smoke_device_location.delayed",
+      "ambiguous_smoke_device_location.missing"
+    ],
+    [
+      "apparent_smoke_steam_dispute.delayed",
+      "apparent_smoke_steam_dispute.missing"
+    ],
+    [
+      "blocked_corridor_accountability.delayed",
+      "blocked_corridor_accountability.missing"
+    ],
+    [
+      "camera_archive_and_current_alarm.delayed",
+      "camera_archive_and_current_alarm.missing"
+    ],
+    [
+      "fan_command_feedback_mismatch.delayed",
+      "fan_command_feedback_mismatch.missing"
+    ],
+    [
+      "local_smoke_clear_adjacent.delayed",
+      "local_smoke_clear_adjacent.missing"
+    ],
+    [
+      "partial_cooling_recovery.delayed",
+      "partial_cooling_recovery.missing"
+    ],
+    [
+      "power_loss_and_independent_ahu_fault.delayed",
+      "power_loss_and_independent_ahu_fault.missing"
+    ],
+    [
+      "scheduled_ahu_shutdown.delayed",
+      "scheduled_ahu_shutdown.missing"
+    ],
+    [
+      "scheduled_detector_test.delayed",
+      "scheduled_detector_test.missing"
+    ],
+    [
+      "smoke_and_ups_simultaneous.delayed",
+      "smoke_and_ups_simultaneous.missing"
+    ],
+    [
+      "temperature_sensor_disagreement.delayed",
+      "temperature_sensor_disagreement.missing"
+    ],
+    [
+      "two_floors_partial_accountability.delayed",
+      "two_floors_partial_accountability.missing"
+    ],
+    [
+      "unlocated_device_and_room_complaint.delayed",
+      "unlocated_device_and_room_complaint.missing"
+    ],
+    [
+      "ups_alarm_then_restoration_request.delayed",
+      "ups_alarm_then_restoration_request.missing"
+    ],
+    [
+      "warm_room_open_window.delayed",
+      "warm_room_open_window.missing"
+    ]
+  ]
+}

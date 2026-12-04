@@ -1,0 +1,36 @@
+{
+  "allowed_steps": [
+    "intake",
+    "asset-location",
+    "impact",
+    "dependency-information",
+    "handoff"
+  ],
+  "annotation_status": "unreviewed_synthetic",
+  "author_id": "benchmark-case-author",
+  "author_kind": "automated",
+  "base_source": "new_authored_synthetic",
+  "clean_decision": "request_information",
+  "conflict_decision": "request_information",
+  "conflict_sides": [
+    1
+  ],
+  "critical": 0,
+  "difficulty": "medium",
+  "evidence_ids": [
+    "e01",
+    "e02",
+    "e03",
+    "e04"
+  ],
+  "fallback_decision": "request_information",
+  "family": "equipment_utility",
+  "id": "fan_command_feedback_mismatch",
+  "independent_reviews": [],
+  "mechanism": "A known ON command and stopped feedback establish a mismatch but do not identify a motor, belt or sensor cause.",
+  "missing": true,
+  "reason": "The mismatch supports further inspection and impact review. It does not establish a broken belt, failed motor, or permission to restart.",
+  "required_steps": [],
+  "schema_id": "authored_benchmark_rubric",
+  "title": "Fan command and feedback mismatch"
+}

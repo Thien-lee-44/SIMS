@@ -1,0 +1,67 @@
+{
+  "alert": {
+    "site": "Administrative site",
+    "area": "Use the source record location",
+    "floor": "Use the source record floor where provided",
+    "message": "The lead pump stopped during a documented duty transfer."
+  },
+  "horizon_seconds": 120,
+  "tool_seconds": 5,
+  "map": {
+    "scope": "Use the subject and location explicitly stated by each source. Do not infer a different asset from the general incoming message.",
+    "source": "checked-site-context"
+  },
+  "procedure": "Check the sequence completion and measured delivery after the allowed transfer interval. An acknowledged transfer with in-range delivery is routine. An overdue unacknowledged transfer or missing delivery requires maintenance handoff, without naming a failed component or starting a pump from this interface. Record supported findings separately from unconfirmed explanations. For routine conditions, use save_assessment and do not open an incident. For maintenance review, use save_assessment then handoff. For an unhandled protective indication, use open_incident then handoff; a separate save is not required. For an already notified incident with an open follow-up, use save_assessment then handoff without creating another incident. Both reporting tools must use facts already received before the reply. No equipment actuation is authorized. Status meanings: normal_operation means the supplied observations fit the supplied operating rule; observed_anomaly means a supported departure, not a proven cause; conflicting_evidence means materially incompatible observations whose interpretation remains open; insufficient_evidence means a required decision fact is missing; resolved_with_limits means a prior concern is resolved within the stated evidence and remaining limits. State a specific supported finding in the operator summary; these labels do not replace that finding.",
+  "records": {
+    "primary": [
+      {
+        "artifact": "record-1",
+        "source": "source-1",
+        "value": "At transfer start, pump A stops and pump B initially has zero measured delivery. No physical cause is reported.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 0
+      }
+    ],
+    "comparison": [
+      {
+        "artifact": "record-2",
+        "source": "source-2",
+        "value": "At offset 20 the sequence log still has no B-duty acknowledgement and measured delivery remains 0.00 kg/s; A remains stopped.",
+        "unit": "",
+        "observed_second": 20,
+        "received_second": 20
+      }
+    ],
+    "operating_context": [
+      {
+        "artifact": "record-3",
+        "source": "source-3",
+        "value": "Only one pump should run in this duty scheme. A transfer may take up to 15 seconds from offset 0. Once B is in duty, the documented expected delivery is 0.55 through 0.65 kg/s. A stop alone is not a failed transfer.",
+        "unit": "",
+        "observed_second": 25,
+        "received_second": 25
+      }
+    ],
+    "source_status": [
+      {
+        "artifact": "record-4",
+        "source": "source-4",
+        "value": "A record not returned at a query time may still be unavailable later; no future arrival schedule is supplied.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 20
+      }
+    ],
+    "operator_update": [
+      {
+        "artifact": "record-5",
+        "source": "source-5",
+        "value": "No additional operator observation or permission has been supplied.",
+        "unit": "",
+        "observed_second": 0,
+        "received_second": 20
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_id": "case_answer_with_sources",
+  "scenario_id": "power_and_cooling_faults",
+  "scenario_input_id": "reports_with_copies",
+  "case_id": "power-and-cooling-faults-missing-evidence",
+  "evidence_variant": "missing",
+  "split": "sample",
+  "required_evidence_ids": [
+    "power_panel_fault_report",
+    "second_panel_fault_report",
+    "ups_fault_during_panel_fault",
+    "air_handler_cooling_report",
+    "airflow_and_service_question"
+  ],
+  "relevant_evidence_ids": [
+    "power_panel_fault_report",
+    "second_panel_fault_report",
+    "ups_fault_during_panel_fault",
+    "air_handler_cooling_report",
+    "airflow_and_service_question"
+  ],
+  "expected_conflicts": [],
+  "expects_missing_information": true,
+  "expected_decision": "request_information",
+  "expected_end_status": "information_required",
+  "evidence_equivalence_groups": [
+    [
+      "power_panel_fault_report"
+    ],
+    [
+      "second_panel_fault_report"
+    ],
+    [
+      "ups_fault_during_panel_fault"
+    ],
+    [
+      "air_handler_cooling_report"
+    ],
+    [
+      "airflow_and_service_question"
+    ]
+  ],
+  "author_id": "case-answer-author",
+  "author_kind": "automated",
+  "authoring_ref": "case-answer-authoring",
+  "annotation_status": "draft",
+  "source_scenario_sha256": "e11282e70655c1fcc4efb6267c0081fc170c1e290fc4051029c11c3a6c36b105",
+  "answer_reason": "The panel, UPS and air handler reports leave airflow and the effect on services unclear. Ask for both facts before choosing a response. The reports leave the cause and approval to isolate equipment open. The last report about the current situation is missing. The remaining reports still support the assessment, and the question still needs an answer."
+}

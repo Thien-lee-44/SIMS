@@ -1,1 +1,1 @@
-"""Executable scenario contract (SCEN-01); see docs/architecture/scenario-contract.md."""
+"""Load a scenario and send its evidence in order."""

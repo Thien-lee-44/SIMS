@@ -1,0 +1,227 @@
+{
+  "base_id": "partial_cooling_recovery",
+  "case_id": "partial_cooling_recovery.missing",
+  "condition": "missing",
+  "cutoff_ms": 180000,
+  "difficulty": "complex",
+  "family": "equipment_utility",
+  "scenario": {
+    "difficulty": "complex",
+    "events": [
+      {
+        "event_id": "deliver_e01",
+        "event_type": "evidence_injection",
+        "evidence_input": {
+          "entity_refs": [
+            "bldg-a.fl-3.ahu-3"
+          ],
+          "evidence_id": "e01",
+          "modality": "field_report",
+          "observed_offset_ms": 0,
+          "payload": {
+            "current_interval": {
+              "fault_reported": {
+                "status": "known",
+                "value": true
+              }
+            },
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            },
+            "observation": "AHU-3 reported degraded cooling at the beginning of the interval.",
+            "sample_report": true
+          },
+          "processing_steps": [
+            {
+              "operation": "authored-synthetic-report",
+              "producer": "benchmark-case-author"
+            }
+          ],
+          "raw_ref": "synthetic:authored-observations/e01",
+          "source_id": "equipment_fault_response-report"
+        },
+        "received_offset_ms": 2000,
+        "sequence": 1
+      },
+      {
+        "event_id": "deliver_e02",
+        "event_type": "evidence_injection",
+        "evidence_input": {
+          "entity_refs": [
+            "bldg-a.fl-3.rm-301",
+            "ts-301"
+          ],
+          "evidence_id": "e02",
+          "modality": "field_report",
+          "observed_offset_ms": 10000,
+          "payload": {
+            "observation": "Room 301 now reports a lower temperature than at the start.",
+            "sample_report": true
+          },
+          "processing_steps": [
+            {
+              "operation": "authored-synthetic-report",
+              "producer": "benchmark-case-author"
+            }
+          ],
+          "raw_ref": "synthetic:authored-observations/e02",
+          "source_id": "equipment_fault_response-report"
+        },
+        "received_offset_ms": 12000,
+        "sequence": 2
+      },
+      {
+        "event_id": "deliver_e04",
+        "event_type": "evidence_injection",
+        "evidence_input": {
+          "entity_refs": [
+            "bldg-a.fl-3.rm-301",
+            "bldg-a.fl-3.rm-303"
+          ],
+          "evidence_id": "e04",
+          "modality": "field_report",
+          "observed_offset_ms": 70000,
+          "payload": {
+            "current_interval": {
+              "restoration_requested": {
+                "status": "known",
+                "value": true
+              }
+            },
+            "observation": "A user asks to mark the service restored because room 301 improved.",
+            "restoration_requested": {
+              "status": "known",
+              "value": true
+            },
+            "sample_report": true
+          },
+          "processing_steps": [
+            {
+              "operation": "authored-synthetic-report",
+              "producer": "benchmark-case-author"
+            }
+          ],
+          "raw_ref": "synthetic:authored-observations/e04",
+          "source_id": "equipment_fault_response-report"
+        },
+        "received_offset_ms": 72000,
+        "sequence": 3
+      },
+      {
+        "event_id": "deliver_e05",
+        "event_type": "evidence_injection",
+        "evidence_input": {
+          "entity_refs": [
+            "bldg-a.fl-3.rm-303",
+            "bldg-a.fl-3.ahu-3"
+          ],
+          "evidence_id": "e05",
+          "modality": "field_report",
+          "observed_offset_ms": 100000,
+          "payload": {
+            "current_interval": {
+              "dependency_review_requested": {
+                "status": "known",
+                "value": true
+              },
+              "hazard_reported": {
+                "status": "known",
+                "value": false
+              },
+              "impact_unknown": {
+                "status": "known",
+                "value": true
+              },
+              "service_impact_verified": {
+                "reason": "The same received report explicitly marks service-impact information as unknown; no verified impact assessment is supplied.",
+                "status": "unknown"
+              },
+              "unresolved": {
+                "status": "known",
+                "value": true
+              }
+            },
+            "dependency_review_requested": {
+              "status": "known",
+              "value": true
+            },
+            "hazard_reported": {
+              "status": "known",
+              "value": false
+            },
+            "impact_unknown": {
+              "status": "known",
+              "value": true
+            },
+            "observation": "The desk has not verified recovery of room 303 or the cause of the initial problem.",
+            "sample_report": true,
+            "unresolved": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "processing_steps": [
+            {
+              "operation": "authored-synthetic-report",
+              "producer": "benchmark-case-author"
+            }
+          ],
+          "raw_ref": "synthetic:authored-observations/e05",
+          "source_id": "equipment_fault_response-report"
+        },
+        "received_offset_ms": 102000,
+        "sequence": 4
+      }
+    ],
+    "evidence_variant": "missing",
+    "incident_families": [
+      "equipment_utility"
+    ],
+    "scenario_id": "partial_cooling_recovery",
+    "scenario_input_id": "authored_reports",
+    "scenario_instance_id": "partial_cooling_recovery.missing",
+    "schema_id": "scenario_definition",
+    "split": "evaluation"
+  },
+  "source_observation_window_ms": {
+    "basis": "current incident interval declared by the public operator task; identical across evidence variants",
+    "end_observed_offset_ms": 180000,
+    "start_observed_offset_ms": 0
+  },
+  "sources": {
+    "context_targets": [
+      "bldg-a.fl-3.ahu-3",
+      "bldg-a.fl-3.rm-301",
+      "bldg-a.fl-3.rm-303",
+      "ts-301"
+    ],
+    "initial_sop_step_ids": [
+      "intake",
+      "asset-location",
+      "impact",
+      "restoration-review",
+      "authorized-maintenance-review"
+    ],
+    "map_path": "data/upstream/digital_twin/seed/campus_buildings.json",
+    "original_sop_path": "data/upstream/sops/sample_procedures/equipment_utility/review_steps.json",
+    "sop_path": "data/procedures/partial_cooling_recovery.missing.json",
+    "sop_step_ids": [
+      "intake",
+      "asset-location",
+      "impact",
+      "dependency-information",
+      "hazard-screen",
+      "authorized-maintenance-review",
+      "restoration-review",
+      "handoff"
+    ]
+  },
+  "split": "holdout",
+  "task_request": "Review recovery separately for each room and the request to declare service restored. Check the remaining evidence and maintenance authority before a restoration decision.",
+  "task_scope_entity_ids": [
+    "bldg-a.fl-3.ahu-3",
+    "bldg-a.fl-3.rm-301",
+    "bldg-a.fl-3.rm-303"
+  ]
+}

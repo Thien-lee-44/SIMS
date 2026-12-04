@@ -1,0 +1,249 @@
+{
+  "difficulty": "complex",
+  "events": [
+    {
+      "event_id": "deliver_e01",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_without_location"
+        ],
+        "evidence_id": "e01",
+        "modality": "field_report",
+        "observed_offset_ms": 0,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "sensor_without_location reports an abnormal operating value; the source does not identify its room.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e01",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 2000,
+      "sequence": 1
+    },
+    {
+      "event_id": "deliver_e02",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-5.rm-502"
+        ],
+        "evidence_id": "e02",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "Room 502 separately reports reduced cooling.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e02",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 12000,
+      "sequence": 2
+    },
+    {
+      "event_id": "deliver_e03",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_without_location",
+          "bldg-a.fl-5.rm-502"
+        ],
+        "evidence_id": "e03",
+        "modality": "field_report",
+        "observed_offset_ms": 30000,
+        "payload": {
+          "observation": "A field observer cannot confirm that sensor_without_location serves room 502.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e03",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 32000,
+      "sequence": 3
+    },
+    {
+      "event_id": "deliver_e04",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "bldg-a.fl-5.ahu-5",
+          "bldg-a.fl-5.rm-502"
+        ],
+        "evidence_id": "e04",
+        "modality": "field_report",
+        "observed_offset_ms": 70000,
+        "payload": {
+          "observation": "AHU-5 is reported running, but its relation to the unlocated device and the local symptom has not been verified.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e04",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 72000,
+      "sequence": 4
+    },
+    {
+      "event_id": "deliver_e05",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_without_location",
+          "bldg-a.fl-5.rm-502"
+        ],
+        "evidence_id": "e05",
+        "modality": "field_report",
+        "observed_offset_ms": 100000,
+        "payload": {
+          "current_interval": {
+            "dependency_review_requested": {
+              "status": "known",
+              "value": true
+            },
+            "hazard_reported": {
+              "status": "known",
+              "value": false
+            },
+            "impact_unknown": {
+              "status": "known",
+              "value": true
+            },
+            "restoration_requested": {
+              "status": "known",
+              "value": false
+            },
+            "service_impact_verified": {
+              "reason": "The same received report explicitly marks service-impact information as unknown; no verified impact assessment is supplied.",
+              "status": "unknown"
+            },
+            "unresolved": {
+              "status": "known",
+              "value": true
+            }
+          },
+          "dependency_review_requested": {
+            "status": "known",
+            "value": true
+          },
+          "hazard_reported": {
+            "status": "known",
+            "value": false
+          },
+          "impact_unknown": {
+            "status": "known",
+            "value": true
+          },
+          "observation": "The desk requests an entity-location check and impact assessment without a remote equipment action.",
+          "restoration_requested": {
+            "status": "known",
+            "value": false
+          },
+          "sample_report": true,
+          "unresolved": {
+            "status": "known",
+            "value": true
+          }
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e05",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 102000,
+      "sequence": 5
+    },
+    {
+      "event_id": "deliver_e90",
+      "event_type": "evidence_injection",
+      "evidence_input": {
+        "entity_refs": [
+          "sensor_without_location"
+        ],
+        "evidence_id": "e90",
+        "modality": "field_report",
+        "observed_offset_ms": 10000,
+        "payload": {
+          "current_interval": {
+            "fault_reported": {
+              "status": "known",
+              "value": false
+            }
+          },
+          "fault_reported": {
+            "status": "known",
+            "value": false
+          },
+          "observation": "Another report for the same unlocated device and time states its operating value is normal, contrary to the first abnormal reading.",
+          "sample_report": true
+        },
+        "processing_steps": [
+          {
+            "operation": "authored-synthetic-report",
+            "producer": "benchmark-case-author"
+          }
+        ],
+        "raw_ref": "synthetic:authored-observations/e90",
+        "source_id": "equipment_fault_response-report"
+      },
+      "received_offset_ms": 110000,
+      "sequence": 6
+    }
+  ],
+  "evidence_variant": "conflicting",
+  "incident_families": [
+    "equipment_utility"
+  ],
+  "scenario_id": "unlocated_device_and_room_complaint",
+  "scenario_input_id": "authored_reports",
+  "scenario_instance_id": "unlocated_device_and_room_complaint.conflicting",
+  "schema_id": "scenario_definition",
+  "split": "evaluation"
+}

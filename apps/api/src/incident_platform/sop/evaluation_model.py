@@ -1,4 +1,4 @@
-"""Immutable sop_evaluation inspection records, never source/authority attestations."""
+"""Define what a saved procedure check records."""
 
 from typing import Annotated, Literal, Self
 
@@ -6,6 +6,7 @@ from pydantic import AfterValidator, Field, model_validator
 
 from incident_platform.contracts.fields import StableId, reject_duplicates
 from incident_platform.contracts.text import NonBlankText
+from incident_platform.sop.definition_model import RequirementRef, _ReadOnlyModel
 from incident_platform.sop.evaluation_sources import (
     EvaluationInput,
     FactBinding,
@@ -15,20 +16,17 @@ from incident_platform.sop.evaluation_sources import (
     SourceRefs,
     Truth,
 )
-from incident_platform.sop.model import RequirementRef, _FrozenModel
 from incident_platform.state.model import SopStepReference as StepRef
 
 SOP_EVALUATION_SCHEMA_ID = "sop_evaluation"
-SOP_EVALUATION_SCHEMA_VERSION = "1.0.0"
-SUPPORTED_SOP_EVALUATION_VERSIONS = frozenset({SOP_EVALUATION_SCHEMA_VERSION})
 
 
-class RequirementResult(_FrozenModel):
+class RequirementResult(_ReadOnlyModel):
     requirement_ref: RequirementRef
     binding: FactBinding
 
 
-class PredicateResult(_FrozenModel):
+class PredicateResult(_ReadOnlyModel):
     node_path: NodePath
     result: Truth
     requirement_refs: RequirementRefs
@@ -47,12 +45,12 @@ class PredicateResult(_FrozenModel):
     reason: NonBlankText
 
 
-class AuthorityResult(_FrozenModel):
+class AuthorityResult(_ReadOnlyModel):
     requirement_ref: RequirementRef
     result: Truth
 
 
-class TransitionResult(_FrozenModel):
+class TransitionResult(_ReadOnlyModel):
     transition_id: StableId
     predicate_results: Annotated[tuple[PredicateResult, ...], Field(min_length=1)]
     predicate_result: Truth
@@ -61,7 +59,7 @@ class TransitionResult(_FrozenModel):
     reason: NonBlankText
 
 
-class StepResult(_FrozenModel):
+class StepResult(_ReadOnlyModel):
     step_ref: StepRef
     predicate_results: Annotated[tuple[PredicateResult, ...], Field(min_length=1)]
     predicate_result: Truth
@@ -73,7 +71,7 @@ class StepResult(_FrozenModel):
     transition_results: Annotated[tuple[TransitionResult, ...], AfterValidator(reject_duplicates)]
 
 
-class MissingProposal(_FrozenModel):
+class MissingProposal(_ReadOnlyModel):
     requirement_ref: RequirementRef
     missing_information_id: StableId
     question: NonBlankText
@@ -81,11 +79,9 @@ class MissingProposal(_FrozenModel):
     candidate_source_or_tool_ids: Annotated[tuple[StableId, ...], AfterValidator(reject_duplicates)]
 
 
-class SopEvaluation(_FrozenModel):
+class SopEvaluation(_ReadOnlyModel):
     schema_id: Literal["sop_evaluation"]
-    schema_version: Literal["1.0.0"]
     evaluation_id: StableId
-    evaluator_rules_version: Literal["sop-applicability-r1"]
     input: EvaluationInput
     requirement_results: Annotated[tuple[RequirementResult, ...], AfterValidator(reject_duplicates)]
     step_results: Annotated[tuple[StepResult, ...], AfterValidator(reject_duplicates)]
@@ -97,9 +93,9 @@ class SopEvaluation(_FrozenModel):
     @model_validator(mode="after")
     def _inspection_consistency(self) -> Self:
         # The validator checks only claims carried by this document. Declaration,
-        # retained-state and authenticated-source checks are separate entry points.
+        # The caller checks the saved state and confirms who supplied the source.
         from incident_platform.contracts.errors import raise_violations
-        from incident_platform.sop.evaluation_invariants import inspection_violations
+        from incident_platform.sop.evaluation_checks import inspection_violations
 
         raise_violations(inspection_violations(self))
         return self

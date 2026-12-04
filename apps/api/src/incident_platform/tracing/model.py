@@ -1,7 +1,7 @@
-"""Exact immutable trace_record@2.0.0 inspection claims, never authority."""
+"""Define action trace records and check how their events fit together."""
 
 from collections.abc import Mapping
-from typing import Annotated, ClassVar, Literal, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import (
     AfterValidator,
@@ -16,25 +16,27 @@ from pydantic import (
 )
 from pydantic_core import PydanticCustomError
 
-from incident_platform.contracts.envelope import (
-    SCHEMA_ID_PATTERN,
-    SCHEMA_VERSION_PATTERN,
-    EnvelopeError,
-    check_envelope,
-)
+from incident_platform.contracts.artifact_references import ArtifactHash
+from incident_platform.contracts.envelope import SCHEMA_ID_PATTERN
 from incident_platform.contracts.errors import ContractViolation, raise_violations
+from incident_platform.contracts.experiment_hashes import (
+    BenchmarkConfigHash,
+    FiveRoleConfigHash,
+    RunConfigHash,
+    ToolRunConfigHash,
+)
 from incident_platform.contracts.fields import StableId
-from incident_platform.contracts.source_snapshot import SourceSnapshotError
-from incident_platform.contracts.strict_json import find_json_value_problem
+from incident_platform.contracts.source_copy import SourceCopyError
+from incident_platform.contracts.strict_json import INVALID_JSON, find_json_value_problem
 from incident_platform.contracts.timestamps import UtcTimestamp
-from incident_platform.experiments.b4_config_hash import B4ConfigHashV7
-from incident_platform.experiments.benchmark_config_hash import ConfigHashV6
-from incident_platform.experiments.fixed_role_hashes import ConfigHashV4
-from incident_platform.experiments.output_config_hash import ConfigHashV5
-from incident_platform.experiments.observed_native_hash import ObservedConfigHashV8
-from incident_platform.experiments.paired_records import ConfigHashV3
-from incident_platform.experiments.pilot_records import ComputedIdentity
+from incident_platform.experiments.inputs.evidence_run_records import (
+    EVIDENCE_RUN_SETTINGS_HASH_RULE,
+    ComputedIdentity,
+)
+from incident_platform.experiments.storage.paired_records import RawAndStateConfigHash
 from incident_platform.inference.model import (
+    CALL_COMPLETED,
+    CALL_REJECTED,
     POST_CALL_ERROR_CODES,
     PRE_CALL_ERROR_CODES,
     STATUS_ERROR_CODES,
@@ -50,22 +52,27 @@ from incident_platform.inference.model import (
 )
 from incident_platform.sop.evaluation_sources import (
     DtContextArtifactRef,
-    DtSnapshotRef,
     EvidenceSourceRef,
+    MapReference,
     SopSourceRef,
 )
 from incident_platform.state.binding import StateBinding
-from incident_platform.state.transition import TRANSITION_RULES_VERSION
+from incident_platform.state.delta import StateDeltaKind
+from incident_platform.state.transition import OPEN_INCIDENT_CHANGE_RULE
 from incident_platform.tracing._source import trace_source
 from incident_platform.tracing.errors import (
     REGISTERED_FIELD_TOKENS,
+    TRACE_LIMIT_EXCEEDED,
+    TRACE_RESULT_MISMATCH,
+    TRACE_SCHEMA_UNKNOWN,
+    TRACE_SOURCE_LINK_INVALID,
     TraceValidationError,
     pydantic_rejection,
 )
 
-TRACE_SCHEMA_ID = "trace_record"
-TRACE_SCHEMA_VERSION = "2.0.0"
-SUPPORTED_TRACE_VERSIONS = frozenset({TRACE_SCHEMA_VERSION})
+BASIC_RUN_TRACE_KIND: Final = "basic_run_trace"
+RAW_AND_STATE_TRACE_KIND: Final = "raw_and_state_trace"
+TOOL_RUN_TRACE_KIND: Final = "tool_run_trace"
 
 
 class _TraceModel(BaseModel):
@@ -85,7 +92,7 @@ def _require(condition: bool, code: str, location: tuple[str | int, ...] = ()) -
 class UnavailableConfigIdentity(_TraceModel):
     status: Literal["unavailable"]
     value: None
-    reason: Literal["legacy-unavailable", "not-computed", "source-unavailable"]
+    reason: Literal["not-computed", "source-unavailable"]
 
 
 ConfigIdentity = Annotated[
@@ -93,68 +100,41 @@ ConfigIdentity = Annotated[
 ]
 
 
-class ConfigRef(_TraceModel):
-    schema_id: Literal["experiment_config"]
-    schema_version: Literal["1.0.0", "2.0.0"]
+class EvidenceRunSettingsReference(_TraceModel):
     config_id: StableId
     config_hash: ConfigIdentity
 
     @model_validator(mode="after")
     def _identity(self) -> Self:
         identity = self.config_hash
-        if self.schema_version == "1.0.0":
-            _require(
-                isinstance(identity, UnavailableConfigIdentity)
-                and identity.reason == "legacy-unavailable",
-                "TRACE_RESULT_MISMATCH",
-            )
-        elif isinstance(identity, ComputedIdentity):
-            _require(identity.projection_id == "experiment-config-r2", "TRACE_RESULT_MISMATCH")
+        if isinstance(identity, ComputedIdentity):
+            _require(identity.hash_fields == EVIDENCE_RUN_SETTINGS_HASH_RULE, TRACE_RESULT_MISMATCH)
         return self
 
 
-class ConfigRefV3(_TraceModel):
-    schema_id: Literal["experiment_config"]
-    schema_version: Literal["3.0.0"]
+class RawAndStateSettingsReference(_TraceModel):
     config_id: StableId
-    config_hash: ConfigHashV3
+    config_hash: RawAndStateConfigHash
 
 
-class ConfigRefV4(_TraceModel):
-    schema_id: Literal["experiment_config"]
-    schema_version: Literal["4.0.0"]
+class FiveRoleSettingsReference(_TraceModel):
     config_id: StableId
-    config_hash: ConfigHashV4
+    config_hash: FiveRoleConfigHash
 
 
-class ConfigRefV5(_TraceModel):
-    schema_id: Literal["experiment_config"]
-    schema_version: Literal["5.0.0"]
+class SourceToolSettingsReference(_TraceModel):
     config_id: StableId
-    config_hash: ConfigHashV5
+    config_hash: ToolRunConfigHash
 
 
-class ConfigRefV6(_TraceModel):
-    schema_id: Literal["experiment_config"]
-    schema_version: Literal["6.0.0"]
+class ModelBenchmarkSettingsReference(_TraceModel):
     config_id: StableId
-    config_hash: ConfigHashV6
+    config_hash: BenchmarkConfigHash
 
 
-class ConfigRefV7(_TraceModel):
-    """Separate B4 config identity; earlier B1/B2/B3 trace readers unchanged."""
-
-    schema_id: Literal["experiment_config"]
-    schema_version: Literal["7.0.0"]
+class CampaignSettingsReference(_TraceModel):
     config_id: StableId
-    config_hash: B4ConfigHashV7
-
-
-class ConfigRefV8(_TraceModel):
-    schema_id: Literal["experiment_config"]
-    schema_version: Literal["8.0.0"]
-    config_id: StableId
-    config_hash: ObservedConfigHashV8
+    config_hash: RunConfigHash
 
 
 class InputRef(_TraceModel):
@@ -175,7 +155,7 @@ class AvailableInput(_TraceModel):
 
 class UnavailableInput(_TraceModel):
     status: Literal["unavailable"]
-    reason: Literal["not-assembled", "invalid-request", "not-retained", "not-applicable"]
+    reason: Literal["not-assembled", "invalid-request", "not_saved", "not-applicable"]
 
 
 InputAvailability = Annotated[AvailableInput | UnavailableInput, Field(discriminator="status")]
@@ -191,6 +171,14 @@ class AgentActor(_TraceModel):
     agent_id: StableId
     role: RoleRef | None
 
+    @classmethod
+    def for_role(cls, role_id: str, role_version: str) -> Self:
+        return cls(
+            kind="agent",
+            agent_id=f"role_{role_id}",
+            role=RoleRef(role_id=role_id, role_version=role_version),
+        )
+
 
 class ComponentActor(_TraceModel):
     kind: Literal["component"]
@@ -198,6 +186,10 @@ class ComponentActor(_TraceModel):
 
 
 Actor = Annotated[AgentActor | ComponentActor, Field(discriminator="kind")]
+
+
+INCIDENT_STATE_TRACE_BASIS: Final = "incident_state"
+RAW_EVIDENCE_TRACE_BASIS: Final = "raw_evidence"
 
 
 class StateBasis(_TraceModel):
@@ -216,7 +208,7 @@ class RawEvidenceBasis(_TraceModel):
             _require(
                 self.input.reference.representation
                 in ("raw_evidence_sequence", "inference_request"),
-                "TRACE_RESULT_MISMATCH",
+                TRACE_RESULT_MISMATCH,
             )
         return self
 
@@ -229,21 +221,21 @@ class AvailableRequest(_TraceModel):
     call_id: StableId
     model: ModelIdentity
     prompt: PromptReference
-    settings_version: StableId
+    settings_id: StableId
     input: InputRef
     allowed_tools: tuple[ToolDeclaration, ...]
 
     @model_validator(mode="after")
     def _request(self) -> Self:
-        _require(self.input.representation == "inference_request", "TRACE_RESULT_MISMATCH")
+        _require(self.input.representation == "inference_request", TRACE_RESULT_MISMATCH)
         names = [tool.name for tool in self.allowed_tools]
-        _require(len(names) == len(set(names)), "TRACE_RESULT_MISMATCH", ("allowed_tools",))
+        _require(len(names) == len(set(names)), TRACE_RESULT_MISMATCH, ("allowed_tools",))
         return self
 
 
 class UnavailableRequest(_TraceModel):
     status: Literal["unavailable"]
-    reason: Literal["not-assembled", "invalid-request", "not-retained"]
+    reason: Literal["not-assembled", "invalid-request", "not_saved"]
 
 
 RequestObservation = Annotated[AvailableRequest | UnavailableRequest, Field(discriminator="status")]
@@ -262,19 +254,13 @@ class LlmOperation(_TraceModel):
 
 class ToolContract(_TraceModel):
     schema_id: StableId
-    schema_version: StableId
 
     @model_validator(mode="after")
     def _syntax(self) -> Self:
         _require(
             SCHEMA_ID_PATTERN.fullmatch(self.schema_id) is not None,
-            "UNKNOWN_SCHEMA_ID",
+            TRACE_SCHEMA_UNKNOWN,
             ("schema_id",),
-        )
-        _require(
-            SCHEMA_VERSION_PATTERN.fullmatch(self.schema_version) is not None,
-            "INVALID_SCHEMA_VERSION",
-            ("schema_version",),
         )
         return self
 
@@ -300,27 +286,26 @@ class ToolOperation(_TraceModel):
     def _request(self) -> Self:
         _require(
             (self.requesting_call_id is None) == (self.request_ordinal is None),
-            "TRACE_SOURCE_LINK_INVALID",
+            TRACE_SOURCE_LINK_INVALID,
         )
         if isinstance(self.arguments, AvailableInput):
             _require(
-                self.arguments.reference.representation == "tool_arguments", "TRACE_RESULT_MISMATCH"
+                self.arguments.reference.representation == "tool_arguments", TRACE_RESULT_MISMATCH
             )
         return self
 
 
 class DeltaRef(_TraceModel):
-    schema_id: Literal["state_delta"]
-    schema_version: Literal["1.0.0"]
+    schema_id: StateDeltaKind
     delta_id: StableId
-    transition_rules_version: StableId
+    change_rule: StableId
 
     @model_validator(mode="after")
     def _rules(self) -> Self:
         _require(
-            self.transition_rules_version == TRANSITION_RULES_VERSION,
-            "TRACE_RESULT_MISMATCH",
-            ("transition_rules_version",),
+            self.change_rule == OPEN_INCIDENT_CHANGE_RULE,
+            TRACE_RESULT_MISMATCH,
+            ("change_rule",),
         )
         return self
 
@@ -334,7 +319,7 @@ class StateOperation(_TraceModel):
 class ValidationOperation(_TraceModel):
     kind: Literal["validation"]
     validator_id: StableId
-    validator_version: StableId
+    validator_settings_hash: StableId
     candidate: InputRef
 
 
@@ -348,12 +333,11 @@ class VerificationOperation(_TraceModel):
 class RoutingOperation(_TraceModel):
     kind: Literal["routing"]
     policy_id: StableId
-    policy_version: StableId
     decision_id: StableId
 
 
-class TerminalOperation(_TraceModel):
-    kind: Literal["terminal_decision"]
+class DecisionOperation(_TraceModel):
+    kind: Literal["output_decision"]
     candidate: InputRef
     validation_action_id: StableId
     verification_action_id: StableId
@@ -367,7 +351,7 @@ Operation = Annotated[
     | ValidationOperation
     | VerificationOperation
     | RoutingOperation
-    | TerminalOperation,
+    | DecisionOperation,
     Field(discriminator="kind"),
 ]
 OperationKind = Literal[
@@ -378,7 +362,7 @@ OperationKind = Literal[
     "validation",
     "verification",
     "routing",
-    "terminal_decision",
+    "output_decision",
 ]
 
 
@@ -402,9 +386,9 @@ class SopLink(_TraceModel):
     reference: SopSourceRef
 
 
-class DtSnapshotLink(_TraceModel):
-    kind: Literal["dt_snapshot"]
-    reference: DtSnapshotRef
+class MapLink(_TraceModel):
+    kind: Literal["building_map"]
+    reference: MapReference
 
 
 class DtContextLink(_TraceModel):
@@ -413,14 +397,14 @@ class DtContextLink(_TraceModel):
 
 
 SourceLink = Annotated[
-    ActionLink | InputLink | EvidenceLink | SopLink | DtSnapshotLink | DtContextLink,
+    ActionLink | InputLink | EvidenceLink | SopLink | MapLink | DtContextLink,
     Field(discriminator="kind"),
 ]
 
 
 def _registered_field(value: str) -> str:
     if value not in REGISTERED_FIELD_TOKENS:
-        raise PydanticCustomError("TRACE_RESULT_MISMATCH", "unregistered field token")
+        raise PydanticCustomError(TRACE_RESULT_MISMATCH, "unregistered field token")
     return value
 
 
@@ -442,7 +426,7 @@ LocationToken = Annotated[
     FieldLocation | IndexLocation | UnrecognizedLocation,
     Field(discriminator="kind"),
 ]
-DiagnosticCode = Literal[
+ActionIssueCode = Literal[
     "TIMEOUT",
     "PROVIDER_ERROR",
     "ADAPTER_FAILURE",
@@ -471,8 +455,8 @@ DiagnosticCode = Literal[
 ]
 
 
-class Diagnostic(_TraceModel):
-    code: DiagnosticCode
+class ActionIssue(_TraceModel):
+    code: ActionIssueCode
     location: tuple[LocationToken, ...]
     exception_kind: (
         Literal[
@@ -499,22 +483,30 @@ class InferenceObservation(_TraceModel):
 
     @model_validator(mode="after")
     def _outcome(self) -> Self:
-        if self.status == "completed":
+        if self.status == CALL_COMPLETED:
             _require(
-                self.error_code is None and self.resolved_model is not None, "TRACE_RESULT_MISMATCH"
+                self.error_code is None and self.resolved_model is not None, TRACE_RESULT_MISMATCH
             )
         else:
-            _require(self.error_code in STATUS_ERROR_CODES[self.status], "TRACE_RESULT_MISMATCH")
+            _require(self.error_code in STATUS_ERROR_CODES[self.status], TRACE_RESULT_MISMATCH)
         invoked = None
-        if self.status != "rejected" or self.error_code in POST_CALL_ERROR_CODES:
+        if self.status != CALL_REJECTED or self.error_code in POST_CALL_ERROR_CODES:
             invoked = True
         elif self.error_code in PRE_CALL_ERROR_CODES:
             invoked = False
         if invoked is not None:
-            _require(self.adapter_invoked == invoked, "TRACE_RESULT_MISMATCH")
+            _require(self.adapter_invoked == invoked, TRACE_RESULT_MISMATCH)
         names = [setting.name for setting in self.effective_settings]
-        _require(len(names) == len(set(names)), "TRACE_RESULT_MISMATCH")
+        _require(len(names) == len(set(names)), TRACE_RESULT_MISMATCH)
         return self
+
+
+TRACE_REJECTED_REASON: Final = "rejected-before-result"
+TRACE_ERROR_REASON: Final = "operation-error"
+TRACE_TIMEOUT_REASON: Final = "timeout"
+
+
+TRACE_CANCELLED_REASON: Final = "cancelled"
 
 
 class UnavailableResult(_TraceModel):
@@ -569,6 +561,11 @@ class ValidationResult(_TraceModel):
     finding_action_ids: tuple[StableId, ...]
 
 
+TRACE_VERDICT_SUPPORTED: Final = "supported"
+TRACE_VERDICT_UNSUPPORTED: Final = "unsupported"
+TRACE_VERDICT_UNCERTAIN: Final = "uncertain"
+
+
 class VerificationResult(_TraceModel):
     kind: Literal["verification"]
     observation: Literal["available"]
@@ -576,10 +573,13 @@ class VerificationResult(_TraceModel):
     finding_action_ids: tuple[StableId, ...]
 
 
+TRACE_ROUTE_POLICY_HANDOFF: Final = "policy_handoff"
+
+
 class RoutingResult(_TraceModel):
     kind: Literal["routing"]
     observation: Literal["available"]
-    decision: Literal["invoke_role", "retrieve", "replan", "terminal_candidate"]
+    decision: Literal["invoke_role", "retrieve", "replan", "finish_candidate"]
     reason_codes: Annotated[
         tuple[
             Literal[
@@ -589,7 +589,7 @@ class RoutingResult(_TraceModel):
                 "verification_needed",
                 "risk",
                 "policy_limit",
-                "policy_terminal",
+                "policy_handoff",
             ],
             ...,
         ],
@@ -598,11 +598,19 @@ class RoutingResult(_TraceModel):
     related_action_ids: tuple[StableId, ...]
 
 
-class TerminalResult(_TraceModel):
-    kind: Literal["terminal_decision"]
+TRACE_DECISION_RECOMMENDATION: Final = "final_recommendation"
+TRACE_DECISION_HANDOFF: Final = "handoff"
+
+
+TRACE_DECISION_PROPOSED: Final = "proposal"
+TRACE_DECISION_ACCEPTED: Final = "accepted"
+
+
+class DecisionResult(_TraceModel):
+    kind: Literal["output_decision"]
     observation: Literal["available"]
     disposition: Literal["proposal", "accepted"]
-    terminal_status: Literal["final_recommendation", "handoff"]
+    decision_status: Literal["final_recommendation", "handoff"]
     acceptance_action_id: StableId | None
 
 
@@ -614,7 +622,7 @@ AvailableResult = Annotated[
     | ValidationResult
     | VerificationResult
     | RoutingResult
-    | TerminalResult,
+    | DecisionResult,
     Field(discriminator="kind"),
 ]
 OperationResult = Annotated[AvailableResult | UnavailableResult, Field(discriminator="observation")]
@@ -625,12 +633,21 @@ class StartDetails(_TraceModel):
     source_links: tuple[SourceLink, ...]
 
 
+TRACE_ACTION_SUCCEEDED: Final = "succeeded"
+TRACE_ACTION_REJECTED: Final = "rejected"
+TRACE_ACTION_TIMED_OUT: Final = "timeout"
+TRACE_ACTION_ERROR: Final = "error"
+
+
+TRACE_ACTION_CANCELLED: Final = "cancelled"
+
+
 class FinishDetails(_TraceModel):
     operation: Operation
     status: Literal["succeeded", "rejected", "error", "timeout", "cancelled"]
     duration_ms: NonNegativeInt
     result: OperationResult
-    diagnostics: tuple[Diagnostic, ...]
+    issues: tuple[ActionIssue, ...]
 
 
 class _Event(_TraceModel):
@@ -666,26 +683,42 @@ class TraceLimits(_TraceModel):
     max_events: PositiveInt
     max_total_bytes: PositiveInt
     max_event_bytes: PositiveInt
-    max_diagnostics_per_action: PositiveInt
+    max_issues_per_action: PositiveInt
     max_source_links_per_action: NonNegativeInt
     max_parent_depth: PositiveInt
 
     @model_validator(mode="after")
     def _capacity(self) -> Self:
-        _require(2 * self.max_actions <= self.max_events, "TRACE_LIMIT_EXCEEDED")
+        _require(2 * self.max_actions <= self.max_events, TRACE_LIMIT_EXCEEDED)
         return self
 
 
+class FixedRoleProfileHash(ArtifactHash):
+    status: Literal["computed"]
+    hash_fields: Literal["fixed_role_profile"]
+
+
+class FixedRoleSettingsReference(_TraceModel):
+    config_id: StableId
+    config_hash: FixedRoleProfileHash
+
+
 class _TraceRecord(_TraceModel):
-    _supported_versions: ClassVar[frozenset[str]]
-    schema_id: Literal["trace_record"]
-    schema_version: Literal["2.0.0", "3.0.0", "4.0.0", "5.0.0", "6.0.0", "7.0.0", "8.0.0"]
+    schema_id: str
     run_id: StableId
     trace_id: StableId
     incident_id: StableId
-    config: ConfigRef | ConfigRefV3 | ConfigRefV4 | ConfigRefV5 | ConfigRefV6 | ConfigRefV7 | ConfigRefV8
+    config: (
+        EvidenceRunSettingsReference
+        | RawAndStateSettingsReference
+        | FiveRoleSettingsReference
+        | SourceToolSettingsReference
+        | ModelBenchmarkSettingsReference
+        | CampaignSettingsReference
+        | FixedRoleSettingsReference
+    )
     retry_of_run_id: StableId | None
-    capture_status: Literal["open", "sealed"]
+    trace_status: Literal["open", "sealed"]
     limits: TraceLimits
     events: tuple[Event, ...]
 
@@ -698,20 +731,13 @@ class _TraceRecord(_TraceModel):
     ) -> Self:
         try:
             document = trace_source(value)
-        except SourceSnapshotError as exc:
+        except SourceCopyError as exc:
             violation = exc.violations[0]
-            raise TraceValidationError("TRACE_RESULT_MISMATCH", violation.loc) from None
+            raise TraceValidationError(TRACE_RESULT_MISMATCH, violation.loc) from None
         if find_json_value_problem(document) is not None:
-            raise TraceValidationError("INVALID_JSON")
+            raise TraceValidationError(INVALID_JSON)
         if not isinstance(document, Mapping):
-            raise TraceValidationError("INVALID_JSON")
-        try:
-            check_envelope(document, TRACE_SCHEMA_ID, cls._supported_versions)
-        except EnvelopeError as exc:
-            raise TraceValidationError(
-                exc.code.value,
-                ("schema_version",) if "VERSION" in exc.code.value else ("schema_id",),
-            ) from None
+            raise TraceValidationError(INVALID_JSON)
         try:
             return handler(document)
         except ValidationError as exc:
@@ -725,55 +751,40 @@ class _TraceRecord(_TraceModel):
         return self
 
 
-class TraceRecordV2(_TraceRecord):
-    schema_version: Literal["2.0.0"]
-    config: ConfigRef
-    _supported_versions: ClassVar[frozenset[str]] = frozenset({"2.0.0"})
+class BasicRunTrace(_TraceRecord):
+    schema_id: Literal["basic_run_trace"]
+    config: EvidenceRunSettingsReference
 
 
-class TraceRecordV3(_TraceRecord):
-    """The unchanged action lifecycle bound to exact experiment_config@3.0.0."""
-
-    schema_version: Literal["3.0.0"]
-    config: ConfigRefV3
-    _supported_versions: ClassVar[frozenset[str]] = frozenset({"3.0.0"})
+class RawAndStateTrace(_TraceRecord):
+    schema_id: Literal["raw_and_state_trace"]
+    config: RawAndStateSettingsReference
 
 
-class TraceRecordV4(_TraceRecord):
-    """Existing lifecycle bound to the exact frozen config4 reference."""
-
-    schema_version: Literal["4.0.0"]
-    config: ConfigRefV4
-    _supported_versions: ClassVar[frozenset[str]] = frozenset({"4.0.0"})
+class FiveRoleTrace(_TraceRecord):
+    schema_id: Literal["role_run_trace"]
+    config: FiveRoleSettingsReference
 
 
-class TraceRecordV5(_TraceRecord):
-    """Unchanged actual-action lifecycle bound to exact common-tool config5."""
-
-    schema_version: Literal["5.0.0"]
-    config: ConfigRefV5
-    _supported_versions: ClassVar[frozenset[str]] = frozenset({"5.0.0"})
+class SourceToolTrace(_TraceRecord):
+    schema_id: Literal["tool_run_trace"]
+    config: SourceToolSettingsReference
 
 
-class TraceRecordV6(_TraceRecord):
-    """Actual active-State/raw action lifecycle; terminal commands have a typed companion."""
-
-    schema_version: Literal["6.0.0"]
-    config: ConfigRefV6
-    _supported_versions: ClassVar[frozenset[str]] = frozenset({"6.0.0"})
+class ModelBenchmarkTrace(_TraceRecord):
+    schema_id: Literal["model_test_trace"]
+    config: ModelBenchmarkSettingsReference
 
 
-class TraceRecordV7(_TraceRecord):
-    """Exact B4 action lifecycle; events still require actual owner provenance."""
+class CampaignTrace(_TraceRecord):
+    """Record actions against the checked run settings and source inputs."""
 
-    schema_version: Literal["7.0.0"]
-    config: ConfigRefV7
-    _supported_versions: ClassVar[frozenset[str]] = frozenset({"7.0.0"})
+    schema_id: Literal["comparison_trace"]
+    config: CampaignSettingsReference
 
 
-class TraceRecordV8(_TraceRecord):
-    """Same actual-action lifecycle, bound to exact source2/output4 config8."""
+class FixedRoleTrace(_TraceRecord):
+    """Record a saved fixed-role profile outside an experiment campaign."""
 
-    schema_version: Literal["8.0.0"]
-    config: ConfigRefV8
-    _supported_versions: ClassVar[frozenset[str]] = frozenset({"8.0.0"})
+    schema_id: Literal["fixed_role_trace"]
+    config: FixedRoleSettingsReference

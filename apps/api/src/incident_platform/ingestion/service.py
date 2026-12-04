@@ -1,19 +1,16 @@
-"""Canonical evidence ingestion with process-local idempotency (DATA-02A, #34).
+"""Check incoming evidence and save each evidence ID once per run.
 
-The service accepts registered EvidenceRecords directly; ``submit`` is only the
-lossless Scenario adapter. The in-memory store is deliberately a port and does not
-claim durability across process restarts. A database-backed implementation must
-enforce the same run-scoped evidence-ID uniqueness transactionally.
-"""
+The in-memory store is for one process. A database store checks and saves
+the same ID in one transaction so the rule also holds after a restart."""
 
 import asyncio
 import json
 from dataclasses import dataclass
-from typing import Annotated, Literal, Protocol, Self, cast
+from typing import Annotated, Final, Literal, Protocol, Self, cast
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictInt, ValidationError
 
-from incident_platform.contracts.errors import violations_from_pydantic
+from incident_platform.contracts.errors import EVIDENCE_ID_CONFLICT, violations_from_pydantic
 from incident_platform.contracts.fields import StableId
 from incident_platform.contracts.strict_json import MAX_SAFE_INTEGER
 from incident_platform.evidence.loader import (
@@ -21,24 +18,37 @@ from incident_platform.evidence.loader import (
     dump_evidence,
     parse_evidence,
 )
-from incident_platform.evidence.model import AnyEvidenceRecord, EvidenceRecordV2
-from incident_platform.scenario.scheduler import EvidenceSubmission, SubmissionResult
+from incident_platform.evidence.model import AnyEvidenceRecord, EvidenceKind, EvidenceWithSource
+from incident_platform.scenario.scheduler import (
+    SUBMISSION_ACCEPTED,
+    SUBMISSION_DUPLICATE,
+    SUBMISSION_REJECTED,
+    EvidenceSubmission,
+    SubmissionResult,
+)
+
+REGISTRATION_ACCEPTED: Final = "accepted"
+REGISTRATION_DUPLICATE: Final = "duplicate"
+REGISTRATION_CONFLICT: Final = "conflict"
+
 
 RegistrationStatus = Literal["accepted", "duplicate", "conflict"]
+SAVED_RUN_ID = "saved_run_id"
+SAVED_EVENT_ID = "saved_event_id"
 
 
 class EvidenceStoreProtocolError(RuntimeError):
-    """A canonical-store implementation returned an unsupported result."""
+    """The evidence store returned an unknown result."""
 
 
 class EvidenceDelivery(BaseModel):
-    """Delivery metadata kept outside the canonical EvidenceRecord."""
+    """Information about when and where the run received the evidence."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
 
     run_id: StableId
     scenario_id: StableId
-    scenario_version: StableId
+    scenario_input_id: StableId
     event_id: StableId
     sequence: Annotated[StrictInt, Field(ge=1, le=MAX_SAFE_INTEGER)]
 
@@ -47,7 +57,7 @@ class EvidenceDelivery(BaseModel):
         return cls(
             run_id=submission.run_id,
             scenario_id=submission.scenario_id,
-            scenario_version=submission.scenario_version,
+            scenario_input_id=submission.scenario_input_id,
             event_id=submission.event_id,
             sequence=submission.sequence,
         )
@@ -55,7 +65,7 @@ class EvidenceDelivery(BaseModel):
 
 @dataclass(frozen=True)
 class AcceptedEvidence:
-    """Validated canonical evidence and the delivery that registered first."""
+    """Checked evidence and the delivery that registered first."""
 
     record: AnyEvidenceRecord
     delivery: EvidenceDelivery
@@ -66,19 +76,19 @@ class EvidenceRegistration:
     """Result of atomically registering one evidence-ID candidate."""
 
     status: RegistrationStatus
-    canonical: AcceptedEvidence
+    saved: AcceptedEvidence
 
 
-class EvidenceCanonicalStore(Protocol):
-    """Persistence boundary that atomically applies the #34 identity rule."""
+class EvidenceStore(Protocol):
+    """Save evidence and check its identity in the same transaction."""
 
     async def register(
         self, accepted: AcceptedEvidence, identity: str
     ) -> EvidenceRegistration: ...
 
 
-class InMemoryEvidenceCanonicalStore:
-    """Process-local reference store; suitable for tests and smoke execution only."""
+class InMemoryEvidenceStore:
+    """Store evidence in memory for tests and setup checks."""
 
     def __init__(self) -> None:
         self._entries: dict[tuple[str, str], tuple[str, AcceptedEvidence]] = {}
@@ -86,7 +96,7 @@ class InMemoryEvidenceCanonicalStore:
 
     @property
     def accepted(self) -> tuple[AcceptedEvidence, ...]:
-        """Canonical records in first-registration order for deterministic callers."""
+        """Return saved records in the order they were first registered."""
         return tuple(entry[1] for entry in self._entries.values())
 
     async def register(
@@ -97,22 +107,22 @@ class InMemoryEvidenceCanonicalStore:
             known = self._entries.get(key)
             if known is None:
                 self._entries[key] = (identity, accepted)
-                return EvidenceRegistration("accepted", accepted)
-            known_identity, canonical = known
+                return EvidenceRegistration(REGISTRATION_ACCEPTED, accepted)
+            known_identity, saved = known
             status: RegistrationStatus = (
                 "duplicate" if known_identity == identity else "conflict"
             )
-            return EvidenceRegistration(status, canonical)
+            return EvidenceRegistration(status, saved)
 
 
 class EvidenceIngestionService:
     """Validate then atomically register evidence or return a structured result."""
 
-    def __init__(self, store: EvidenceCanonicalStore) -> None:
+    def __init__(self, store: EvidenceStore) -> None:
         self._store = store
 
     async def submit(self, submission: EvidenceSubmission) -> SubmissionResult:
-        """Losslessly project a Scenario delivery before canonical ingestion."""
+        """Build the evidence record from what the scenario delivered."""
         try:
             delivery = EvidenceDelivery.from_submission(submission)
         except ValidationError as exc:
@@ -120,13 +130,13 @@ class EvidenceIngestionService:
         try:
             record = await asyncio.to_thread(record_from_submission, submission)
         except EvidenceValidationError as exc:
-            return SubmissionResult("rejected", exc.to_dict())
+            return SubmissionResult(SUBMISSION_REJECTED, exc.to_dict())
         return await self.ingest(record, delivery)
 
     async def ingest(
         self, record: AnyEvidenceRecord, delivery: EvidenceDelivery
     ) -> SubmissionResult:
-        """Validate, then register either supported version without an implicit schema upgrade."""
+        """Check and register the supplied kind of evidence."""
         try:
             validated_delivery = EvidenceDelivery.model_validate(delivery)
         except ValidationError as exc:
@@ -134,29 +144,29 @@ class EvidenceIngestionService:
         try:
             validated, identity = await asyncio.to_thread(validated_evidence_identity, record)
         except EvidenceValidationError as exc:
-            return SubmissionResult("rejected", exc.to_dict())
+            return SubmissionResult(SUBMISSION_REJECTED, exc.to_dict())
 
         registration = await self._store.register(
             AcceptedEvidence(validated, validated_delivery), identity
         )
-        if registration.status == "accepted":
-            return SubmissionResult("accepted", {})
+        if registration.status == REGISTRATION_ACCEPTED:
+            return SubmissionResult(SUBMISSION_ACCEPTED, {})
         detail: dict[str, object] = {
-            "canonical_run_id": registration.canonical.delivery.run_id,
-            "canonical_event_id": registration.canonical.delivery.event_id
+            SAVED_RUN_ID: registration.saved.delivery.run_id,
+            SAVED_EVENT_ID: registration.saved.delivery.event_id
         }
-        if registration.status == "duplicate":
-            return SubmissionResult("duplicate", detail)
-        if registration.status == "conflict":
-            detail["code"] = "EVIDENCE_ID_CONFLICT"
-            return SubmissionResult("rejected", detail)
-        raise EvidenceStoreProtocolError("canonical store returned an unsupported status")
+        if registration.status == REGISTRATION_DUPLICATE:
+            return SubmissionResult(SUBMISSION_DUPLICATE, detail)
+        if registration.status == REGISTRATION_CONFLICT:
+            detail["code"] = EVIDENCE_ID_CONFLICT
+            return SubmissionResult(SUBMISSION_REJECTED, detail)
+        raise EvidenceStoreProtocolError("The evidence store returned an unknown status.")
 
 
 def delivery_validation_rejection(exc: ValidationError) -> SubmissionResult:
     """Map malformed delivery metadata without exposing Pydantic internals."""
     return SubmissionResult(
-        "rejected",
+        SUBMISSION_REJECTED,
         {
             "code": "INVALID_EVIDENCE_DELIVERY",
             "violations": [violation.to_dict() for violation in violations_from_pydantic(exc)],
@@ -170,15 +180,13 @@ def validated_evidence_identity(
     """Validate and build the comparison identity outside the event loop."""
     document = dump_evidence(record)
     validated = parse_evidence(document)
-    return validated, _identity_projection(document)
+    return validated, _evidence_identity_fields(document)
 
 
-def _identity_projection(document: dict[str, JsonValue]) -> str:
-    """Compare canonical content except reception and delivery metadata.
+def _evidence_identity_fields(document: dict[str, JsonValue]) -> str:
+    """Compare the record fields that identify the report.
 
-    This is a comparison projection, not a stored hash or PLAN-04 JCS
-    canonicalizer. ``entity_refs`` are a declared set; provenance and every other
-    array remain ordered.
+    Only entity references can be reordered without changing identity.
     """
     document.pop("received_at")
     entity_refs = document.get("entity_refs")
@@ -187,7 +195,7 @@ def _identity_projection(document: dict[str, JsonValue]) -> str:
         if len(references) == len(entity_refs):
             document["entity_refs"] = cast(JsonValue, sorted(references))
     return json.dumps(
-        _canonical_numbers(document),
+        _comparable_numbers(document),
         ensure_ascii=False,
         separators=(",", ":"),
         sort_keys=True,
@@ -195,26 +203,25 @@ def _identity_projection(document: dict[str, JsonValue]) -> str:
     )
 
 
-def _canonical_numbers(value: object) -> object:
-    """Match PLAN-04 number equality without conflating booleans and numbers."""
+def _comparable_numbers(value: object) -> object:
+    """Compare whole numbers equally in integer and decimal form."""
     if isinstance(value, bool):
         return value
     if isinstance(value, float) and value.is_integer():
         return int(value)
     if isinstance(value, dict):
-        return {key: _canonical_numbers(item) for key, item in value.items()}
+        return {key: _comparable_numbers(item) for key, item in value.items()}
     if isinstance(value, list):
-        return [_canonical_numbers(item) for item in value]
+        return [_comparable_numbers(item) for item in value]
     return value
 
 
-def record_from_submission(submission: EvidenceSubmission) -> EvidenceRecordV2:
-    """Project the complete Scenario input to the registered V2 evidence contract."""
+def record_from_submission(submission: EvidenceSubmission) -> EvidenceWithSource:
+    """Keep the source and any quality details from the scenario report."""
     evidence = submission.evidence_input
     serialized = evidence.model_dump(mode="json", exclude_unset=True)
     document: dict[str, object] = {
-        "schema_id": "evidence_record",
-        "schema_version": "2.0.0",
+        "schema_id": EvidenceKind.WITH_SOURCE,
         "evidence_id": evidence.evidence_id,
         "source_id": evidence.source_id,
         "modality": evidence.modality,
@@ -223,15 +230,14 @@ def record_from_submission(submission: EvidenceSubmission) -> EvidenceRecordV2:
         "observed_at": submission.observed_at,
         "received_at": submission.received_at,
         "raw_ref": evidence.raw_ref,
-        "provenance": serialized["provenance"],
-        # Scenario has no canonical-parent input.  Empty lineage is an explicit
-        # declaration, not a claim about semantic support or parent existence.
-        "derived_from_evidence_ids": [],
+        "processing_steps": serialized["processing_steps"],
+        # Scenario inputs do not name parent records.
+        "parent_evidence_ids": [],
     }
     if "quality" in serialized:
         document["quality"] = serialized["quality"]
 
     record = parse_evidence(document)
-    if not isinstance(record, EvidenceRecordV2):
-        raise TypeError("Scenario delivery must produce evidence_record@2.0.0")
+    if not isinstance(record, EvidenceWithSource):
+        raise TypeError("Scenario delivery must produce evidence with its source details")
     return record
