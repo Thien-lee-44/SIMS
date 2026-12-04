@@ -20,15 +20,16 @@ python -m pip install -e './apps/api[checks]'
 make backend
 ```
 
-Check the API at `http://127.0.0.1:8000/health`. In a second shell:
+In a second shell, verify the API and start the web app:
 
 ```sh
+curl --fail --silent --show-error http://127.0.0.1:8000/health
 cd apps/web
-npm install
+npm ci
 npm start
 ```
 
-Open the URL printed by Vite. See [Run SIMS](docs/operations/run_sims.md) for operator access, environment settings, PostgreSQL and checks. Use [.env.example](.env.example) for configuration names. Keep credentials outside Git.
+The health reply is `{"status":"ok"}`. Open the URL printed by Vite. Basic startup needs neither PostgreSQL nor a model key. See [Run SIMS](docs/operations/run_sims.md) for operator access, environment settings, PostgreSQL and checks. Use [.env.example](.env.example) for configuration names. Keep credentials outside Git.
 
 ## Repository layout
 
@@ -44,7 +45,11 @@ Open the URL printed by Vite. See [Run SIMS](docs/operations/run_sims.md) for op
 | [tests](tests/) | Database and integration checks |
 | [docs](docs/) | Setup, operation and technical reference |
 
-For the building demo, follow [Run a building exercise](docs/operations/run_building_demo.md). For PostgreSQL, follow [database setup](docs/architecture/save_incident_history.md#set-up-and-test-postgresql).
+## Database and building simulation
+
+With Docker Compose installed, `make start-database` starts the local PostgreSQL service. Apply migrations with the API virtual environment active and a configured `DATABASE_URL`; see [database setup](docs/architecture/save_incident_history.md#set-up-and-test-postgresql) for the exact commands.
+
+For the building demo, install the simulation extra, prepare the building models and then follow [Run a building exercise](docs/operations/run_building_demo.md). The demo does not automatically prepare FMUs or configure a model provider.
 
 ## Run benchmarks
 
@@ -62,4 +67,4 @@ Keep generated outputs, model credentials, private references, and result archiv
 
 ## Checks
 
-With the API environment active, run `make test` and `make lint`. For the web build, run `npm run build` in `apps/web`. See the [operations guide](docs/operations/run_sims.md#run-the-full-checks) for CI and database checks.
+With the API environment active, install the simulation extra before running the general backend tests: `python -m pip install -e './apps/api[checks,simulation]'`. Run `make test` and `make lint`. Benchmark-specific tests use their own environments in the benchmark guide. For the web build, run `npm run build` in `apps/web`. See the [operations guide](docs/operations/run_sims.md#run-the-full-checks) for CI and database checks.

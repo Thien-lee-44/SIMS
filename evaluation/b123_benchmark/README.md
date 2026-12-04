@@ -35,7 +35,7 @@ python benchmark.py preflight
 python -m unittest discover -s tests -v
 ```
 
-The environment variable is inherited by the test subprocess. The public checkout does not contain the 548-file snapshot; the current app source is not a substitute. Keep the extracted snapshot outside Git.
+The environment variable is inherited by the test subprocess. Set it before running `unittest` or importing the benchmark harness. The example uses an absolute path; a missing or mismatched snapshot is a setup failure, not a benchmark score. The public checkout does not contain the 548-file snapshot; the current app source is not a substitute. Keep the extracted snapshot outside Git.
 
 ## Score saved runs offline
 

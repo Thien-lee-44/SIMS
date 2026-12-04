@@ -9,7 +9,15 @@ uses the same Linux path for the API, data checks, and experiments.
 ## Set up the API and web app
 
 Use Git, Make, and Python 3.12 or later for the API. The web app uses Node.js
-22 in CI. From the repository root:
+22 in CI. Docker Compose is needed for the database and building demo.
+Clone the public repository if you have not already done so:
+
+```sh
+git clone https://github.com/Thien-lee-44/SIMS.git
+cd SIMS
+```
+
+From the repository root:
 
 ```bash
 python3.12 -m venv apps/api/.venv
@@ -32,7 +40,7 @@ Start the web app in a second shell and open the URL that Vite prints:
 
 ```bash
 cd apps/web
-npm install
+npm ci
 npm start
 ```
 
@@ -111,8 +119,10 @@ serves at `127.0.0.1:5432`. The [database guide](../architecture/save_incident_h
 shows how to set `DATABASE_URL`, apply migrations, and check a separate test
 database. Run `make stop-database` when you finish.
 
-With the Python environment active, use `make lint` for lint and type checks
-and `make test` for the API suite. The real PostgreSQL suite uses a disposable
+With the Python environment active, install the test and simulation extras
+(`python -m pip install -e './apps/api[checks,simulation]'`). Use `make lint`
+for lint and type checks and `make test` for the API suite. Benchmark-specific
+dependencies are installed separately as described in the benchmark quickstart. The real PostgreSQL suite uses a disposable
 database and a separate invocation. Follow the [benchmark quickstart](../run_guides/run_benchmarks.md)
 for the commands, inputs and limits of each experiment. Choose an output folder outside
 the checkout for raw replies, traces, and checkpoints. Check in reviewed

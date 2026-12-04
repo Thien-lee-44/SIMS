@@ -10,9 +10,11 @@ needed for each choice.
 Prepare the catalog models and load their FMUs into BOPTEST once, using the
 [simulation guide](check_building_simulation.md). Install the API package
 with its simulation support, Node.js and Docker Compose before starting.
-From the repository root, run:
+From the repository root, with the API virtual environment active, install
+simulation support and run:
 
 ```sh
+python -m pip install -e './apps/api[simulation]'
 make building-demo BUILDING_WORK_DIR=/absolute/path/to/prepared/models
 ```
 
